@@ -1,0 +1,161 @@
+{
+  "control": "control-1",
+  "case": 37,
+  "title": "Contract X has a 1-key owner and owns contract Y; X has a gated upgrade",
+  "notes": "X 0001 (gated_powers [upgrade, power-not-established]); owner 0002; Y 0003. Edges 0002->0001 and 0001->0003 acts-as. Working: IN(0001) = ({0002},0) and the gated entry's way (-,0,-,{power-not-established}); A(0003)=IN via 0001 = both. Doubt way 0 keys < 1: at most 1 key.",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [
+          {
+            "power": "upgrade",
+            "code": "power-not-established"
+          }
+        ],
+        "proxy": null,
+        "roles": [],
+        "roles_swept": false
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000003",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "proxy": null,
+        "roles": [],
+        "roles_swept": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-042dd328daa7",
+        "from": "eip155:1:0x0000000000000000000000000000000000000002",
+        "to": "eip155:1:0x0000000000000000000000000000000000000001",
+        "power": "acts-as",
+        "via": [
+          "execute(address,uint256,bytes)"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000001",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000002",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-06d7107f47e8",
+        "from": "eip155:1:0x0000000000000000000000000000000000000001",
+        "to": "eip155:1:0x0000000000000000000000000000000000000003",
+        "power": "acts-as",
+        "via": [
+          "execute(address,uint256,bytes)"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000003",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000001",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000003",
+      "power": "acts-as",
+      "expect": {
+        "status": "at-most",
+        "keys": 1,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000002"
+        ],
+        "reasons": [
+          "power-not-established"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 1,
+        "display": "at most 1 key; not resolved: power-not-established"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000003",
+      "power": "acts-as",
+      "expect": {
+        "status": "at-most",
+        "keys": 1,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000002"
+        ],
+        "reasons": [
+          "power-not-established"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 1,
+        "display": "at most 1 key; not resolved: power-not-established"
+      }
+    }
+  ]
+}

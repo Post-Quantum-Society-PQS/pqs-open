@@ -1,0 +1,2602 @@
+{
+ "control": "control-1",
+ "proposal": "node-read list v4, 2026-12-07; adopted into control-1 by ruling 33.",
+ "count": {
+  "kinds": 10,
+  "flavours": 20,
+  "recognisers": 17,
+  "field_reads": 52,
+  "fields_without_read": 53,
+  "distinct_call_signatures": 48,
+  "trigger_reads": 32,
+  "code_lists": 14
+ },
+ "conventions": {
+  "call": "ProvenState.call(at, selector ++ ABI(args)), sender the 20 zero bytes, at the snapshot block, no state override",
+  "account": "ProvenState.account(at): `code` is the runtime code; `code_hash` is the proof's own code_hash field for the account (B7), never a hash the verifier computes of other bytes",
+  "absent_from_proof": "a call whose replay touches an account or slot the proof file does not prove is CannotCheck(E-UNPROVEN) (SPEC E-5, 6.17); it is never a revert.",
+  "answers": "a call answers when it ends in Return with at least 32 bytes. A revert, or a Return of fewer than 32 bytes, does not answer. A CannotCheck read neither answers nor fails to answer: what depends on it is `cannot check` (SPEC 5.5.2), never a value and never G-KIND or G-NODE-FIELD",
+  "malformed": "a read that answers and does not decode by its decoder. A malformed read settles nothing: the field it feeds is unsettled and the node gets that field's `unsettled` reason; it is never read as zero, false or empty",
+  "unsettled": "an unsettled field is LEFT OUT of the recomputed node (CS 4.3 first row: the node's own rule then stands only as doubt). A stated value for it is not compared; a stated `resolved` status is G-NODE-FIELD",
+  "contrast": "0x000000000000000000000000000000000000dead, or 0x00000000000000000000000000000000deadbeef when the first is a candidate (CS 2.2)",
+  "candidates": "the candidates C: every EVM node id of the graph on the node's chain, whatever its kind, the node itself included, and never the zero address (B8). G-4's probe candidates are unchanged; only node reads leave the zero address out",
+  "decoders": {
+   "uint256": "exactly 32 bytes, unsigned",
+   "uint8/uint16/uint32/uint160": "exactly 32 bytes, value below 2^bits",
+   "count": "uint256 <= 2^53-1",
+   "seconds": "uint256; above 2^53-1 -> 2^53-1 with the matching *_is_floor true (CS ruling 31)",
+   "bool": "exactly 32 bytes holding 0 or 1",
+   "address": "exactly 32 bytes, high 12 bytes zero; zero means none",
+   "address-nonzero": "address, zero is malformed",
+   "address[]": "head word 32, length n <= list_max, exactly 64 + 32n bytes, each an address word",
+   "page": "(address[], address next): head words 64 and next, then length n <= 10 and n address words, exactly 96 + 32n bytes",
+   "string": "head word 32, length n, data padded to a word, nothing after",
+   "bytes": "ProvenState.account(at).code",
+   "code_hash": "ProvenState.account(at).code_hash (B7)"
+  },
+  "limits": {
+   "list_max": 1000,
+   "module_page": 10,
+   "module_pages_max": 10,
+   "note": "one set for the statement and the index (a project decision): 1,000 per list, 10 module pages of 10"
+  }
+ },
+ "absent_probe": {
+  "signature": "controlOneAbsentProbe()",
+  "selector": "0x8ec75455",
+  "rule": "P1-5. It catches careless catch-all fallbacks only (a hostile contract can revert on this selector); code identity is the guard (A4). A Safe with no fallback handler returns empty data and does not answer."
+ },
+ "trigger_reads": [
+  {
+   "signature": "controlOneAbsentProbe()",
+   "selector": "0x8ec75455",
+   "args": []
+  },
+  {
+   "signature": "getThreshold()",
+   "selector": "0xe75235b8",
+   "args": []
+  },
+  {
+   "signature": "getOwners()",
+   "selector": "0xa0e67e2b",
+   "args": []
+  },
+  {
+   "signature": "required()",
+   "selector": "0xdc8452cd",
+   "args": []
+  },
+  {
+   "signature": "signers(uint256)",
+   "selector": "0x2079fb9a",
+   "args": [
+    "0"
+   ]
+  },
+  {
+   "signature": "signers(uint256)",
+   "selector": "0x2079fb9a",
+   "args": [
+    "1"
+   ]
+  },
+  {
+   "signature": "signers(uint256)",
+   "selector": "0x2079fb9a",
+   "args": [
+    "2"
+   ]
+  },
+  {
+   "signature": "signers(uint256)",
+   "selector": "0x2079fb9a",
+   "args": [
+    "3"
+   ]
+  },
+  {
+   "signature": "getMinDelay()",
+   "selector": "0xf27a0c92",
+   "args": []
+  },
+  {
+   "signature": "hasRole(bytes32,address)",
+   "selector": "0x91d14854",
+   "args": [
+    "PROPOSER_ROLE",
+    "0x0000000000000000000000000000000000000000"
+   ]
+  },
+  {
+   "signature": "delay()",
+   "selector": "0x6a42b8f8",
+   "args": []
+  },
+  {
+   "signature": "GRACE_PERIOD()",
+   "selector": "0xc1a287e2",
+   "args": []
+  },
+  {
+   "signature": "admin()",
+   "selector": "0xf851a440",
+   "args": []
+  },
+  {
+   "signature": "executionDelay()",
+   "selector": "0x8b257989",
+   "args": []
+  },
+  {
+   "signature": "owner()",
+   "selector": "0x8da5cb5b",
+   "args": []
+  },
+  {
+   "signature": "proxy()",
+   "selector": "0xec556889",
+   "args": []
+  },
+  {
+   "signature": "authority()",
+   "selector": "0xbf7e214f",
+   "args": []
+  },
+  {
+   "signature": "getAfterSubmitDelay()",
+   "selector": "0x709105d7",
+   "args": []
+  },
+  {
+   "signature": "getAfterScheduleDelay()",
+   "selector": "0x5d5f5564",
+   "args": []
+  },
+  {
+   "signature": "members(uint256)",
+   "selector": "0x5daf08ca",
+   "args": [
+    "0"
+   ]
+  },
+  {
+   "signature": "EIP1271_THRESHOLD()",
+   "selector": "0xdbf96b80",
+   "args": []
+  },
+  {
+   "signature": "softFreezeThreshold()",
+   "selector": "0x2e8891fd",
+   "args": []
+  },
+  {
+   "signature": "APPROVE_UPGRADE_SECURITY_COUNCIL_THRESHOLD()",
+   "selector": "0xb5c8ccee",
+   "args": []
+  },
+  {
+   "signature": "HARD_FREEZE_THRESHOLD()",
+   "selector": "0x01917221",
+   "args": []
+  },
+  {
+   "signature": "UNFREEZE_THRESHOLD()",
+   "selector": "0xcb172aff",
+   "args": []
+  },
+  {
+   "signature": "getMemberCount()",
+   "selector": "0x997072f7",
+   "args": []
+  },
+  {
+   "signature": "getMemberQuorumVotesRequired()",
+   "selector": "0x43906fea",
+   "args": []
+  },
+  {
+   "signature": "hat()",
+   "selector": "0xfe95a5ce",
+   "args": []
+  },
+  {
+   "signature": "GOV()",
+   "selector": "0x180cb47f",
+   "args": []
+  },
+  {
+   "signature": "voteTime()",
+   "selector": "0xbcf93dd6",
+   "args": []
+  },
+  {
+   "signature": "token()",
+   "selector": "0xfc0c546a",
+   "args": []
+  },
+  {
+   "signature": "votingPeriod()",
+   "selector": "0x02a251a3",
+   "args": []
+  }
+ ],
+ "kind_procedure": {
+  "order": "Pass 1 runs on every node, then pass 2 runs once. Within a pass nodes are taken in the graph's canonical node order: node ids ascending as byte strings (UTF-8). Pass 1 of a node reads only that node's own state and the candidate set (all node ids, known before pass 1), so its result does not depend on the order; the order fixes only the order of reported codes.",
+  "pass_1": [
+   "P1-1 a = ProvenState.account(node). CannotCheck: kind cannot check (P1-10); stop.",
+   "P1-2 a.code empty -> account/eoa. a.code = 0xef0100 + 20 bytes -> account/delegated. Fields as that flavour; stop.",
+   "P1-3 a gates.json entry matches (pq-gate recogniser) -> pq-gate; fields; stop.",
+   "P1-4 Make the absent probe and every read of `trigger_reads`, each once, all of them. Any CannotCheck among them: kind cannot check (P1-10) with that read's code; stop.",
+   "P1-5 The absent probe answers (Return of >= 32 bytes): ambiguous with match set M = {} (P1-7); the recognisers are not evaluated. This catches careless catch-all fallbacks only: a hostile contract can revert on the absent selector and answer the real ones. Code identity (P1-9) is the guard against a hostile contract (A4).",
+   "P1-6 Evaluate every recogniser's `match` on the trigger reads; M = the set of (kind, flavour) that match.",
+   "P1-7 Ambiguous (P1-5, or |M| >= 2, two flavours of one kind included; B1): identity and field reads do not run. The recomputed kind is the stated kind when at least one member of M has that kind, otherwise `contract`; the recomputed status is not-resolved with reasons [unknown-interface at the node]; no kind field is recomputed: every field of the kind's rule is left out of the recomputed node (CS 4.3 first row: the doubt way alone) and no stated field is compared; gated_powers = []; stop.",
+   "P1-8 M = {} -> contract/plain: proxy fields; gated_powers per the contract flavour's rule, which needs G-7's role reads; stop.",
+   "P1-9 M = {one}: that kind and flavour. Identity: the flavour's `identity` rule on ProvenState.account(...).code_hash (B7). Then the field reads, enumerations included (a Safe's module list by M-1 to M-9). Identity failed: apply the flavour's `on_fail`. A field read that is CannotCheck makes that field cannot check, not the kind.",
+   "P1-10 Kind cannot check (B3): the node enters the recomputed graph with its stated kind and stated fields, marked cannot check with the failing read's own E- code, reported once for the node; G-7 runs no probes.json entry on it; no G-PROBE-UNREAD is added for a recogniser read; every result through it is cannot check."
+  ],
+  "pass_2": [
+   "P2-1 Positions come only from a node Y whose pass-1 kind is multisig, flavour safe, identity PASSED, not ambiguous and not cannot check (A10: a look-alike that failed identity re-kinds nothing). Every address in Y's module list L (M-1 to M-9) is a module position; the non-zero addresses read in Y's guard and module-guard slots are guard positions.",
+   "P2-2 A node at a position is re-kinded only when its pass-1 kind came from contract-like code (P1-3 to P1-9; not an account, not cannot check). Then position wins over any recogniser (B12; the reading with more doubt): at a module position kind `module` (module_type from account(node).code_hash against modules.json), else at a guard position kind `guard`. Its pass-1 kind and fields are discarded.",
+   "P2-3 A node at a module position whose pass-1 kind is `account` (no code, or an EIP-7702 marker) stays an account: it is one key that can make Y act. Its power enters by the edge (that account -> Y, power acts-as) that G-7 requires for the hit of the probes.json edge probe getModulesPaginated(address,uint256) (default power acts-as; basis `default` from its `getter` item, or `standard` with a positive isModuleEnabled `role-check` item, CS ruling 11). With count_default true that edge counts as 1 key, no delay. That edge MUST NOT count a condition of any kind, stated or backed by an `auditor` item (C2): the verifier treats its condition as null, emits G-CONDITION-IGNORED (notice), and stated results that relied on it differ (G-RESULT). A module that is one key is never shown as conditional. A statement whose graph lacks the edge gets G-PROBE-UNLISTED (G-7), and the recomputed graph does not add it (G-8), so claim 3 fails by name: the one-key route is never silently dropped. An account at a guard position stays an account (a guard that is not a contract blocks nothing; guard_status is not-analysed as read).",
+   "P2-4 A node at a position that is cannot check (P1-10) stays cannot check.",
+   "P2-5 A module or guard address that is no node of the graph is a chain-read finding: G-PROBE-UNLISTED (the guard slot reads and the module getter are probes.json probes, G-7), never D-22 (the structure phase).",
+   "P2-6 Pass 2 runs once: a node made a module or guard in P2-2 still gives the positions its own pass-1 lists gave; nothing is recomputed again."
+  ],
+  "compare": [
+   "C-1 Kind cannot check (P1-10): no G code for the node; the read's E- code once.",
+   "C-2 Recomputed kind differs from the stated kind: G-KIND, and no other comparison for that node (no G-NODE-FIELD, no G-MEMBERS; B2). The recomputed node, with its recomputed fields, is the one the recomputed graph uses. G-7 runs on it by its recomputed kind.",
+   "C-3 Same kind: a recomputed flavour (kinds with a flavour field) that differs is G-NODE-FIELD (D-4). Status, reasons and each recomputed field are compared; a difference is G-NODE-FIELD. Exceptions: (a) members_complete or roles_complete stated false and recomputed true: allowed, no code (over-doubt; the stated false is used); stated true and recomputed false: G-MEMBERS (SPEC G-3; ruled); (b) gated_powers as the contract flavour's GATED_RULE says; (c) a field left out of the recomputed node is not compared, and a stated `resolved` then is G-NODE-FIELD. Case files under cases/ are exempt from the flavour comparison, as with ruling 9."
+  ]
+ },
+ "code_lists": {
+  "safe-proxy-runtime": {
+   "hashes": [],
+   "fill_from": "safe-global/safe-deployments: runtime code hash of each SafeProxy deployed by a published proxy factory",
+   "request": "NR-1"
+  },
+  "safe-singleton": {
+   "hashes": [],
+   "fill_from": "safe-global/safe-deployments: code hash of each Safe / SafeL2 singleton 1.0.0 to 1.5.0",
+   "request": "NR-2"
+  },
+  "known-fallback-handlers": {
+   "hashes": [],
+   "fill_from": "safe-global/safe-deployments: code hash of each published fallback handler (index request Q-17)",
+   "request": "NR-3"
+  },
+  "legacy-multisig": {
+   "hashes": [],
+   "fill_from": "verified source + bytecode match of MultiSigWallet deployments",
+   "request": "NR-4"
+  },
+  "bitgo-wallet": {
+   "hashes": [],
+   "fill_from": "entries {code_hash, threshold: 2, url}: WalletSimple v2 with recorded bytecode match",
+   "request": "NR-5"
+  },
+  "oz-timelock": {
+   "hashes": [],
+   "fill_from": "entries {code_hash, version, canceller_role}: TimelockController builds with recorded bytecode match",
+   "request": "NR-6"
+  },
+  "forwarding-proxy": {
+   "hashes": [],
+   "fill_from": "runtime hashes of OZ TransparentUpgradeableProxy / ERC1967Proxy builds accepted in front of an implementation",
+   "request": "NR-7"
+  },
+  "compound-timelock": {
+   "hashes": [],
+   "fill_from": "Timelock.sol builds with bytecode match",
+   "request": "NR-8"
+  },
+  "dspause": {
+   "hashes": [],
+   "fill_from": "ds-pause builds with bytecode match",
+   "request": "NR-9"
+  },
+  "emergency-protected-timelock": {
+   "hashes": [],
+   "fill_from": "EmergencyProtectedTimelock builds with bytecode match",
+   "request": "NR-10"
+  },
+  "council": {
+   "hashes": [],
+   "fill_from": "entries {code_hash, url, [threshold], [array_form: no-holes]}: board / council multisigs; `no-holes` only where the verified source shows the array cannot hold a zero (A8), and only on an entry with a non-empty `url` to that verified source (C3): check.py lists reports an entry with `array_form` and no `url` as a problem, and the verifier's loader refuses the file, so no verification runs",
+   "request": "NR-11"
+  },
+  "member-registry": {
+   "hashes": [],
+   "fill_from": "RocketDAONodeTrusted builds with bytecode match",
+   "request": "NR-12"
+  },
+  "governors": {
+   "hashes": [],
+   "fill_from": "entries {code_hash, url, token_getter}: governor builds (index request Q-18)",
+   "request": "NR-13"
+  },
+  "delayed-executor": {
+   "hashes": [],
+   "fill_from": "ValidatorTimelock builds with bytecode match (A2; new in v2)",
+   "request": "NR-14"
+  }
+ },
+ "flavours": [
+  {
+   "kind": "account",
+   "flavour": "eoa",
+   "flavour_field": false,
+   "recogniser": {
+    "reads": [
+     "acct.code"
+    ],
+    "match": "the runtime code is empty (0 bytes)",
+    "not_this_kind": "any non-empty code that is not exactly 0xef0100 followed by 20 bytes"
+   },
+   "identity": null,
+   "fields": {
+    "class": {
+     "basis": "other",
+     "read": null,
+     "rule": "by SPEC V-9 (signatures and V-6 inference); not a node read",
+     "unsettled": null
+    },
+    "delegate": {
+     "basis": "const",
+     "value": null,
+     "read": null,
+     "rule": "no code",
+     "unsettled": null
+    }
+   },
+   "node_reasons": [],
+   "source": "CS 1.1; SPEC 5.5.2 'Account nodes'; the project's scanner (not released)",
+   "reads": [
+    {
+     "id": "acct.code",
+     "op": "account",
+     "at": "node",
+     "decode": "bytes"
+    }
+   ]
+  },
+  {
+   "kind": "account",
+   "flavour": "delegated",
+   "flavour_field": false,
+   "recogniser": {
+    "reads": [
+     "acct.code"
+    ],
+    "match": "the runtime code is exactly 23 bytes: 0xef0100 followed by 20 bytes (EIP-7702 marker)",
+    "not_this_kind": "any other code"
+   },
+   "identity": null,
+   "fields": {
+    "class": {
+     "basis": "other",
+     "read": null,
+     "rule": "SPEC V-9",
+     "unsettled": null
+    },
+    "delegate": {
+     "basis": "read",
+     "read": [
+      "acct.code"
+     ],
+     "rule": "the 20 bytes after 0xef0100, as an address",
+     "unsettled": null
+    }
+   },
+   "node_reasons": [
+    {
+     "code": "unknown-interface",
+     "at": "the delegate",
+     "when": "always in control-1 (CS ruling 24: the modules.json exception is never taken)"
+    }
+   ],
+   "source": "CS 1.1, ruling 24; https://eips.ethereum.org/EIPS/eip-7702",
+   "reads": [
+    {
+     "id": "acct.code",
+     "op": "account",
+     "at": "node",
+     "decode": "bytes"
+    }
+   ]
+  },
+  {
+   "kind": "multisig",
+   "flavour": "safe",
+   "flavour_field": true,
+   "recogniser": {
+    "reads": [
+     "safe.threshold",
+     "safe.owners"
+    ],
+    "match": "getThreshold() answers and getOwners() answers",
+    "not_this_kind": "either does not answer"
+   },
+   "identity": {
+    "required": true,
+    "list": [
+     "safe-proxy-runtime",
+     "safe-singleton"
+    ],
+    "rule": "account(node).code_hash is in safe-proxy-runtime and account(the address in slot 0).code_hash is in safe-singleton; or account(node).code_hash is itself in safe-singleton (a singleton used directly)",
+    "on_fail": {
+     "status": "not-resolved",
+     "reasons": [
+      "unknown-interface"
+     ],
+     "overrides": {
+      "members_complete": false
+     },
+     "rule": "A6: the member list rests on the code too; fields otherwise recomputed as listed"
+    }
+   },
+   "reads": [
+    {
+     "id": "safe.threshold",
+     "op": "call",
+     "signature": "getThreshold()",
+     "selector": "0xe75235b8",
+     "args": [],
+     "decode": "uint256"
+    },
+    {
+     "id": "safe.owners",
+     "op": "call",
+     "signature": "getOwners()",
+     "selector": "0xa0e67e2b",
+     "args": [],
+     "decode": "address[]"
+    },
+    {
+     "id": "safe.version",
+     "op": "call",
+     "signature": "VERSION()",
+     "selector": "0xffa1ad74",
+     "args": [],
+     "decode": "string"
+    },
+    {
+     "id": "safe.nonce",
+     "op": "call",
+     "signature": "nonce()",
+     "selector": "0xaffed0e0",
+     "args": [],
+     "decode": "count",
+     "note": "annotation `executed` for SPEC V-6; never a field"
+    },
+    {
+     "id": "safe.guard",
+     "op": "storage",
+     "slot_name": "guard_manager.guard.address",
+     "slot": "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8",
+     "decode": "address",
+     "note": "probes.json slot read (SPEC:391 calls it `safe-guard`)"
+    },
+    {
+     "id": "safe.module_guard",
+     "op": "storage",
+     "slot_name": "module_manager.module_guard.address",
+     "slot": "0xb104e0b93118902c651344349b610029d694cfdec91c589c91ebafbcd0289947",
+     "decode": "address",
+     "note": "probes.json slot read; read ONLY when VERSION() decodes as 1.5.0 (SPEC:391 calls it `safe-module-guard`)"
+    },
+    {
+     "id": "safe.fallback",
+     "op": "storage",
+     "slot_name": "fallback_manager.handler.address",
+     "slot": "0x6c9a6c4a39284e37ed1cf53d337577d14212a4870fb976a4366c693b939918d5",
+     "decode": "address",
+     "note": "probes.json slot read; read only when VERSION() is 1.3.0, 1.4.1 or 1.5.0; used by the member rule below"
+    },
+    {
+     "id": "safe.singleton",
+     "op": "storage",
+     "slot_name": "safe.singleton (slot 0)",
+     "slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "decode": "address",
+     "note": "identity only"
+    },
+    {
+     "id": "safe.code_hash",
+     "op": "account",
+     "at": "node",
+     "decode": "code_hash",
+     "note": "ProvenState.account(node).code_hash (B7)"
+    },
+    {
+     "id": "safe.singleton_code_hash",
+     "op": "account",
+     "at": "the address in safe.singleton",
+     "decode": "code_hash"
+    },
+    {
+     "id": "safe.fallback_code_hash",
+     "op": "account",
+     "at": "the address in safe.fallback",
+     "decode": "code_hash"
+    },
+    {
+     "id": "safe.modules_page",
+     "op": "call",
+     "signature": "getModulesPaginated(address,uint256)",
+     "selector": "0xcc2f8452",
+     "args": [
+      "$s",
+      "10"
+     ],
+     "decode": "page",
+     "note": "paging rule M-1 to M-9 of the `enumerations` below"
+    },
+    {
+     "id": "safe.modules_all",
+     "op": "call",
+     "signature": "getModules()",
+     "selector": "0xb2494df3",
+     "args": [],
+     "decode": "address[]",
+     "note": "M-9 only"
+    }
+   ],
+   "fields": {
+    "threshold": {
+     "basis": "read",
+     "read": [
+      "safe.threshold"
+     ],
+     "rule": "uint256 with 1 <= v <= number of members; members unsettled also leaves threshold unsettled",
+     "unsettled": "unknown-interface"
+    },
+    "members": {
+     "basis": "read",
+     "read": [
+      "safe.owners"
+     ],
+     "rule": "address[]; non-empty; no zero, no 0x..01, no duplicate, not the node itself; each as a node id on the node's chain",
+     "unsettled": "unknown-interface"
+    },
+    "members_complete": {
+     "basis": "const",
+     "value": false,
+     "read": null,
+     "rule": "A1: always false in control-1. Code identity proves the code, not the storage: setup's delegatecall and any operation=1 transaction can write owners[E] for an E that getOwners() never returns, and checkSignatures tests only owners[signer] != 0. So the unlisted way (CS 4.3) is always added.",
+     "unsettled": null
+    },
+    "guard": {
+     "basis": "read",
+     "read": [
+      "safe.guard"
+     ],
+     "rule": "zero -> null; else the node id of the address. Read on every version",
+     "unsettled": "unknown-interface"
+    },
+    "guard_status": {
+     "basis": "read",
+     "read": [
+      "safe.guard"
+     ],
+     "rule": "zero -> none; non-zero -> not-analysed. Chain data never gives analysed (SPEC 5.5.2: only an accepted auditor signature)",
+     "unsettled": "unknown-interface"
+    },
+    "module_guard_status": {
+     "basis": "read",
+     "read": [
+      "safe.version",
+      "safe.module_guard"
+     ],
+     "rule": "VERSION 1.5.0: slot zero -> none, non-zero -> not-analysed; VERSION 1.0.0 to 1.4.1 -> none and the slot is not read; VERSION not one of 1.0.0, 1.1.1, 1.2.0, 1.3.0, 1.4.1, 1.5.0 -> left out (CS ruling 26) and the node gets unknown-interface",
+     "unsettled": "unknown-interface"
+    },
+    "rule_basis": {
+     "basis": "const",
+     "value": "read",
+     "read": null,
+     "rule": "getThreshold() is the threshold getter; a stated source is G-NODE-FIELD (SPEC 5.5.2)",
+     "unsettled": null
+    },
+    "rule_evidence": {
+     "basis": "const",
+     "value": null,
+     "read": null,
+     "rule": "absent or empty",
+     "unsettled": null
+    },
+    "flavour": {
+     "basis": "const",
+     "value": "safe",
+     "read": null,
+     "rule": "recomputed from the recogniser (D-4)",
+     "unsettled": null
+    },
+    "gated_powers": {
+     "basis": "const",
+     "value": [
+      {
+       "power": "acts-as",
+       "code": "members-not-enumerable"
+      }
+     ],
+     "read": null,
+     "rule": "A1: ALWAYS this one entry. execTransactionFromModule tests only modules[msg.sender] != 0, which a delegatecall can set for an E that getModulesPaginated never returns. The entry is the unlisted-module way (CS 2.2, 4.3: an entering acts-as with the one way (none, 0, none, {members-not-enumerable})). It differs from M(X)'s unlisted way when guard_status is not-analysed: a module does not pass the transaction guard",
+     "unsettled": null
+    }
+   },
+   "enumerations": {
+    "modules (paging rule, in full)": [
+     "M-1 s = 0x0000000000000000000000000000000000000001 (the sentinel); L = [] (the module list, in read order); starts = {}; page = 0.",
+     "M-2 page = page + 1. If page > module_pages_max (10): stop; the node gets unknown-interface (an unlisted module might act alone); L stays.",
+     "M-3 If s is in starts: stop; unknown-interface (a cycle). Add s to starts.",
+     "M-4 Call getModulesPaginated(s, 10) (safe.modules_page). CannotCheck: the module list is cannot check with the read's code (the node's own kind is unaffected); stop. Does not answer, or does not decode as `page`: on page 1 go to M-9; on a later page stop with unknown-interface.",
+     "M-5 For each entry e of the returned array, in order: e zero, e = 0x..01, e = the node itself, or e already in L: stop; unknown-interface. Otherwise append e to L.",
+     "M-6 Let n = the array's length (0 to 10) and x = the returned `next`. If x = 0x..01: stop; the list is read to its end (complete). If x = 0x0: stop; unknown-interface.",
+     "M-7 If n < 10: stop; unknown-interface (a cut page: every published version fills a page before it returns a `next` other than the sentinel).",
+     "M-8 `next` has two meanings in the published code: from 1.4.1 it is the last entry of the page (already in L); in 1.1.1 and 1.3.0 it is the first module NOT returned. So: if x is not in L, check x as in M-5 and append it. Then s = x and go to M-2.",
+     "M-9 getModulesPaginated did not answer on page 1: only when VERSION() decodes as 1.0.0, call getModules() (safe.modules_all); it answers and decodes as address[] with every entry passing M-5: L = it, complete. Any other case: unknown-interface, L = [].",
+     "Every entry of L is a module position for pass 2 (P2-1), also when the list stopped with unknown-interface: a module that was read is a real module. A module list that is not complete adds no field: the doubt is the node's unknown-interface reason (SPEC G-3's `past a limit the field MUST be false` has no module field to set)."
+    ],
+    "listed modules": "Every entry of L MUST be a node of kind module with its acts-as edge (CS 2.3, ruling 11)."
+   },
+   "node_reasons": [
+    {
+     "code": "unknown-interface",
+     "when": "a field above unsettled; VERSION unknown; identity fails; the module list stopped with unknown-interface (M-2, M-3, M-4 later page, M-5, M-6, M-7, M-9)"
+    },
+    {
+     "code": "module-not-analysed",
+     "when": "VERSION in 1.3.0, 1.4.1, 1.5.0, safe.fallback non-zero, account(handler).code_hash not in known-fallback-handlers, and the node is in the `members` of a multisig or quorum of the graph (from 1.3.0 a contract owner's signature is checked through isValidSignature, which reaches the fallback handler; the project's scanner, not released)"
+    }
+   ],
+   "annotations": {
+    "executed": "safe.nonce (SPEC V-6)",
+    "version": "safe.version",
+    "fallback_handler": "safe.fallback"
+   },
+   "source": "https://raw.githubusercontent.com/safe-global/safe-smart-account/<tag>/contracts/ (OwnerManager.sol, ModuleManager.sol, GuardManager.sol, FallbackManager.sol; tags v1.0.0 to v1.5.0) (as read by the project's scanner, not released)"
+  },
+  {
+   "kind": "multisig",
+   "flavour": "legacy",
+   "flavour_field": true,
+   "recogniser": {
+    "reads": [
+     "safe.threshold",
+     "legacy.required",
+     "legacy.owners"
+    ],
+    "match": "getThreshold() does not answer, required() answers and getOwners() answers",
+    "not_this_kind": "required() or getOwners() does not answer, or getThreshold() answers"
+   },
+   "identity": {
+    "required": true,
+    "list": [
+     "legacy-multisig"
+    ],
+    "rule": "account(node).code_hash in legacy-multisig",
+    "on_fail": {
+     "status": "not-resolved",
+     "reasons": [
+      "unknown-interface"
+     ],
+     "overrides": {
+      "members_complete": false
+     },
+     "rule": "A6: the member list rests on the code too; fields otherwise recomputed as listed"
+    }
+   },
+   "reads": [
+    {
+     "id": "legacy.required",
+     "op": "call",
+     "signature": "required()",
+     "selector": "0xdc8452cd",
+     "args": [],
+     "decode": "uint256"
+    },
+    {
+     "id": "legacy.owners",
+     "op": "call",
+     "signature": "getOwners()",
+     "selector": "0xa0e67e2b",
+     "args": [],
+     "decode": "address[]"
+    },
+    {
+     "id": "legacy.daily_limit",
+     "op": "call",
+     "signature": "dailyLimit()",
+     "selector": "0x67eeba0c",
+     "args": [],
+     "decode": "uint256",
+     "note": "does not answer -> 0"
+    },
+    {
+     "id": "legacy.count",
+     "op": "call",
+     "signature": "transactionCount()",
+     "selector": "0xb77bf600",
+     "args": [],
+     "decode": "count",
+     "note": "annotation only; counts submitted, not executed, transactions"
+    },
+    {
+     "id": "legacy.code_hash",
+     "op": "account",
+     "at": "node",
+     "decode": "code_hash"
+    },
+    {
+     "ref": "safe.threshold"
+    }
+   ],
+   "fields": {
+    "threshold": {
+     "basis": "read",
+     "read": [
+      "legacy.required"
+     ],
+     "rule": "uint256 with 1 <= v <= number of members",
+     "unsettled": "unknown-interface"
+    },
+    "members": {
+     "basis": "read",
+     "read": [
+      "legacy.owners"
+     ],
+     "rule": "as multisig/safe members",
+     "unsettled": "unknown-interface"
+    },
+    "members_complete": {
+     "basis": "read",
+     "read": [
+      "legacy.owners"
+     ],
+     "rule": "true when members settled with n <= list_max and identity passed (isOwner is written only beside the owners array; no delegatecall); else false",
+     "unsettled": null
+    },
+    "guard": {
+     "basis": "const",
+     "value": null,
+     "read": null,
+     "rule": "the interface has no guard",
+     "unsettled": null
+    },
+    "guard_status": {
+     "basis": "const",
+     "value": "none",
+     "read": null,
+     "rule": "no guard",
+     "unsettled": null
+    },
+    "module_guard_status": {
+     "basis": "const",
+     "value": "none",
+     "read": null,
+     "rule": "no module guard",
+     "unsettled": null
+    },
+    "rule_basis": {
+     "basis": "const",
+     "value": "read",
+     "read": null,
+     "rule": "required() is the threshold getter",
+     "unsettled": null
+    },
+    "flavour": {
+     "basis": "const",
+     "value": "legacy",
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    }
+   },
+   "node_reasons": [
+    {
+     "code": "rule-not-established",
+     "when": "dailyLimit() answers a non-zero uint256: one owner alone can send coin up to the limit (MultiSigWalletWithDailyLimit; a project ruling). The threshold field stays."
+    },
+    {
+     "code": "unknown-interface",
+     "when": "a field unsettled, dailyLimit() malformed, or identity fails"
+    }
+   ],
+   "annotations": {
+    "executed": "legacy.count (SPEC V-6; weaker: a count of submissions)"
+   },
+   "source": "https://raw.githubusercontent.com/gnosis/MultiSigWallet/master/contracts/MultiSigWallet.sol and MultiSigWalletWithDailyLimit.sol (as read by the project's scanner, not released)"
+  },
+  {
+   "kind": "multisig",
+   "flavour": "bitgo",
+   "flavour_field": true,
+   "recogniser": {
+    "reads": [
+     "bitgo.signer"
+    ],
+    "match": "signers(0), signers(1), signers(2) answer with one address word each and signers(3) does not answer",
+    "not_this_kind": "any of signers(0..2) does not answer, or signers(3) answers"
+   },
+   "identity": {
+    "required": true,
+    "list": [
+     "bitgo-wallet"
+    ],
+    "rule": "account(node).code_hash is an entry of bitgo-wallet, which also gives the threshold and the source URL",
+    "on_fail": {
+     "status": "not-resolved",
+     "reasons": [
+      "rule-not-established"
+     ],
+     "overrides": {
+      "members_complete": false
+     },
+     "left_out": [
+      "threshold"
+     ],
+     "rule": "A6: threshold left out, members still read, members_complete false"
+    }
+   },
+   "reads": [
+    {
+     "id": "bitgo.signer",
+     "op": "call",
+     "signature": "signers(uint256)",
+     "selector": "0x2079fb9a",
+     "args": [
+      "0..3"
+     ],
+     "decode": "address",
+     "note": "not in probes.json (index request Q-10); a node read here, never an edge"
+    },
+    {
+     "id": "bitgo.code_hash",
+     "op": "account",
+     "at": "node",
+     "decode": "code_hash"
+    }
+   ],
+   "fields": {
+    "members": {
+     "basis": "read",
+     "read": [
+      "bitgo.signer"
+     ],
+     "rule": "the non-zero, distinct values of signers(0..2); the node itself among them -> unknown-interface",
+     "unsettled": "unknown-interface"
+    },
+    "members_complete": {
+     "basis": "read",
+     "read": [
+      "bitgo.code_hash"
+     ],
+     "rule": "true when identity passed (the array holds exactly three); false otherwise (A6)",
+     "unsettled": null
+    },
+    "threshold": {
+     "basis": "source",
+     "read": [
+      "bitgo.code_hash"
+     ],
+     "rule": "from the bitgo-wallet entry for the code hash (2 in the published WalletSimple); no getter exists",
+     "unsettled": "rule-not-established"
+    },
+    "rule_basis": {
+     "basis": "source",
+     "read": [
+      "bitgo.code_hash"
+     ],
+     "rule": "`source` when the code hash is listed; otherwise the node is not-resolved rule-not-established, or the holder may state `source` with its own source-code item (SPEC 5.5.2: then not recomputed, rests on the auditor)",
+     "unsettled": null
+    },
+    "rule_evidence": {
+     "basis": "source",
+     "read": [
+      "bitgo.code_hash"
+     ],
+     "rule": "with a listed hash: one source-code item {at: the node, url: the entry's url, bytecode_match: true}",
+     "unsettled": null
+    },
+    "guard": {
+     "basis": "const",
+     "value": null,
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    },
+    "guard_status": {
+     "basis": "const",
+     "value": "none",
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    },
+    "module_guard_status": {
+     "basis": "const",
+     "value": "none",
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    },
+    "flavour": {
+     "basis": "const",
+     "value": "bitgo",
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    }
+   },
+   "node_reasons": [
+    {
+     "code": "rule-not-established",
+     "when": "code hash not in bitgo-wallet and no stated source basis"
+    }
+   ],
+   "source": "https://raw.githubusercontent.com/BitGo/eth-multisig-v2/master/contracts/WalletSimple.sol (as read by the project's scanner, not released)"
+  },
+  {
+   "kind": "timelock",
+   "flavour": "oz",
+   "flavour_field": true,
+   "recogniser": {
+    "reads": [
+     "oz.delay",
+     "oz.has_role"
+    ],
+    "match": "getMinDelay() answers and hasRole(PROPOSER_ROLE, 0x0) answers",
+    "not_this_kind": "either does not answer"
+   },
+   "identity": {
+    "required": true,
+    "list": [
+     "oz-timelock",
+     "forwarding-proxy"
+    ],
+    "rule": "account(node).code_hash in oz-timelock; or account(node).code_hash in forwarding-proxy and account(the EIP-1967 implementation).code_hash in oz-timelock. The entry also names the canceller role (CANCELLER_ROLE, or PROPOSER_ROLE for versions without one). A proxied timelock keeps every slots.json edge of its proxy: the EIP-1967 admin's `upgrade` edge enters IN' with no timelock delay (CS 4.3; case N25)",
+    "on_fail": {
+     "status": "not-resolved",
+     "reasons": [
+      "unknown-interface"
+     ],
+     "overrides": {
+      "roles_complete": false,
+      "delay_seconds": 0,
+      "delay_is_floor": true
+     },
+     "rule": "A2: the delay and the role lists rest on the code. Without identity the delay is not believed (0, floor: the real delay may be longer), roles_complete is false and the node is not-resolved with unknown-interface; the other fields are recomputed as listed. So the node never shows less doubt than the same address read as a plain contract, whose field-probe holders would be acts-as edges with no delay."
+    }
+   },
+   "reads": [
+    {
+     "id": "oz.delay",
+     "op": "call",
+     "signature": "getMinDelay()",
+     "selector": "0xf27a0c92",
+     "args": [],
+     "decode": "seconds"
+    },
+    {
+     "id": "oz.has_role",
+     "op": "call",
+     "signature": "hasRole(bytes32,address)",
+     "selector": "0x91d14854",
+     "args": [
+      "$role",
+      "$candidate"
+     ],
+     "decode": "bool"
+    },
+    {
+     "id": "oz.count",
+     "op": "call",
+     "signature": "getRoleMemberCount(bytes32)",
+     "selector": "0xca15c873",
+     "args": [
+      "$role"
+     ],
+     "decode": "count"
+    },
+    {
+     "id": "oz.member",
+     "op": "call",
+     "signature": "getRoleMember(bytes32,uint256)",
+     "selector": "0x9010d07c",
+     "args": [
+      "$role",
+      "$i"
+     ],
+     "decode": "address-nonzero"
+    },
+    {
+     "id": "oz.members",
+     "op": "call",
+     "signature": "getRoleMembers(bytes32)",
+     "selector": "0xa3246ad3",
+     "args": [
+      "$role"
+     ],
+     "decode": "address[]"
+    },
+    {
+     "id": "oz.code_hash",
+     "op": "account",
+     "at": "node",
+     "decode": "code_hash"
+    },
+    {
+     "id": "oz.impl",
+     "op": "storage",
+     "slot_name": "eip1967.proxy.implementation",
+     "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+     "decode": "address",
+     "note": "identity of a proxied timelock only"
+    },
+    {
+     "id": "oz.impl_code_hash",
+     "op": "account",
+     "at": "the address in oz.impl",
+     "decode": "code_hash"
+    }
+   ],
+   "roles": {
+    "PROPOSER_ROLE": "0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1",
+    "EXECUTOR_ROLE": "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63",
+    "CANCELLER_ROLE": "0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783",
+    "TIMELOCK_ADMIN_ROLE": "0x5f58e3a2316349923ce3780f8d587db2d72378aed66a8261c916544fa6846ca5",
+    "DEFAULT_ADMIN_ROLE": "0x0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "fields": {
+    "delay_seconds": {
+     "basis": "read",
+     "read": [
+      "oz.delay"
+     ],
+     "rule": "seconds decoder (saturates at 2^53-1 with delay_is_floor true, CS ruling 31)",
+     "unsettled": "unknown-interface"
+    },
+    "delay_is_floor": {
+     "basis": "read",
+     "read": [
+      "oz.delay"
+     ],
+     "rule": "false, unless the value saturated",
+     "unsettled": "unknown-interface"
+    },
+    "proposers": {
+     "basis": "read",
+     "read": [
+      "oz.count",
+      "oz.member",
+      "oz.members",
+      "oz.has_role"
+     ],
+     "rule": "holders of PROPOSER_ROLE; holders of a role R: if getRoleMemberCount(R) decodes as a count n <= list_max, holders = getRoleMember(R, i) for i < n (each address-nonzero, distinct, else malformed), complete; else if getRoleMembers(R) decodes as address[] of length <= list_max, holders = it (zero entries malformed), complete; otherwise holders = the candidates C: every EVM node id of the graph on the node's chain, whatever its kind, the node itself included, and never the zero address (B8) for which hasRole(R, C) decodes as 1, NOT complete. hasRole(R, C) is also run for every candidate when the list was enumerated: a candidate that holds R and is missing from the enumeration is added and makes the list NOT complete (index ruling 26). A count above list_max: holders from candidates, NOT complete.",
+     "unsettled": "unknown-interface"
+    },
+    "executors": {
+     "basis": "read",
+     "read": [
+      "oz.count",
+      "oz.member",
+      "oz.members",
+      "oz.has_role"
+     ],
+     "rule": "holders of EXECUTOR_ROLE (the zero address is never a holder; it is open_execution)",
+     "unsettled": "unknown-interface"
+    },
+    "cancellers": {
+     "basis": "read",
+     "read": [
+      "oz.count",
+      "oz.member",
+      "oz.members",
+      "oz.has_role"
+     ],
+     "rule": "holders of the identity entry's canceller role",
+     "unsettled": "unknown-interface"
+    },
+    "admins": {
+     "basis": "read",
+     "read": [
+      "oz.count",
+      "oz.member",
+      "oz.members",
+      "oz.has_role"
+     ],
+     "rule": "holders of TIMELOCK_ADMIN_ROLE (v4) or DEFAULT_ADMIN_ROLE (v5), union, the timelock itself included",
+     "unsettled": "unknown-interface"
+    },
+    "open_execution": {
+     "basis": "read",
+     "read": [
+      "oz.has_role"
+     ],
+     "rule": "hasRole(EXECUTOR_ROLE, 0x0) decodes as 1 (the one read of the zero address)",
+     "unsettled": "unknown-interface"
+    },
+    "roles_complete": {
+     "basis": "read",
+     "read": [
+      "oz.count",
+      "oz.member",
+      "oz.members"
+     ],
+     "rule": "true only when all five roles were enumerated to their end (count or array) and identity passed; a candidate-only read is never complete. A statement has no log reads in 1.0, so a non-enumerable TimelockController is always false (D-3)",
+     "unsettled": null
+    },
+    "flavour": {
+     "basis": "const",
+     "value": "oz",
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    }
+   },
+   "node_reasons": [
+    {
+     "code": "unknown-interface",
+     "when": "hasRole(R, contrast) decodes as 1 for any of the five roles (contrast = 0x..dead, or 0x..deadbeef when 0x..dead is a candidate): an answer true for everyone proves no holder, and that role's holders are left empty; a field malformed; the timelock is the only proposer, or (open_execution false) the only executor; identity fails"
+    }
+   ],
+   "source": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v4.9.6/contracts/governance/TimelockController.sol and v5.1.0 (as read by the project's scanner, not released)"
+  },
+  {
+   "kind": "timelock",
+   "flavour": "compound",
+   "flavour_field": true,
+   "recogniser": {
+    "reads": [
+     "comp.delay",
+     "comp.grace",
+     "comp.admin"
+    ],
+    "match": "delay(), GRACE_PERIOD() and admin() answer",
+    "not_this_kind": "any of the three does not answer"
+   },
+   "identity": {
+    "required": true,
+    "list": [
+     "compound-timelock"
+    ],
+    "rule": "account(node).code_hash in compound-timelock",
+    "on_fail": {
+     "status": "not-resolved",
+     "reasons": [
+      "unknown-interface"
+     ],
+     "overrides": {
+      "roles_complete": false,
+      "delay_seconds": 0,
+      "delay_is_floor": true
+     },
+     "rule": "A2: the delay and the role lists rest on the code. Without identity the delay is not believed (0, floor: the real delay may be longer), roles_complete is false and the node is not-resolved with unknown-interface; the other fields are recomputed as listed. So the node never shows less doubt than the same address read as a plain contract, whose field-probe holders would be acts-as edges with no delay.",
+     "flavour": "compound-unidentified",
+     "compound_rule": "CS:248 makes a graph with flavour `compound` and roles_complete false invalid, so a look-alike is recomputed with flavour `compound-unidentified` (a flavour no rule reads): proposers = executors = admins = the admin list below, open_execution false, cancellers [], then TL_FAIL's overrides. T(X) then takes the admin with delay 0 (floor), beside the unlisted way and the doubt."
+    }
+   },
+   "reads": [
+    {
+     "id": "comp.delay",
+     "op": "call",
+     "signature": "delay()",
+     "selector": "0x6a42b8f8",
+     "args": [],
+     "decode": "seconds"
+    },
+    {
+     "id": "comp.grace",
+     "op": "call",
+     "signature": "GRACE_PERIOD()",
+     "selector": "0xc1a287e2",
+     "args": [],
+     "decode": "uint256"
+    },
+    {
+     "id": "comp.admin",
+     "op": "call",
+     "signature": "admin()",
+     "selector": "0xf851a440",
+     "args": [],
+     "decode": "address"
+    },
+    {
+     "id": "comp.pending",
+     "op": "call",
+     "signature": "pendingAdmin()",
+     "selector": "0x26782247",
+     "args": [],
+     "decode": "address"
+    },
+    {
+     "id": "comp.code_hash",
+     "op": "account",
+     "at": "node",
+     "decode": "code_hash"
+    }
+   ],
+   "fields": {
+    "delay_seconds": {
+     "basis": "read",
+     "read": [
+      "comp.delay"
+     ],
+     "rule": "seconds decoder",
+     "unsettled": "unknown-interface"
+    },
+    "delay_is_floor": {
+     "basis": "read",
+     "read": [
+      "comp.delay"
+     ],
+     "rule": "false, unless saturated",
+     "unsettled": "unknown-interface"
+    },
+    "admins": {
+     "basis": "read",
+     "read": [
+      "comp.admin",
+      "comp.pending"
+     ],
+     "rule": "[admin()] when non-zero; else [pendingAdmin()] when non-zero (CS ruling 32: it accepts alone); both zero, or either the node itself -> unknown-interface. probes.json: admin() is the compound field probe",
+     "unsettled": "unknown-interface"
+    },
+    "proposers": {
+     "basis": "const",
+     "value": [],
+     "read": null,
+     "rule": "CS 4.3 compound shape",
+     "unsettled": null
+    },
+    "executors": {
+     "basis": "const",
+     "value": [],
+     "read": null,
+     "rule": "CS 4.3",
+     "unsettled": null
+    },
+    "cancellers": {
+     "basis": "const",
+     "value": [],
+     "read": null,
+     "rule": "CS 4.3",
+     "unsettled": null
+    },
+    "open_execution": {
+     "basis": "const",
+     "value": false,
+     "read": null,
+     "rule": "CS 4.3",
+     "unsettled": null
+    },
+    "roles_complete": {
+     "basis": "const",
+     "value": true,
+     "read": null,
+     "rule": "CS 4.3: one admin read by a getter",
+     "unsettled": null
+    },
+    "flavour": {
+     "basis": "const",
+     "value": "compound",
+     "read": null,
+     "rule": "the only flavour a rule reads (CS 4.3)",
+     "unsettled": null
+    }
+   },
+   "node_reasons": [
+    {
+     "code": "unknown-interface",
+     "when": "admin() and pendingAdmin() both non-zero and different (a second party can take the admin alone; the compound shape holds one admin); a field malformed; identity fails"
+    }
+   ],
+   "source": "https://raw.githubusercontent.com/compound-finance/compound-protocol/master/contracts/Timelock.sol (as read by the project's scanner, not released)"
+  },
+  {
+   "kind": "timelock",
+   "flavour": "delayed-executor",
+   "flavour_field": true,
+   "recogniser": {
+    "reads": [
+     "dex.delay",
+     "dex.owner"
+    ],
+    "match": "executionDelay() and owner() answer",
+    "not_this_kind": "either does not answer"
+   },
+   "identity": {
+    "required": true,
+    "list": [
+     "delayed-executor"
+    ],
+    "rule": "account(node).code_hash in delayed-executor (A2: the owner being the only party rests on the code)",
+    "on_fail": {
+     "status": "not-resolved",
+     "reasons": [
+      "unknown-interface"
+     ],
+     "overrides": {
+      "roles_complete": false,
+      "delay_seconds": 0,
+      "delay_is_floor": true
+     },
+     "rule": "A2: the delay and the role lists rest on the code. Without identity the delay is not believed (0, floor: the real delay may be longer), roles_complete is false and the node is not-resolved with unknown-interface; the other fields are recomputed as listed. So the node never shows less doubt than the same address read as a plain contract, whose field-probe holders would be acts-as edges with no delay."
+    }
+   },
+   "reads": [
+    {
+     "id": "dex.delay",
+     "op": "call",
+     "signature": "executionDelay()",
+     "selector": "0x8b257989",
+     "args": [],
+     "decode": "uint256",
+     "note": "read and shown; not the field"
+    },
+    {
+     "id": "dex.owner",
+     "op": "call",
+     "signature": "owner()",
+     "selector": "0x8da5cb5b",
+     "args": [],
+     "decode": "address"
+    },
+    {
+     "id": "dex.code_hash",
+     "op": "account",
+     "at": "node",
+     "decode": "code_hash"
+    }
+   ],
+   "fields": {
+    "delay_seconds": {
+     "basis": "const",
+     "value": 0,
+     "read": null,
+     "rule": "the owner sets executionDelay at once (setExecutionDelay onlyOwner): it binds nobody (a project ruling)",
+     "unsettled": null
+    },
+    "delay_is_floor": {
+     "basis": "const",
+     "value": false,
+     "read": null,
+     "rule": "true on identity failure (TL_FAIL)",
+     "unsettled": null
+    },
+    "proposers": {
+     "basis": "read",
+     "read": [
+      "dex.owner"
+     ],
+     "rule": "[owner()] when non-zero and not the node; else []; probes.json owner() field probe, flavour delayed-executor",
+     "unsettled": "unknown-interface"
+    },
+    "executors": {
+     "basis": "read",
+     "read": [
+      "dex.owner"
+     ],
+     "rule": "same as proposers",
+     "unsettled": "unknown-interface"
+    },
+    "admins": {
+     "basis": "const",
+     "value": [],
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    },
+    "cancellers": {
+     "basis": "const",
+     "value": [],
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    },
+    "open_execution": {
+     "basis": "const",
+     "value": false,
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    },
+    "roles_complete": {
+     "basis": "read",
+     "read": [
+      "dex.owner",
+      "dex.code_hash"
+     ],
+     "rule": "true when owner() is non-zero and identity passed",
+     "unsettled": null
+    },
+    "flavour": {
+     "basis": "const",
+     "value": "delayed-executor",
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    }
+   },
+   "node_reasons": [
+    {
+     "code": "unknown-interface",
+     "when": "owner() is the node itself, or malformed; identity fails"
+    }
+   ],
+   "source": "https://raw.githubusercontent.com/matter-labs/era-contracts/main/l1-contracts/contracts/state-transition/validators/ValidatorTimelock.sol (as read by the project's scanner, not released)"
+  },
+  {
+   "kind": "timelock",
+   "flavour": "dspause",
+   "flavour_field": true,
+   "recogniser": {
+    "reads": [
+     "dsp.delay",
+     "dsp.proxy",
+     "dsp.authority"
+    ],
+    "match": "delay(), proxy() and authority() answer",
+    "not_this_kind": "any of the three does not answer"
+   },
+   "identity": {
+    "required": true,
+    "list": [
+     "dspause"
+    ],
+    "rule": "account(node).code_hash in dspause",
+    "on_fail": {
+     "status": "not-resolved",
+     "reasons": [
+      "unknown-interface"
+     ],
+     "overrides": {
+      "roles_complete": false,
+      "delay_seconds": 0,
+      "delay_is_floor": true
+     },
+     "rule": "A2: the delay and the role lists rest on the code. Without identity the delay is not believed (0, floor: the real delay may be longer), roles_complete is false and the node is not-resolved with unknown-interface; the other fields are recomputed as listed. So the node never shows less doubt than the same address read as a plain contract, whose field-probe holders would be acts-as edges with no delay."
+    }
+   },
+   "reads": [
+    {
+     "id": "dsp.delay",
+     "op": "call",
+     "signature": "delay()",
+     "selector": "0x6a42b8f8",
+     "args": [],
+     "decode": "seconds"
+    },
+    {
+     "id": "dsp.proxy",
+     "op": "call",
+     "signature": "proxy()",
+     "selector": "0xec556889",
+     "args": [],
+     "decode": "address-nonzero"
+    },
+    {
+     "id": "dsp.authority",
+     "op": "call",
+     "signature": "authority()",
+     "selector": "0xbf7e214f",
+     "args": [],
+     "decode": "address"
+    },
+    {
+     "id": "dsp.owner",
+     "op": "call",
+     "signature": "owner()",
+     "selector": "0x8da5cb5b",
+     "args": [],
+     "decode": "address"
+    },
+    {
+     "id": "dsp.code_hash",
+     "op": "account",
+     "at": "node",
+     "decode": "code_hash"
+    }
+   ],
+   "fields": {
+    "delay_seconds": {
+     "basis": "read",
+     "read": [
+      "dsp.delay"
+     ],
+     "rule": "seconds decoder",
+     "unsettled": "unknown-interface"
+    },
+    "delay_is_floor": {
+     "basis": "read",
+     "read": [
+      "dsp.delay"
+     ],
+     "rule": "false, unless saturated",
+     "unsettled": "unknown-interface"
+    },
+    "proposers": {
+     "basis": "read",
+     "read": [
+      "dsp.authority",
+      "dsp.owner"
+     ],
+     "rule": "the non-zero of authority() and owner(), distinct, not the node",
+     "unsettled": "unknown-interface"
+    },
+    "cancellers": {
+     "basis": "read",
+     "read": [
+      "dsp.authority",
+      "dsp.owner"
+     ],
+     "rule": "same as proposers (both can drop)",
+     "unsettled": "unknown-interface"
+    },
+    "executors": {
+     "basis": "const",
+     "value": [],
+     "read": null,
+     "rule": "exec is open",
+     "unsettled": null
+    },
+    "open_execution": {
+     "basis": "const",
+     "value": true,
+     "read": null,
+     "rule": "anyone can exec after the delay",
+     "unsettled": null
+    },
+    "admins": {
+     "basis": "const",
+     "value": [],
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    },
+    "roles_complete": {
+     "basis": "read",
+     "read": [
+      "dsp.authority"
+     ],
+     "rule": "false when authority() is non-zero (canCall may permit callers no read lists; a project ruling); true when zero and identity passed",
+     "unsettled": null
+    },
+    "flavour": {
+     "basis": "const",
+     "value": "dspause",
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    }
+   },
+   "node_reasons": [
+    {
+     "code": "unknown-interface",
+     "when": "proxy() zero or the node; a holder is the node; malformed; identity fails"
+    }
+   ],
+   "open_point": "probes.json has no field-probe entry for owner()/authority() on flavour dspause, so they are also acts-as edge probes and an edge from them skips the delay (index request Q-10)",
+   "source": "https://raw.githubusercontent.com/dapphub/ds-pause/master/src/pause.sol (as read by the project's scanner, not released)"
+  },
+  {
+   "kind": "timelock",
+   "flavour": "emergency-protected",
+   "flavour_field": true,
+   "recogniser": {
+    "reads": [
+     "ept.submit",
+     "ept.schedule"
+    ],
+    "match": "getAfterSubmitDelay() and getAfterScheduleDelay() answer",
+    "not_this_kind": "either does not answer"
+   },
+   "identity": {
+    "required": true,
+    "list": [
+     "emergency-protected-timelock"
+    ],
+    "rule": "account(node).code_hash in the list",
+    "on_fail": {
+     "status": "not-resolved",
+     "reasons": [
+      "unknown-interface"
+     ],
+     "overrides": {
+      "roles_complete": false,
+      "delay_seconds": 0,
+      "delay_is_floor": true
+     },
+     "rule": "A2: the delay and the role lists rest on the code. Without identity the delay is not believed (0, floor: the real delay may be longer), roles_complete is false and the node is not-resolved with unknown-interface; the other fields are recomputed as listed. So the node never shows less doubt than the same address read as a plain contract, whose field-probe holders would be acts-as edges with no delay."
+    }
+   },
+   "reads": [
+    {
+     "id": "ept.submit",
+     "op": "call",
+     "signature": "getAfterSubmitDelay()",
+     "selector": "0x709105d7",
+     "args": [],
+     "decode": "uint32"
+    },
+    {
+     "id": "ept.schedule",
+     "op": "call",
+     "signature": "getAfterScheduleDelay()",
+     "selector": "0x5d5f5564",
+     "args": [],
+     "decode": "uint32"
+    },
+    {
+     "id": "ept.activation",
+     "op": "call",
+     "signature": "getEmergencyActivationCommittee()",
+     "selector": "0x24dbfa0e",
+     "args": [],
+     "decode": "address"
+    },
+    {
+     "id": "ept.execution",
+     "op": "call",
+     "signature": "getEmergencyExecutionCommittee()",
+     "selector": "0x73ddf4c6",
+     "args": [],
+     "decode": "address"
+    },
+    {
+     "id": "ept.code_hash",
+     "op": "account",
+     "at": "node",
+     "decode": "code_hash"
+    }
+   ],
+   "fields": {
+    "delay_seconds": {
+     "basis": "read",
+     "read": [
+      "ept.submit",
+      "ept.schedule"
+     ],
+     "rule": "after-submit + after-schedule",
+     "unsettled": "unknown-interface"
+    },
+    "delay_is_floor": {
+     "basis": "const",
+     "value": false,
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    },
+    "proposers": {
+     "basis": "const",
+     "value": [],
+     "read": null,
+     "rule": "no read settles: getProposers() returns pairs (CS ruling 8)",
+     "unsettled": null
+    },
+    "executors": {
+     "basis": "const",
+     "value": [],
+     "read": null,
+     "rule": "no read settles",
+     "unsettled": null
+    },
+    "admins": {
+     "basis": "const",
+     "value": [],
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    },
+    "cancellers": {
+     "basis": "const",
+     "value": [],
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    },
+    "open_execution": {
+     "basis": "const",
+     "value": false,
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    },
+    "roles_complete": {
+     "basis": "const",
+     "value": false,
+     "read": null,
+     "rule": "CS ruling 8: the unlisted way stands, with the delay",
+     "unsettled": null
+    },
+    "flavour": {
+     "basis": "const",
+     "value": "emergency-protected",
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    }
+   },
+   "node_reasons": [
+    {
+     "code": "unknown-interface",
+     "when": "either committee getter answers non-zero or does not answer (an execution committee runs a scheduled proposal without the after-schedule delay; D-12); malformed; identity fails"
+    }
+   ],
+   "source": "https://raw.githubusercontent.com/lidofinance/dual-governance/main/contracts/EmergencyProtectedTimelock.sol (as read by the project's scanner, not released)"
+  },
+  {
+   "kind": "quorum",
+   "flavour": "council-array",
+   "flavour_field": false,
+   "recogniser": {
+    "reads": [
+     "council.member0",
+     "council.th0",
+     "council.th1",
+     "council.th2",
+     "council.th3",
+     "council.th4"
+    ],
+    "match": "members(0) answers, or any of the five threshold getters answers (as the index's pattern 24 triggers)",
+    "not_this_kind": "none answers"
+   },
+   "identity": {
+    "required": true,
+    "list": [
+     "council"
+    ],
+    "rule": "account(node).code_hash in council (an entry may also give a source threshold)",
+    "on_fail": {
+     "status": "not-resolved",
+     "reasons": [
+      "unknown-interface"
+     ],
+     "overrides": {
+      "members_complete": false
+     },
+     "rule": "A6: the member list rests on the code too; fields otherwise recomputed as listed"
+    }
+   },
+   "reads": [
+    {
+     "id": "council.member0",
+     "op": "call",
+     "signature": "members(uint256)",
+     "selector": "0x5daf08ca",
+     "args": [
+      "0"
+     ],
+     "decode": "address",
+     "note": "the trigger read; also i = 0 of council.member"
+    },
+    {
+     "id": "council.member",
+     "op": "call",
+     "signature": "members(uint256)",
+     "selector": "0x5daf08ca",
+     "args": [
+      "$i"
+     ],
+     "decode": "address"
+    },
+    {
+     "id": "council.th0",
+     "op": "call",
+     "signature": "EIP1271_THRESHOLD()",
+     "selector": "0xdbf96b80",
+     "args": [],
+     "decode": "uint256"
+    },
+    {
+     "id": "council.th1",
+     "op": "call",
+     "signature": "softFreezeThreshold()",
+     "selector": "0x2e8891fd",
+     "args": [],
+     "decode": "uint256"
+    },
+    {
+     "id": "council.th2",
+     "op": "call",
+     "signature": "APPROVE_UPGRADE_SECURITY_COUNCIL_THRESHOLD()",
+     "selector": "0xb5c8ccee",
+     "args": [],
+     "decode": "uint256"
+    },
+    {
+     "id": "council.th3",
+     "op": "call",
+     "signature": "HARD_FREEZE_THRESHOLD()",
+     "selector": "0x01917221",
+     "args": [],
+     "decode": "uint256"
+    },
+    {
+     "id": "council.th4",
+     "op": "call",
+     "signature": "UNFREEZE_THRESHOLD()",
+     "selector": "0xcb172aff",
+     "args": [],
+     "decode": "uint256"
+    },
+    {
+     "id": "council.code_hash",
+     "op": "account",
+     "at": "node",
+     "decode": "code_hash"
+    }
+   ],
+   "fields": {
+    "rule": {
+     "basis": "const",
+     "value": "k-of-n",
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    },
+    "members": {
+     "basis": "read",
+     "read": [
+      "council.member"
+     ],
+     "rule": "one outcome per answer, for i = 0, 1, ...: does not answer -> the list ends (complete); the zero address -> the list ends and is NOT complete (A8: a hole may hide weaker members behind it), unless the council entry states `array_form`: `no-holes` (the code cannot leave a zero inside the array), then complete; an address word that is the node itself or already listed, or an answer that does not decode as `address` -> malformed: the node is not-resolved with unknown-interface and members, members_complete and threshold are left out; otherwise append. i reaching list_max with no end -> stop, members_complete false. CannotCheck -> the field is cannot check",
+     "unsettled": "unknown-interface"
+    },
+    "members_complete": {
+     "basis": "read",
+     "read": [
+      "council.member",
+      "council.code_hash"
+     ],
+     "rule": "true when the list ended by a non-answer (or by a zero with the entry's `array_form` `no-holes`) within list_max and identity passed; else false (A8)",
+     "unsettled": null
+    },
+    "threshold": {
+     "basis": "read",
+     "read": [
+      "council.th0",
+      "council.th1",
+      "council.th2",
+      "council.th3",
+      "council.th4"
+     ],
+     "rule": "the LOWEST answering value (each 1 <= v <= 2^53-1); if they differ, also rule-not-established (fewer keys may do for some action; a project ruling); none answers -> the council entry's source threshold, else rule-not-established; > members when complete -> unknown-interface",
+     "unsettled": "rule-not-established"
+    },
+    "rule_basis": {
+     "basis": "read",
+     "read": [
+      "council.th0",
+      "council.th1",
+      "council.th2",
+      "council.th3",
+      "council.th4"
+     ],
+     "rule": "read when a getter answered; source when only the council entry gives it",
+     "unsettled": null
+    }
+   },
+   "node_reasons": [
+    {
+     "code": "rule-not-established",
+     "when": "threshold getters disagree, or none answers and no entry"
+    },
+    {
+     "code": "unknown-interface",
+     "when": "members malformed (B6), threshold above a complete list, identity fails"
+    }
+   ],
+   "source": "https://raw.githubusercontent.com/zksync-association/zk-governance/master/l1-contracts/src/Multisig.sol and SecurityCouncil.sol (as read by the project's scanner, not released)"
+  },
+  {
+   "kind": "quorum",
+   "flavour": "member-registry",
+   "flavour_field": false,
+   "recogniser": {
+    "reads": [
+     "reg.count",
+     "reg.votes"
+    ],
+    "match": "getMemberCount() and getMemberQuorumVotesRequired() answer",
+    "not_this_kind": "either does not answer"
+   },
+   "identity": {
+    "required": true,
+    "list": [
+     "member-registry"
+    ],
+    "rule": "account(node).code_hash in member-registry",
+    "on_fail": {
+     "status": "not-resolved",
+     "reasons": [
+      "unknown-interface"
+     ],
+     "overrides": {
+      "members_complete": false
+     },
+     "rule": "A6: the member list rests on the code too; fields otherwise recomputed as listed"
+    }
+   },
+   "reads": [
+    {
+     "id": "reg.count",
+     "op": "call",
+     "signature": "getMemberCount()",
+     "selector": "0x997072f7",
+     "args": [],
+     "decode": "count"
+    },
+    {
+     "id": "reg.member",
+     "op": "call",
+     "signature": "getMemberAt(uint256)",
+     "selector": "0xe992c817",
+     "args": [
+      "$i"
+     ],
+     "decode": "address-nonzero"
+    },
+    {
+     "id": "reg.votes",
+     "op": "call",
+     "signature": "getMemberQuorumVotesRequired()",
+     "selector": "0x43906fea",
+     "args": [],
+     "decode": "uint256",
+     "note": "in units of 1e18 per member vote"
+    },
+    {
+     "id": "reg.code_hash",
+     "op": "account",
+     "at": "node",
+     "decode": "code_hash"
+    }
+   ],
+   "fields": {
+    "rule": {
+     "basis": "const",
+     "value": "k-of-n",
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    },
+    "members": {
+     "basis": "read",
+     "read": [
+      "reg.count",
+      "reg.member"
+     ],
+     "rule": "getMemberAt(i) for i < getMemberCount(), count <= list_max; zero, the node, or a duplicate -> malformed (unknown-interface, members left out)",
+     "unsettled": "unknown-interface"
+    },
+    "members_complete": {
+     "basis": "const",
+     "value": false,
+     "read": null,
+     "rule": "A3: ALWAYS false. Membership lives in a storage contract that other contracts of the protocol can write, so the count read here proves no complete list",
+     "unsettled": null
+    },
+    "threshold": {
+     "basis": "read",
+     "read": [
+      "reg.votes"
+     ],
+     "rule": "ceil(votes / 10^18); 0 or > 2^53-1 -> unsettled",
+     "unsettled": "rule-not-established"
+    },
+    "rule_basis": {
+     "basis": "const",
+     "value": "read",
+     "read": null,
+     "rule": "",
+     "unsettled": null
+    }
+   },
+   "node_reasons": [
+    {
+     "code": "rule-not-established",
+     "when": "votes does not answer, or decodes as 0"
+    },
+    {
+     "code": "unknown-interface",
+     "when": "malformed, identity fails"
+    }
+   ],
+   "source": "https://raw.githubusercontent.com/rocket-pool/rocketpool/master/contracts/contract/dao/node/RocketDAONodeTrusted.sol (as read by the project's scanner, not released)"
+  },
+  {
+   "kind": "token-vote",
+   "flavour": "chief",
+   "flavour_field": false,
+   "recogniser": {
+    "reads": [
+     "chief.hat",
+     "chief.gov"
+    ],
+    "match": "hat() and GOV() answer non-zero addresses",
+    "not_this_kind": "either does not answer or is zero"
+   },
+   "identity": {
+    "required": true,
+    "list": [
+     "governors"
+    ],
+    "rule": "account(node).code_hash in governors",
+    "on_fail": {
+     "kind": "contract",
+     "status": "not-resolved",
+     "reasons": [
+      "unknown-interface"
+     ],
+     "rule": "D-11: kind becomes `contract` (a not-resolved token-vote would keep its certain `tv` way, CS 4.3 first row)"
+    }
+   },
+   "reads": [
+    {
+     "id": "chief.hat",
+     "op": "call",
+     "signature": "hat()",
+     "selector": "0xfe95a5ce",
+     "args": [],
+     "decode": "address"
+    },
+    {
+     "id": "chief.gov",
+     "op": "call",
+     "signature": "GOV()",
+     "selector": "0x180cb47f",
+     "args": [],
+     "decode": "address-nonzero"
+    },
+    {
+     "id": "chief.code_hash",
+     "op": "account",
+     "at": "node",
+     "decode": "code_hash"
+    }
+   ],
+   "fields": {
+    "quorum_votes": {
+     "basis": "const",
+     "value": null,
+     "read": null,
+     "rule": "no rule reads it (CS 1.1); null is always the recomputed value (D-6)",
+     "unsettled": null
+    },
+    "token": {
+     "basis": "read",
+     "read": [
+      "chief.gov"
+     ],
+     "rule": "GOV(), as an address",
+     "unsettled": "unknown-interface"
+    },
+    "voting_period_seconds": {
+     "basis": "const",
+     "value": null,
+     "read": null,
+     "rule": "approval voting has no period",
+     "unsettled": null
+    }
+   },
+   "node_reasons": [],
+   "source": "https://raw.githubusercontent.com/dapphub/ds-chief/master/src/chief.sol (as read by the project's scanner, not released)"
+  },
+  {
+   "kind": "token-vote",
+   "flavour": "aragon-voting",
+   "flavour_field": false,
+   "recogniser": {
+    "reads": [
+     "arv.vote_time",
+     "arv.token"
+    ],
+    "match": "voteTime() decodes as uint256 and token() answers a non-zero address",
+    "not_this_kind": "otherwise"
+   },
+   "identity": {
+    "required": true,
+    "list": [
+     "governors"
+    ],
+    "rule": "account(node).code_hash in governors",
+    "on_fail": {
+     "kind": "contract",
+     "status": "not-resolved",
+     "reasons": [
+      "unknown-interface"
+     ],
+     "rule": "D-11: kind becomes `contract` (a not-resolved token-vote would keep its certain `tv` way, CS 4.3 first row)"
+    }
+   },
+   "reads": [
+    {
+     "id": "arv.vote_time",
+     "op": "call",
+     "signature": "voteTime()",
+     "selector": "0xbcf93dd6",
+     "args": [],
+     "decode": "uint256"
+    },
+    {
+     "id": "arv.token",
+     "op": "call",
+     "signature": "token()",
+     "selector": "0xfc0c546a",
+     "args": [],
+     "decode": "address-nonzero"
+    },
+    {
+     "id": "arv.code_hash",
+     "op": "account",
+     "at": "node",
+     "decode": "code_hash"
+    }
+   ],
+   "fields": {
+    "quorum_votes": {
+     "basis": "const",
+     "value": null,
+     "read": null,
+     "rule": "no rule reads it (CS 1.1); null is always the recomputed value (D-6)",
+     "unsettled": null
+    },
+    "token": {
+     "basis": "read",
+     "read": [
+      "arv.token"
+     ],
+     "rule": "",
+     "unsettled": "unknown-interface"
+    },
+    "voting_period_seconds": {
+     "basis": "read",
+     "read": [
+      "arv.vote_time"
+     ],
+     "rule": "seconds (uint64 in source); above 2^53-1 -> null",
+     "unsettled": null
+    }
+   },
+   "node_reasons": [],
+   "source": "https://raw.githubusercontent.com/aragon/aragon-apps/master/apps/voting/contracts/Voting.sol (as read by the project's scanner, not released)"
+  },
+  {
+   "kind": "token-vote",
+   "flavour": "governor",
+   "flavour_field": false,
+   "recogniser": {
+    "reads": [
+     "gov.period"
+    ],
+    "match": "votingPeriod() decodes as uint256 (OZ Governor and GovernorBravo)",
+    "not_this_kind": "otherwise"
+   },
+   "identity": {
+    "required": true,
+    "list": [
+     "governors"
+    ],
+    "rule": "account(node).code_hash in governors; the entry names the token getter (token() for OZ Governor, comp() or the entry's own for Bravo forms)",
+    "on_fail": {
+     "kind": "contract",
+     "status": "not-resolved",
+     "reasons": [
+      "unknown-interface"
+     ],
+     "rule": "D-11: kind becomes `contract` (a not-resolved token-vote would keep its certain `tv` way, CS 4.3 first row)"
+    }
+   },
+   "reads": [
+    {
+     "id": "gov.period",
+     "op": "call",
+     "signature": "votingPeriod()",
+     "selector": "0x02a251a3",
+     "args": [],
+     "decode": "uint256"
+    },
+    {
+     "id": "gov.token",
+     "op": "call",
+     "signature": "token()",
+     "selector": "0xfc0c546a",
+     "args": [],
+     "decode": "address-nonzero"
+    },
+    {
+     "id": "gov.comp",
+     "op": "call",
+     "signature": "comp()",
+     "selector": "0x109d0af8",
+     "args": [],
+     "decode": "address-nonzero"
+    },
+    {
+     "id": "gov.code_hash",
+     "op": "account",
+     "at": "node",
+     "decode": "code_hash"
+    }
+   ],
+   "fields": {
+    "quorum_votes": {
+     "basis": "const",
+     "value": null,
+     "read": null,
+     "rule": "no rule reads it (CS 1.1); null is always the recomputed value (D-6)",
+     "unsettled": null
+    },
+    "token": {
+     "basis": "read",
+     "read": [
+      "gov.token",
+      "gov.comp"
+     ],
+     "rule": "the entry's token getter",
+     "unsettled": "unknown-interface"
+    },
+    "voting_period_seconds": {
+     "basis": "const",
+     "value": null,
+     "read": null,
+     "rule": "votingPeriod() counts clock units (blocks or seconds), not seconds",
+     "unsettled": null
+    }
+   },
+   "node_reasons": [],
+   "source": "OpenZeppelin v4.9.6 IGovernor.sol, GovernorVotes.sol; compound-protocol GovernorBravoInterfaces.sol (as read by the project's scanner, not released)"
+  },
+  {
+   "kind": "pq-gate",
+   "flavour": "gate",
+   "flavour_field": false,
+   "recogniser": {
+    "reads": [
+     "gate.code_hash",
+     "gate.logic_code_hash"
+    ],
+    "match": "gates.json has an entry {chain, logic, code_hash, logic_code_hash} with chain = the node's chain, code_hash = account(node).code_hash, AND account(entry.logic).code_hash = entry.logic_code_hash (A9: the logic's current code is the reviewed one; a self-destructed or re-deployed logic fails). code_hash is keccak256 of the 45-byte EIP-1167 clone runtime 0x363d3d373d3d3d363d73 <logic, 20 bytes> 5af43d82803e903d91602b57fd5bf3, so it fixes the logic address; logic_code_hash fixes the logic's code",
+    "not_this_kind": "anything else: a contract, whatever views it answers (CS 4.3)"
+   },
+   "identity": {
+    "required": true,
+    "list": [
+     "gates.json"
+    ],
+    "rule": "the recogniser itself. A loader MUST reject a gates.json entry whose code_hash is not keccak256 of the clone runtime of its logic",
+    "on_fail": "not a gate"
+   },
+   "reads": [
+    {
+     "id": "gate.code_hash",
+     "op": "account",
+     "at": "node",
+     "decode": "code_hash"
+    },
+    {
+     "id": "gate.logic_code_hash",
+     "op": "account",
+     "at": "the matching entry's logic",
+     "decode": "code_hash"
+    },
+    {
+     "id": "gate.classical",
+     "op": "call",
+     "signature": "classical()",
+     "selector": "0x8cd95388",
+     "args": [],
+     "decode": "uint160"
+    },
+    {
+     "id": "gate.threshold",
+     "op": "call",
+     "signature": "threshold()",
+     "selector": "0x42cde4e8",
+     "args": [],
+     "decode": "uint8"
+    },
+    {
+     "id": "gate.slots",
+     "op": "call",
+     "signature": "activeSlots()",
+     "selector": "0x2c3203c8",
+     "args": [],
+     "decode": "uint16"
+    },
+    {
+     "id": "gate.hatch",
+     "op": "call",
+     "signature": "hatchDelay()",
+     "selector": "0x88804878",
+     "args": [],
+     "decode": "uint32"
+    }
+   ],
+   "fields": {
+    "logic": {
+     "basis": "read",
+     "read": [
+      "gate.code_hash"
+     ],
+     "rule": "the matching entry's logic",
+     "unsettled": "unknown-interface"
+    },
+    "classical": {
+     "basis": "read",
+     "read": [
+      "gate.classical"
+     ],
+     "rule": "zero -> null, else node id (probes.json field probe)",
+     "unsettled": "unknown-interface"
+    },
+    "threshold": {
+     "basis": "read",
+     "read": [
+      "gate.threshold"
+     ],
+     "rule": "uint8 (probes.json field probe)",
+     "unsettled": "unknown-interface"
+    },
+    "signers": {
+     "basis": "read",
+     "read": [
+      "gate.slots"
+     ],
+     "rule": "bits set in the uint16",
+     "unsettled": "unknown-interface"
+    },
+    "hatch_delay_seconds": {
+     "basis": "read",
+     "read": [
+      "gate.hatch"
+     ],
+     "rule": "uint32 seconds",
+     "unsettled": "unknown-interface"
+    }
+   },
+   "node_reasons": [
+    {
+     "code": "unknown-interface",
+     "when": "a field malformed, or threshold > signers"
+    }
+   ],
+   "source": "a gate design (not released) 5.1.3, 5.1.4; CS 3.5 (as corrected), 4.3"
+  },
+  {
+   "kind": "contract",
+   "flavour": "plain",
+   "flavour_field": false,
+   "recogniser": {
+    "reads": [],
+    "match": "contract-like code and no recogniser matched (P1-8)",
+    "not_this_kind": "any single other match"
+   },
+   "identity": null,
+   "reads": [
+    {
+     "id": "px.impl",
+     "op": "storage",
+     "slot_name": "eip1967.proxy.implementation",
+     "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+     "decode": "address"
+    },
+    {
+     "id": "px.admin",
+     "op": "storage",
+     "slot_name": "eip1967.proxy.admin",
+     "slot": "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
+     "decode": "address"
+    },
+    {
+     "id": "px.beacon",
+     "op": "storage",
+     "slot_name": "eip1967.proxy.beacon",
+     "slot": "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50",
+     "decode": "address"
+    },
+    {
+     "id": "px.beacon_impl",
+     "op": "call",
+     "signature": "implementation()",
+     "selector": "0x5c60da1b",
+     "args": [],
+     "decode": "address",
+     "note": "on the beacon"
+    },
+    {
+     "id": "px.z_impl",
+     "op": "storage",
+     "slot_name": "org.zeppelinos.proxy.implementation",
+     "slot": "0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3",
+     "decode": "address"
+    },
+    {
+     "id": "px.z_admin",
+     "op": "storage",
+     "slot_name": "org.zeppelinos.proxy.admin",
+     "slot": "0x10d6a54a4754c8869d6886b5f5d7fbfa5b4522237ea5c60d11bc4e7a1ff9390b",
+     "decode": "address"
+    },
+    {
+     "id": "px.1822",
+     "op": "storage",
+     "slot_name": "PROXIABLE",
+     "slot": "0xc5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7",
+     "decode": "address"
+    },
+    {
+     "id": "px.code",
+     "op": "account",
+     "at": "node",
+     "decode": "bytes"
+    },
+    {
+     "id": "ac.has_role",
+     "op": "call",
+     "signature": "hasRole(bytes32,address)",
+     "selector": "0x91d14854",
+     "args": [
+      "$role",
+      "$candidate"
+     ],
+     "decode": "bool"
+    },
+    {
+     "id": "ac.count",
+     "op": "call",
+     "signature": "getRoleMemberCount(bytes32)",
+     "selector": "0xca15c873",
+     "args": [
+      "$role"
+     ],
+     "decode": "count"
+    },
+    {
+     "id": "ac.member",
+     "op": "call",
+     "signature": "getRoleMember(bytes32,uint256)",
+     "selector": "0x9010d07c",
+     "args": [
+      "$role",
+      "$i"
+     ],
+     "decode": "address-nonzero"
+    },
+    {
+     "id": "ac.members",
+     "op": "call",
+     "signature": "getRoleMembers(bytes32)",
+     "selector": "0xa3246ad3",
+     "args": [
+      "$role"
+     ],
+     "decode": "address[]"
+    }
+   ],
+   "fields": {
+    "proxy": {
+     "basis": "read",
+     "read": [
+      "px.impl",
+      "px.admin",
+      "px.beacon",
+      "px.beacon_impl",
+      "px.z_impl",
+      "px.z_admin",
+      "px.1822",
+      "px.code"
+     ],
+     "rule": "null when every slot is zero and the code is no EIP-1167/EIP-7511 clone; else an object with exactly the keys implementation, admin, beacon (node id or null each), as read: eip1967 slots first, else zeppelinos, else PROXIABLE, else the clone target; the beacon's implementation() for a beacon. Only these three keys are compared; any other key the products add (the index's `standard`) is shown and not compared (D-7)",
+     "unsettled": null
+    },
+    "roles": {
+     "basis": "other",
+     "read": null,
+     "rule": "each entry's evidence recomputed like an edge (SPEC 5.5.2); believed only when auditor-backed",
+     "unsettled": null
+    },
+    "roles_swept": {
+     "basis": "other",
+     "read": null,
+     "rule": "never true from chain data (SPEC 5.5.2)",
+     "unsettled": null
+    },
+    "gated_powers": {
+     "basis": "read",
+     "read": [
+      "ac.has_role",
+      "ac.count",
+      "ac.member",
+      "ac.members"
+     ],
+     "rule": "A5. For every role or membership EDGE probe of probes.json run on the node by G-7 that has at least one hit (a candidate holds it), where the holders were not read to their end (no getRoleMemberCount / getRoleMembers that decodes within list_max, or any membership probe: a mapping), the recomputed node's gated_powers holds {power: the probe's default_power, code: members-not-enumerable} (CS 2.2), once per power. This applies to nodes of every probed kind, plain contracts included; field probes never give an entry (the kind's own complete flag carries that doubt). The entries are sorted by power. A stated node that lacks a recomputed entry is G-NODE-FIELD; a stated extra entry with code members-not-enumerable is over-doubt and allowed; a stated entry with code power-not-established is G-NODE-FIELD (no sweep in a statement).",
+     "unsettled": null
+    }
+   },
+   "enumerations": {
+    "role holders (G-7)": "holders of a role R: if getRoleMemberCount(R) decodes as a count n <= list_max, holders = getRoleMember(R, i) for i < n (each address-nonzero, distinct, else malformed), complete; else if getRoleMembers(R) decodes as address[] of length <= list_max, holders = it (zero entries malformed), complete; otherwise holders = the candidates C: every EVM node id of the graph on the node's chain, whatever its kind, the node itself included, and never the zero address (B8) for which hasRole(R, C) decodes as 1, NOT complete. hasRole(R, C) is also run for every candidate when the list was enumerated: a candidate that holds R and is missing from the enumeration is added and makes the list NOT complete (index ruling 26). A count above list_max: holders from candidates, NOT complete. An enumerated holder needs its edge as G-7 says; an enumerated list makes holders outside the graph visible (G-PROBE-UNLISTED). A list that is not complete gives the gated_powers entry above."
+   },
+   "node_reasons": [
+    {
+     "code": "unknown-interface",
+     "when": "hasRole(R, contrast) decodes as 1 for a probes.json role (true for everyone; index ruling 26); a proxy slot or clone target names the node itself"
+    }
+   ],
+   "covers": "plain contracts, proxy admins (an Ownable contract: its owner() is a probe edge; its link to the proxy is the proxy's EIP-1967 admin slot, slots.json, `upgrade`, basis standard), proxies, and role-based contracts (AccessControl, enumerable or not)",
+   "source": "EIP-1967, EIP-1822, EIP-1167, EIP-7511; OpenZeppelin v5.1.0 AccessControlEnumerable.sol, IAccessControl.sol (as read by the project's scanner, not released)"
+  },
+  {
+   "kind": "module",
+   "flavour": "by-position",
+   "flavour_field": false,
+   "recogniser": {
+    "reads": [],
+    "match": "pass 2 (P2-1, P2-2): contract-like code, and in the pass-1 module list L of a Safe that passed identity; beats every interface recogniser",
+    "not_this_kind": "in no such list; an account at a module position stays an account (P2-3)"
+   },
+   "identity": null,
+   "reads": [
+    {
+     "id": "mod.code_hash",
+     "op": "account",
+     "at": "node",
+     "decode": "code_hash"
+    }
+   ],
+   "fields": {
+    "module_type": {
+     "basis": "read",
+     "read": [
+      "mod.code_hash"
+     ],
+     "rule": "the modules.json entry for account(node).code_hash, else unknown (SPEC 5.5.2)",
+     "unsettled": null
+    }
+   },
+   "node_reasons": [
+    {
+     "code": "module-not-analysed",
+     "when": "module_type unknown (CS 1.4)"
+    }
+   ],
+   "source": "CS 1.1, 1.4, 3.4"
+  },
+  {
+   "kind": "guard",
+   "flavour": "by-position",
+   "flavour_field": false,
+   "recogniser": {
+    "reads": [],
+    "match": "pass 2 (P2-1, P2-2): contract-like code, the non-zero address read in the guard or module-guard slot of a Safe that passed identity, and at no module position; beats interface recognisers",
+    "not_this_kind": "in no guard slot"
+   },
+   "identity": null,
+   "reads": [],
+   "fields": {},
+   "node_reasons": [],
+   "source": "CS 1.1"
+  },
+  {
+   "kind": "program",
+   "flavour": "solana",
+   "flavour_field": false,
+   "recogniser": {
+    "reads": [],
+    "match": "a Solana node (G-1); live only",
+    "not_this_kind": "an EVM node"
+   },
+   "identity": null,
+   "reads": [],
+   "fields": {},
+   "node_reasons": [
+    {
+     "code": "unknown-interface",
+     "when": "always (CS 4.3)"
+    }
+   ],
+   "source": "CS 1.1, 4.3, 7"
+  }
+ ]
+}

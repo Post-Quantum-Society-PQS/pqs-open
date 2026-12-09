@@ -1,0 +1,178 @@
+{
+  "control": "control-1",
+  "case": 6,
+  "title": "A multisig with a guard not analysed and no other route",
+  "notes": "Nodes: 0001 multisig W 2-of-3 (0003-0005), guard 0002, guard_status not-analysed; 0002 guard G; 0006 contract X owned by W (the target). M(W)={({0003,0004},0)} then guard-not-analysed added to U: {({0003,0004},0,-,{guard-not-analysed})}; IN(W) empty. A(X)=IN(X)= that way. Only uncertain ways: not-resolved, reasons [guard-not-analysed]; candidate = first uncertain way with keys: 2 keys {0003,0004}, no delay, no marks. keys/delay null, key_ids empty, counts 0. Both values of count_default give the same result: no edge has basis default and no edge is grant-roles, the only places count_default enters (CS 4.2, 1.2).",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "multisig",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "threshold": 2,
+        "members": [
+          "eip155:1:0x0000000000000000000000000000000000000003",
+          "eip155:1:0x0000000000000000000000000000000000000004",
+          "eip155:1:0x0000000000000000000000000000000000000005"
+        ],
+        "members_complete": true,
+        "guard": "eip155:1:0x0000000000000000000000000000000000000002",
+        "guard_status": "not-analysed",
+        "module_guard_status": "none",
+        "rule_basis": "read",
+        "flavour": "wallet",
+        "gated_powers": [],
+        "roles": [],
+        "roles_swept": false
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "guard",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "roles": [],
+        "roles_swept": false
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000003",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000004",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000005",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000006",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "proxy": null,
+        "gated_powers": [],
+        "roles": [],
+        "roles_swept": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-4c8e183f674c",
+        "from": "eip155:1:0x0000000000000000000000000000000000000001",
+        "to": "eip155:1:0x0000000000000000000000000000000000000006",
+        "power": "acts-as",
+        "via": [
+          "owner()"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000006",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000001",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000006",
+      "power": "acts-as",
+      "expect": {
+        "status": "not-resolved",
+        "keys": null,
+        "delay_seconds": null,
+        "key_ids": [],
+        "reasons": [
+          "guard-not-analysed"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": {
+          "keys": 2,
+          "delay_seconds": 0,
+          "key_ids": [
+            "eip155:1:0x0000000000000000000000000000000000000003",
+            "eip155:1:0x0000000000000000000000000000000000000004"
+          ],
+          "marks": []
+        },
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 0,
+        "display": "not resolved: guard-not-analysed"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000006",
+      "power": "acts-as",
+      "expect": {
+        "status": "not-resolved",
+        "keys": null,
+        "delay_seconds": null,
+        "key_ids": [],
+        "reasons": [
+          "guard-not-analysed"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": {
+          "keys": 2,
+          "delay_seconds": 0,
+          "key_ids": [
+            "eip155:1:0x0000000000000000000000000000000000000003",
+            "eip155:1:0x0000000000000000000000000000000000000004"
+          ],
+          "marks": []
+        },
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 0,
+        "display": "not resolved: guard-not-analysed"
+      }
+    }
+  ]
+}

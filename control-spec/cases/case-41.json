@@ -1,0 +1,339 @@
+{
+  "control": "control-1",
+  "case": 41,
+  "title": "A gate with a hatch whose hatch way ties with a longer non-hatch route",
+  "notes": "Case 12's gate 0001 (phase 1, classical 3-of-5 multisig 0002 over 0003-0007, hatch 2592000 s) owns contract 0008. Added: the same multisig 0002 owns contract 0009 with an edge delay of 2592000 s, 0009 owns 000a, 000a owns 0008. So the way W = ({0003,0004,0005}, 2592000, ∅, ∅) reaches 0008 by two derivations that tie on keys and delay, and only one of them passes the hatch. Rounds: 1: A(0002) = {(0003..0005,0)}. 2: A(0001) = {(3 keys,0,{hb}), (3 keys,2592000) hatch}; A(0009) = {W via edge e-0063e61051f4}. 3: A(0008) gets both gate ways, W with the hatch passed set H = {0003,0004,0005,0002,0001,0001#hatch,e-b11887ca9345,0008} (8 ids); A(000a) gets W. 4: A(0008) gets W again from 000a with passed set N = {0003,0004,0005,0002,e-0063e61051f4,0009,e-121df3e3df54,000a,e-fe3236e51080,0008} (10 ids): two derivations give the same way, so the tie rule of 4.6 picks one passed set. 5: nothing changes; stop. P(0008, acts-as) = A(0008) = {(3 keys,0,{hb}), W}. Certain key way W only -> count 3 keys after 720 h, no alternative, no uncertain way. Right order (no #hatch first, then fewer ids, then sorted ids): N has no #hatch, H has one -> N is kept; the chosen way did not come from the hatch set -> flags empty. Wrong order (fewer ids first, then no #hatch): H has 8 ids, N 10 -> H is kept -> flags [hatch]. The flag that differs is hatch: right order gives no flag, the wrong order gives hatch. (Sorted ids joined by commas first: the non-hatch set comes first, so that wrong order gives no flag, like the right order.) An implementation that sorts by ids first gets the right-order result, so the case does not catch that variant. Every other field is the same under both orders. Both values of count_default are run (false first); the working above holds for both: no edge has basis default, so 4.2 adds nothing either way.",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "pq-gate",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "logic": "eip155:1:0x000000000000000000000000000000000000ff01",
+        "classical": "eip155:1:0x0000000000000000000000000000000000000002",
+        "threshold": 3,
+        "signers": 5,
+        "hatch_delay_seconds": 2592000
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "multisig",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "threshold": 3,
+        "members": [
+          "eip155:1:0x0000000000000000000000000000000000000003",
+          "eip155:1:0x0000000000000000000000000000000000000004",
+          "eip155:1:0x0000000000000000000000000000000000000005",
+          "eip155:1:0x0000000000000000000000000000000000000006",
+          "eip155:1:0x0000000000000000000000000000000000000007"
+        ],
+        "members_complete": true,
+        "guard": null,
+        "guard_status": "none",
+        "module_guard_status": "none",
+        "rule_basis": "read",
+        "flavour": "generic"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000003",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000004",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000005",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000006",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000007",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000008",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "proxy": null,
+        "roles": [],
+        "roles_swept": false
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000009",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "proxy": null,
+        "roles": [],
+        "roles_swept": false
+      },
+      {
+        "id": "eip155:1:0x000000000000000000000000000000000000000a",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "proxy": null,
+        "roles": [],
+        "roles_swept": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-b11887ca9345",
+        "from": "eip155:1:0x0000000000000000000000000000000000000001",
+        "to": "eip155:1:0x0000000000000000000000000000000000000008",
+        "power": "acts-as",
+        "via": [
+          "execute(address,uint256,bytes)"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000008",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000001",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-0063e61051f4",
+        "from": "eip155:1:0x0000000000000000000000000000000000000002",
+        "to": "eip155:1:0x0000000000000000000000000000000000000009",
+        "power": "acts-as",
+        "via": [
+          "execute(address,uint256,bytes)"
+        ],
+        "delay_seconds": 2592000,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000009",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000002",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-121df3e3df54",
+        "from": "eip155:1:0x0000000000000000000000000000000000000009",
+        "to": "eip155:1:0x000000000000000000000000000000000000000a",
+        "power": "acts-as",
+        "via": [
+          "execute(address,uint256,bytes)"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x000000000000000000000000000000000000000a",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000009",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-fe3236e51080",
+        "from": "eip155:1:0x000000000000000000000000000000000000000a",
+        "to": "eip155:1:0x0000000000000000000000000000000000000008",
+        "power": "acts-as",
+        "via": [
+          "execute(address,uint256,bytes)"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000008",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x000000000000000000000000000000000000000a",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000008",
+      "power": "acts-as",
+      "expect": {
+        "status": "count",
+        "keys": 3,
+        "delay_seconds": 2592000,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000003",
+          "eip155:1:0x0000000000000000000000000000000000000004",
+          "eip155:1:0x0000000000000000000000000000000000000005"
+        ],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "marked": [
+          {
+            "marks": [
+              "hb"
+            ],
+            "keys": 3,
+            "delay_seconds": 0,
+            "key_ids": [
+              "eip155:1:0x0000000000000000000000000000000000000003",
+              "eip155:1:0x0000000000000000000000000000000000000004",
+              "eip155:1:0x0000000000000000000000000000000000000005"
+            ],
+            "flags": [],
+            "bounds": [],
+            "visible": 0,
+            "probably_visible": 0,
+            "not_seen": 3
+          }
+        ],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 3,
+        "display": "3 keys after 720 h"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000008",
+      "power": "acts-as",
+      "expect": {
+        "status": "count",
+        "keys": 3,
+        "delay_seconds": 2592000,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000003",
+          "eip155:1:0x0000000000000000000000000000000000000004",
+          "eip155:1:0x0000000000000000000000000000000000000005"
+        ],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "marked": [
+          {
+            "marks": [
+              "hb"
+            ],
+            "keys": 3,
+            "delay_seconds": 0,
+            "key_ids": [
+              "eip155:1:0x0000000000000000000000000000000000000003",
+              "eip155:1:0x0000000000000000000000000000000000000004",
+              "eip155:1:0x0000000000000000000000000000000000000005"
+            ],
+            "flags": [],
+            "bounds": [],
+            "visible": 0,
+            "probably_visible": 0,
+            "not_seen": 3
+          }
+        ],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 3,
+        "display": "3 keys after 720 h"
+      }
+    }
+  ]
+}

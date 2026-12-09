@@ -1,0 +1,137 @@
+{
+  "control": "control-1",
+  "case": 33,
+  "title": "A quorum that is all-of its parties, two listed and members_complete false",
+  "notes": "Quorum 0001 (all-of, threshold 2, members 0002 and 0003, members_complete false) acts-as contract 0004, its only controller. Working: M(0001) for all-of with an incomplete list is the unlisted way alone (-,0,-,{members-not-enumerable}); A(0004)=IN via 0001 = that way. Only uncertain ways: not-resolved; the way has no key and no mark, so no candidate.",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "quorum",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "rule": "all-of",
+        "threshold": 2,
+        "members": [
+          "eip155:1:0x0000000000000000000000000000000000000002",
+          "eip155:1:0x0000000000000000000000000000000000000003"
+        ],
+        "members_complete": false,
+        "rule_basis": "read"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000003",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000004",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "proxy": null,
+        "roles": [],
+        "roles_swept": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-29bb030919b7",
+        "from": "eip155:1:0x0000000000000000000000000000000000000001",
+        "to": "eip155:1:0x0000000000000000000000000000000000000004",
+        "power": "acts-as",
+        "via": [
+          "execute(address,uint256,bytes)"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000004",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000001",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000004",
+      "power": "acts-as",
+      "expect": {
+        "status": "not-resolved",
+        "keys": null,
+        "delay_seconds": null,
+        "key_ids": [],
+        "reasons": [
+          "members-not-enumerable"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 0,
+        "display": "not resolved: members-not-enumerable"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000004",
+      "power": "acts-as",
+      "expect": {
+        "status": "not-resolved",
+        "keys": null,
+        "delay_seconds": null,
+        "key_ids": [],
+        "reasons": [
+          "members-not-enumerable"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 0,
+        "display": "not resolved: members-not-enumerable"
+      }
+    }
+  ]
+}

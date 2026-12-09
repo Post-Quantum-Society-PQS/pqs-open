@@ -1,0 +1,119 @@
+{
+  "control": "control-1",
+  "case": 24,
+  "title": "A role admin on a token whose roles list a mint role that nobody holds",
+  "notes": "Account 0001 is role admin of token 0002 (grant-roles edge, simulated). 0002's roles: MINTER_ROLE -> mint, basis simulated, held by nobody; roles_swept false. P(0002,mint) edge part: grant-roles gives mint through the role, basis not default -> ({0001},0,∅,∅). IN(0002): roles_swept false, so grant-roles also implies the powers no role shows (acts-as, upgrade among them) as a default: with count_default false that way is ({0001},0,∅,{power-not-established}), with true ({0001},0,∅,∅) (and with true the roles list is not believed anyway, no auditor item). Either way the certain ({0001}) way dominates or equals what IN adds, so P(0002,mint) = {({0001},0,∅,∅)}: count 1 key, also_unresolved empty, for both values. Both values of count_default are run (false first); the working above holds for both: no edge has basis default, so 4.2 adds nothing either way (and with true the IN way through the implication carries no reason, so P is the same).",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "proxy": null,
+        "roles": [
+          {
+            "role": "MINTER_ROLE",
+            "power": "mint",
+            "power_basis": "simulated",
+            "evidence": []
+          }
+        ],
+        "roles_swept": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-b184d0025dcb",
+        "from": "eip155:1:0x0000000000000000000000000000000000000001",
+        "to": "eip155:1:0x0000000000000000000000000000000000000002",
+        "power": "grant-roles",
+        "via": [
+          "grantRole(bytes32,address)"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000002",
+            "signature": "grantRole(bytes32,address)",
+            "args": [
+              "$role",
+              "$dead"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000001",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000002",
+      "power": "mint",
+      "expect": {
+        "status": "count",
+        "keys": 1,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000001"
+        ],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 1,
+        "display": "1 key"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000002",
+      "power": "mint",
+      "expect": {
+        "status": "count",
+        "keys": 1,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000001"
+        ],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 1,
+        "display": "1 key"
+      }
+    }
+  ]
+}

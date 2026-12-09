@@ -1,0 +1,293 @@
+{
+  "control": "control-1",
+  "case": 30,
+  "title": "A 3-of-5 multisig asked about itself, with no edge into it",
+  "notes": "Two disjoint parts. Part 1: multisig 0001 over 0002-0006, no edge. Part 2: multisig 0007 over 0008-000c and an enabled module 000d of unknown type (not-resolved, module-not-analysed), edge 000d->0007 acts-as basis standard. Working: P(X,move-funds) = A(X) u edge part (none). Part 1: M(0001) = ({0002,0003,0004},0) -> 3 keys. Part 2: A(000d) = {(-,0,-,{module-not-analysed})}; IN(0007) carries it (module_guard_status none adds nothing); the doubt way has 0 keys < 3: at most 3 keys, reasons module-not-analysed.",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "multisig",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "threshold": 3,
+        "members": [
+          "eip155:1:0x0000000000000000000000000000000000000002",
+          "eip155:1:0x0000000000000000000000000000000000000003",
+          "eip155:1:0x0000000000000000000000000000000000000004",
+          "eip155:1:0x0000000000000000000000000000000000000005",
+          "eip155:1:0x0000000000000000000000000000000000000006"
+        ],
+        "members_complete": true,
+        "guard": null,
+        "guard_status": "none",
+        "module_guard_status": "none",
+        "rule_basis": "read",
+        "flavour": "generic"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000003",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000004",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000005",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000006",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000007",
+        "kind": "multisig",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "threshold": 3,
+        "members": [
+          "eip155:1:0x0000000000000000000000000000000000000008",
+          "eip155:1:0x0000000000000000000000000000000000000009",
+          "eip155:1:0x000000000000000000000000000000000000000a",
+          "eip155:1:0x000000000000000000000000000000000000000b",
+          "eip155:1:0x000000000000000000000000000000000000000c"
+        ],
+        "members_complete": true,
+        "guard": null,
+        "guard_status": "none",
+        "module_guard_status": "none",
+        "rule_basis": "read",
+        "flavour": "generic"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000008",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000009",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x000000000000000000000000000000000000000a",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x000000000000000000000000000000000000000b",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x000000000000000000000000000000000000000c",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x000000000000000000000000000000000000000d",
+        "kind": "module",
+        "status": "not-resolved",
+        "reasons": [
+          {
+            "code": "module-not-analysed"
+          }
+        ],
+        "label": null,
+        "gated_powers": [],
+        "module_type": "unknown"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-69b248c3f256",
+        "from": "eip155:1:0x000000000000000000000000000000000000000d",
+        "to": "eip155:1:0x0000000000000000000000000000000000000007",
+        "power": "acts-as",
+        "via": [
+          "isModuleEnabled(address)"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "standard",
+        "evidence": [
+          {
+            "kind": "role-check",
+            "at": "eip155:1:0x0000000000000000000000000000000000000007",
+            "role": "module",
+            "signature": "isModuleEnabled(address)"
+          }
+        ],
+        "status": "established"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000001",
+      "power": "move-funds",
+      "expect": {
+        "status": "count",
+        "keys": 3,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000002",
+          "eip155:1:0x0000000000000000000000000000000000000003",
+          "eip155:1:0x0000000000000000000000000000000000000004"
+        ],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 3,
+        "display": "3 keys"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000001",
+      "power": "move-funds",
+      "expect": {
+        "status": "count",
+        "keys": 3,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000002",
+          "eip155:1:0x0000000000000000000000000000000000000003",
+          "eip155:1:0x0000000000000000000000000000000000000004"
+        ],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 3,
+        "display": "3 keys"
+      }
+    },
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000007",
+      "power": "move-funds",
+      "expect": {
+        "status": "at-most",
+        "keys": 3,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000008",
+          "eip155:1:0x0000000000000000000000000000000000000009",
+          "eip155:1:0x000000000000000000000000000000000000000a"
+        ],
+        "reasons": [
+          "module-not-analysed"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 3,
+        "display": "at most 3 keys; not resolved: module-not-analysed"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000007",
+      "power": "move-funds",
+      "expect": {
+        "status": "at-most",
+        "keys": 3,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000008",
+          "eip155:1:0x0000000000000000000000000000000000000009",
+          "eip155:1:0x000000000000000000000000000000000000000a"
+        ],
+        "reasons": [
+          "module-not-analysed"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 3,
+        "display": "at most 3 keys; not resolved: module-not-analysed"
+      }
+    }
+  ]
+}

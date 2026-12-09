@@ -1,0 +1,161 @@
+{
+  "control": "control-1",
+  "case": 35,
+  "title": "A timelock asked who can veto on it, with one account in cancellers",
+  "notes": "Timelock 0001 (48 h), 3-of-5 multisig 0002 over 0003-0007 as proposer and executor, account 0008 in cancellers; no edges (cancellers is a field). Working: A(0001)=T = ({0003,0004,0005},172800). P(0001,veto) adds the canceller's ways as they are: ({0008},0). Figure 1 key; (3,172800) is beaten on both: no alternative.",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "timelock",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "delay_seconds": 172800,
+        "delay_is_floor": false,
+        "proposers": [
+          "eip155:1:0x0000000000000000000000000000000000000002"
+        ],
+        "executors": [
+          "eip155:1:0x0000000000000000000000000000000000000002"
+        ],
+        "admins": [],
+        "cancellers": [
+          "eip155:1:0x0000000000000000000000000000000000000008"
+        ],
+        "open_execution": false,
+        "roles_complete": true,
+        "flavour": "generic"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "multisig",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "threshold": 3,
+        "members": [
+          "eip155:1:0x0000000000000000000000000000000000000003",
+          "eip155:1:0x0000000000000000000000000000000000000004",
+          "eip155:1:0x0000000000000000000000000000000000000005",
+          "eip155:1:0x0000000000000000000000000000000000000006",
+          "eip155:1:0x0000000000000000000000000000000000000007"
+        ],
+        "members_complete": true,
+        "guard": null,
+        "guard_status": "none",
+        "module_guard_status": "none",
+        "rule_basis": "read",
+        "flavour": "generic"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000003",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000004",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000005",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000006",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000007",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000008",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      }
+    ],
+    "edges": []
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000001",
+      "power": "veto",
+      "expect": {
+        "status": "count",
+        "keys": 1,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000008"
+        ],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 1,
+        "display": "1 key"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000001",
+      "power": "veto",
+      "expect": {
+        "status": "count",
+        "keys": 1,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000008"
+        ],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 1,
+        "display": "1 key"
+      }
+    }
+  ]
+}

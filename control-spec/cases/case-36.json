@@ -1,0 +1,306 @@
+{
+  "control": "control-1",
+  "case": 36,
+  "title": "A 2-of-3 multisig asked about itself, with its module guard not analysed and a catalogued module",
+  "notes": "Multisig 0001 (module_guard_status not-analysed) over 0002-0004; catalogued module 0005 (resolved); deputy 0006; catalogue edge 0006->0001 acts-as (code-hash item at 0005, enabled_on 0001, basis standard); 0001 acts-as contract 0007. Working: M(0001)=({0002,0003},0); IN(0001) via the catalogue edge, which acts through a module of 0001 whose module guard was not analysed: ({0006},0,-,{guard-not-analysed}) (4.2). P(0001,p) = A(0001) for acts-as and move-funds (no other edge): certain 2 keys, doubt way 1 key < 2: at most. A(0007) = IN via 0001: the same.",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "multisig",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "threshold": 2,
+        "members": [
+          "eip155:1:0x0000000000000000000000000000000000000002",
+          "eip155:1:0x0000000000000000000000000000000000000003",
+          "eip155:1:0x0000000000000000000000000000000000000004"
+        ],
+        "members_complete": true,
+        "guard": null,
+        "guard_status": "none",
+        "module_guard_status": "not-analysed",
+        "rule_basis": "read",
+        "flavour": "generic"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000003",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000004",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000005",
+        "kind": "module",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "module_type": "test-deputy"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000006",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000007",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "proxy": null,
+        "roles": [],
+        "roles_swept": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-1abbfcac36bc",
+        "from": "eip155:1:0x0000000000000000000000000000000000000006",
+        "to": "eip155:1:0x0000000000000000000000000000000000000001",
+        "power": "acts-as",
+        "via": [
+          "deputy()"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "standard",
+        "evidence": [
+          {
+            "kind": "code-hash",
+            "at": "eip155:1:0x0000000000000000000000000000000000000005",
+            "hash": "0x000000000000000000000000000000000000000000000000000000000000c0de",
+            "catalogue_id": "test-deputy",
+            "enabled_on": "eip155:1:0x0000000000000000000000000000000000000001"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-e7bcf8401c4e",
+        "from": "eip155:1:0x0000000000000000000000000000000000000001",
+        "to": "eip155:1:0x0000000000000000000000000000000000000007",
+        "power": "acts-as",
+        "via": [
+          "execute(address,uint256,bytes)"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000007",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000001",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000001",
+      "power": "acts-as",
+      "expect": {
+        "status": "at-most",
+        "keys": 2,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000002",
+          "eip155:1:0x0000000000000000000000000000000000000003"
+        ],
+        "reasons": [
+          "guard-not-analysed"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 2,
+        "display": "at most 2 keys; not resolved: guard-not-analysed"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000001",
+      "power": "acts-as",
+      "expect": {
+        "status": "at-most",
+        "keys": 2,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000002",
+          "eip155:1:0x0000000000000000000000000000000000000003"
+        ],
+        "reasons": [
+          "guard-not-analysed"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 2,
+        "display": "at most 2 keys; not resolved: guard-not-analysed"
+      }
+    },
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000001",
+      "power": "move-funds",
+      "expect": {
+        "status": "at-most",
+        "keys": 2,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000002",
+          "eip155:1:0x0000000000000000000000000000000000000003"
+        ],
+        "reasons": [
+          "guard-not-analysed"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 2,
+        "display": "at most 2 keys; not resolved: guard-not-analysed"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000001",
+      "power": "move-funds",
+      "expect": {
+        "status": "at-most",
+        "keys": 2,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000002",
+          "eip155:1:0x0000000000000000000000000000000000000003"
+        ],
+        "reasons": [
+          "guard-not-analysed"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 2,
+        "display": "at most 2 keys; not resolved: guard-not-analysed"
+      }
+    },
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000007",
+      "power": "acts-as",
+      "expect": {
+        "status": "at-most",
+        "keys": 2,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000002",
+          "eip155:1:0x0000000000000000000000000000000000000003"
+        ],
+        "reasons": [
+          "guard-not-analysed"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 2,
+        "display": "at most 2 keys; not resolved: guard-not-analysed"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000007",
+      "power": "acts-as",
+      "expect": {
+        "status": "at-most",
+        "keys": 2,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000002",
+          "eip155:1:0x0000000000000000000000000000000000000003"
+        ],
+        "reasons": [
+          "guard-not-analysed"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 2,
+        "display": "at most 2 keys; not resolved: guard-not-analysed"
+      }
+    }
+  ]
+}

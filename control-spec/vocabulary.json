@@ -1,0 +1,972 @@
+{
+  "control": "control-1",
+  "types": [
+    "string",
+    "string-or-null",
+    "bool",
+    "int-ge-0",
+    "int-ge-1",
+    "int-or-null",
+    "decimal-string-or-null",
+    "address",
+    "address-or-null",
+    "node-id",
+    "node-id-or-null",
+    "node-id-list",
+    "object-or-null",
+    "evidence-list",
+    "reason-list",
+    "gated-power-list",
+    "role-list",
+    "string-list",
+    "object-list",
+    "raw-address",
+    "reason-code-list",
+    "flag-list"
+  ],
+  "common_node_fields": {
+    "id": {
+      "type": "node-id",
+      "required": true
+    },
+    "kind": {
+      "type": "enum:node_kinds",
+      "required": true
+    },
+    "status": {
+      "type": "enum:node_statuses",
+      "required": true
+    },
+    "reasons": {
+      "type": "reason-list",
+      "required": true
+    },
+    "gated_powers": {
+      "type": "gated-power-list",
+      "required": false
+    },
+    "label": {
+      "type": "string-or-null",
+      "required": true
+    }
+  },
+  "node_kinds": {
+    "account": {
+      "fields": {
+        "class": {
+          "type": "enum:account_classes",
+          "required": true
+        },
+        "delegate": {
+          "type": "address-or-null",
+          "required": true
+        }
+      }
+    },
+    "contract": {
+      "fields": {
+        "proxy": {
+          "type": "object-or-null",
+          "required": true
+        },
+        "roles": {
+          "type": "role-list",
+          "required": false
+        },
+        "roles_swept": {
+          "type": "bool",
+          "required": false
+        }
+      }
+    },
+    "multisig": {
+      "fields": {
+        "threshold": {
+          "type": "int-ge-1",
+          "required": true
+        },
+        "members": {
+          "type": "node-id-list",
+          "required": true
+        },
+        "members_complete": {
+          "type": "bool",
+          "required": true
+        },
+        "guard": {
+          "type": "node-id-or-null",
+          "required": true
+        },
+        "guard_status": {
+          "type": "enum:analysis_statuses",
+          "required": true
+        },
+        "module_guard_status": {
+          "type": "enum:analysis_statuses",
+          "required": true
+        },
+        "rule_basis": {
+          "type": "enum:rule_bases",
+          "required": true
+        },
+        "flavour": {
+          "type": "string",
+          "required": true
+        },
+        "rule_evidence": {
+          "type": "evidence-list",
+          "required": false
+        },
+        "roles": {
+          "type": "role-list",
+          "required": false
+        },
+        "roles_swept": {
+          "type": "bool",
+          "required": false
+        }
+      }
+    },
+    "quorum": {
+      "fields": {
+        "rule": {
+          "type": "enum:quorum_rules",
+          "required": true
+        },
+        "threshold": {
+          "type": "int-ge-1",
+          "required": true
+        },
+        "members": {
+          "type": "node-id-list",
+          "required": true
+        },
+        "members_complete": {
+          "type": "bool",
+          "required": true
+        },
+        "rule_basis": {
+          "type": "enum:rule_bases",
+          "required": true
+        },
+        "rule_evidence": {
+          "type": "evidence-list",
+          "required": false
+        },
+        "roles": {
+          "type": "role-list",
+          "required": false
+        },
+        "roles_swept": {
+          "type": "bool",
+          "required": false
+        }
+      }
+    },
+    "timelock": {
+      "fields": {
+        "delay_seconds": {
+          "type": "int-ge-0",
+          "required": true
+        },
+        "delay_is_floor": {
+          "type": "bool",
+          "required": true
+        },
+        "proposers": {
+          "type": "node-id-list",
+          "required": true
+        },
+        "executors": {
+          "type": "node-id-list",
+          "required": true
+        },
+        "admins": {
+          "type": "node-id-list",
+          "required": true
+        },
+        "cancellers": {
+          "type": "node-id-list",
+          "required": true
+        },
+        "open_execution": {
+          "type": "bool",
+          "required": true
+        },
+        "roles_complete": {
+          "type": "bool",
+          "required": true
+        },
+        "flavour": {
+          "type": "string",
+          "required": true
+        },
+        "roles": {
+          "type": "role-list",
+          "required": false
+        },
+        "roles_swept": {
+          "type": "bool",
+          "required": false
+        }
+      }
+    },
+    "token-vote": {
+      "fields": {
+        "token": {
+          "type": "address",
+          "required": true
+        },
+        "quorum_votes": {
+          "type": "decimal-string-or-null",
+          "required": true
+        },
+        "voting_period_seconds": {
+          "type": "int-or-null",
+          "required": true
+        },
+        "roles": {
+          "type": "role-list",
+          "required": false
+        },
+        "roles_swept": {
+          "type": "bool",
+          "required": false
+        }
+      }
+    },
+    "module": {
+      "fields": {
+        "module_type": {
+          "type": "string",
+          "required": true
+        },
+        "roles": {
+          "type": "role-list",
+          "required": false
+        },
+        "roles_swept": {
+          "type": "bool",
+          "required": false
+        }
+      }
+    },
+    "guard": {
+      "fields": {
+        "roles": {
+          "type": "role-list",
+          "required": false
+        },
+        "roles_swept": {
+          "type": "bool",
+          "required": false
+        }
+      }
+    },
+    "pq-gate": {
+      "fields": {
+        "logic": {
+          "type": "address",
+          "required": true
+        },
+        "classical": {
+          "type": "node-id-or-null",
+          "required": true
+        },
+        "threshold": {
+          "type": "int-ge-0",
+          "required": true
+        },
+        "signers": {
+          "type": "int-ge-0",
+          "required": true
+        },
+        "hatch_delay_seconds": {
+          "type": "int-ge-0",
+          "required": true
+        },
+        "roles": {
+          "type": "role-list",
+          "required": false
+        },
+        "roles_swept": {
+          "type": "bool",
+          "required": false
+        }
+      }
+    },
+    "program": {
+      "fields": {
+        "roles": {
+          "type": "role-list",
+          "required": false
+        },
+        "roles_swept": {
+          "type": "bool",
+          "required": false
+        }
+      }
+    }
+  },
+  "edge_fields": {
+    "id": {
+      "type": "string",
+      "required": true
+    },
+    "from": {
+      "type": "node-id",
+      "required": true
+    },
+    "to": {
+      "type": "node-id",
+      "required": true
+    },
+    "power": {
+      "type": "enum:powers",
+      "required": true
+    },
+    "via": {
+      "type": "string-list",
+      "required": true
+    },
+    "delay_seconds": {
+      "type": "int-ge-0",
+      "required": true
+    },
+    "delay_is_floor": {
+      "type": "bool",
+      "required": true
+    },
+    "condition": {
+      "type": "object-or-null",
+      "required": true
+    },
+    "bound": {
+      "type": "object-or-null",
+      "required": true
+    },
+    "power_basis": {
+      "type": "enum:bases",
+      "required": true
+    },
+    "evidence": {
+      "type": "evidence-list",
+      "required": true
+    },
+    "status": {
+      "type": "enum:edge_statuses",
+      "required": true
+    }
+  },
+  "bases": [
+    "simulated",
+    "standard",
+    "default",
+    "auditor"
+  ],
+  "powers": [
+    {
+      "id": "acts-as",
+      "label": "act as",
+      "class": "full",
+      "implies": [
+        "acts-as",
+        "upgrade",
+        "move-funds",
+        "mint",
+        "grant-roles",
+        "pause",
+        "freeze",
+        "veto",
+        "rate-limit",
+        "parameter",
+        "other-limited"
+      ]
+    },
+    {
+      "id": "upgrade",
+      "label": "upgrade",
+      "class": "full",
+      "implies": [
+        "acts-as",
+        "upgrade",
+        "move-funds",
+        "mint",
+        "grant-roles",
+        "pause",
+        "freeze",
+        "veto",
+        "rate-limit",
+        "parameter",
+        "other-limited"
+      ]
+    },
+    {
+      "id": "move-funds",
+      "label": "move funds",
+      "class": "full",
+      "implies": []
+    },
+    {
+      "id": "mint",
+      "label": "mint",
+      "class": "full",
+      "implies": []
+    },
+    {
+      "id": "grant-roles",
+      "label": "grant roles",
+      "class": "full",
+      "implies": null,
+      "note": "per target, CS 1.2"
+    },
+    {
+      "id": "pause",
+      "label": "pause",
+      "class": "limited",
+      "implies": []
+    },
+    {
+      "id": "freeze",
+      "label": "freeze or blacklist",
+      "class": "limited",
+      "implies": []
+    },
+    {
+      "id": "veto",
+      "label": "veto or cancel",
+      "class": "limited",
+      "implies": []
+    },
+    {
+      "id": "rate-limit",
+      "label": "rate limit",
+      "class": "limited",
+      "implies": []
+    },
+    {
+      "id": "parameter",
+      "label": "parameter",
+      "class": "limited",
+      "implies": []
+    },
+    {
+      "id": "other-limited",
+      "label": "other",
+      "class": "limited",
+      "implies": []
+    }
+  ],
+  "evidence_kinds": {
+    "slot": {
+      "fields": {
+        "at": {
+          "type": "node-id",
+          "required": true
+        },
+        "slot": {
+          "type": "string",
+          "required": true
+        },
+        "value": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "getter": {
+      "fields": {
+        "at": {
+          "type": "node-id",
+          "required": true
+        },
+        "signature": {
+          "type": "string",
+          "required": true
+        },
+        "value": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "role-check": {
+      "fields": {
+        "at": {
+          "type": "node-id",
+          "required": true
+        },
+        "role": {
+          "type": "string",
+          "required": true
+        },
+        "signature": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "simulated-call": {
+      "fields": {
+        "at": {
+          "type": "node-id",
+          "required": true
+        },
+        "signature": {
+          "type": "string",
+          "required": true
+        },
+        "args": {
+          "type": "string-list",
+          "required": true
+        },
+        "from": {
+          "type": "node-id",
+          "required": true
+        },
+        "contrast_from": {
+          "type": "raw-address",
+          "required": true
+        }
+      }
+    },
+    "event-log": {
+      "fields": {
+        "at": {
+          "type": "node-id",
+          "required": true
+        },
+        "event": {
+          "type": "string",
+          "required": true
+        },
+        "tx": {
+          "type": "string",
+          "required": true
+        },
+        "log_index": {
+          "type": "int-ge-0",
+          "required": true
+        }
+      }
+    },
+    "registry-link": {
+      "fields": {
+        "at": {
+          "type": "node-id",
+          "required": true
+        },
+        "getter": {
+          "type": "string",
+          "required": true
+        },
+        "registry": {
+          "type": "node-id",
+          "required": true
+        },
+        "registry_power": {
+          "type": "enum:powers",
+          "required": true
+        }
+      }
+    },
+    "code-hash": {
+      "fields": {
+        "at": {
+          "type": "node-id",
+          "required": true
+        },
+        "hash": {
+          "type": "string",
+          "required": true
+        },
+        "catalogue_id": {
+          "type": "string",
+          "required": true
+        },
+        "enabled_on": {
+          "type": "node-id",
+          "required": false
+        }
+      }
+    },
+    "source-code": {
+      "fields": {
+        "at": {
+          "type": "node-id",
+          "required": true
+        },
+        "url": {
+          "type": "string",
+          "required": true
+        },
+        "bytecode_match": {
+          "type": "bool",
+          "required": true
+        }
+      }
+    },
+    "auditor": {
+      "fields": {
+        "signer": {
+          "type": "string",
+          "required": true
+        },
+        "text": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "documentation": {
+      "fields": {
+        "url": {
+          "type": "string",
+          "required": true
+        }
+      }
+    }
+  },
+  "reason_codes": [
+    {
+      "code": "members-not-enumerable",
+      "on_node": false,
+      "on_result": true,
+      "from_gated_powers": true
+    },
+    {
+      "code": "unknown-interface",
+      "on_node": true,
+      "on_result": true,
+      "from_gated_powers": false
+    },
+    {
+      "code": "module-not-analysed",
+      "on_node": true,
+      "on_result": true,
+      "from_gated_powers": false
+    },
+    {
+      "code": "guard-not-analysed",
+      "on_node": false,
+      "on_result": true,
+      "from_gated_powers": false
+    },
+    {
+      "code": "power-not-established",
+      "on_node": false,
+      "on_result": true,
+      "from_gated_powers": true
+    },
+    {
+      "code": "rule-not-established",
+      "on_node": true,
+      "on_result": true,
+      "from_gated_powers": false
+    },
+    {
+      "code": "depth-limit",
+      "on_node": true,
+      "on_result": true,
+      "from_gated_powers": false
+    },
+    {
+      "code": "search-cap",
+      "on_node": false,
+      "on_result": true,
+      "from_gated_powers": false
+    },
+    {
+      "code": "outside-chains-read",
+      "on_node": true,
+      "on_result": true,
+      "from_gated_powers": false
+    },
+    {
+      "code": "read-failed",
+      "on_node": true,
+      "on_result": true,
+      "from_gated_powers": false
+    },
+    {
+      "code": "disputed",
+      "on_node": true,
+      "on_result": true,
+      "from_gated_powers": false
+    }
+  ],
+  "account_classes": [
+    "visible",
+    "probably-visible",
+    "not-seen"
+  ],
+  "statuses": [
+    "none-found",
+    "count",
+    "at-most",
+    "token-vote",
+    "hash-based",
+    "not-resolved"
+  ],
+  "flags": [
+    "delay is a floor",
+    "rule from verified source",
+    "hatch",
+    "rests on the auditor"
+  ],
+  "result_fields": {
+    "status": {
+      "type": "enum:statuses",
+      "required": true
+    },
+    "keys": {
+      "type": "int-or-null",
+      "required": true
+    },
+    "delay_seconds": {
+      "type": "int-or-null",
+      "required": true
+    },
+    "key_ids": {
+      "type": "node-id-list",
+      "required": true
+    },
+    "reasons": {
+      "type": "reason-code-list",
+      "required": true
+    },
+    "flags": {
+      "type": "flag-list",
+      "required": true
+    },
+    "alternatives": {
+      "type": "object-list",
+      "required": true
+    },
+    "marked": {
+      "type": "object-list",
+      "required": false
+    },
+    "also_unresolved": {
+      "type": "reason-code-list",
+      "required": true
+    },
+    "bounds": {
+      "type": "object-list",
+      "required": true
+    },
+    "candidate": {
+      "type": "object-or-null",
+      "required": true
+    },
+    "gate": {
+      "type": "object-or-null",
+      "required": true
+    },
+    "visible": {
+      "type": "int-ge-0",
+      "required": true
+    },
+    "probably_visible": {
+      "type": "int-ge-0",
+      "required": true
+    },
+    "not_seen": {
+      "type": "int-ge-0",
+      "required": true
+    },
+    "display": {
+      "type": "string",
+      "required": true
+    },
+    "headline_full": {
+      "type": "enum:powers",
+      "required": false
+    },
+    "headline_limited": {
+      "type": "enum:powers",
+      "required": false
+    }
+  },
+  "rules": [
+    {
+      "id": "node-reasons-only",
+      "cs": "1.4",
+      "text": "A node's reasons hold only the seven node reason codes; search-cap, guard-not-analysed, members-not-enumerable or power-not-established in a node's reasons makes the graph invalid."
+    },
+    {
+      "id": "resolved-has-no-reasons",
+      "cs": "1.1",
+      "text": "A node with status resolved has an empty reasons list."
+    },
+    {
+      "id": "not-resolved-has-a-reason",
+      "cs": "1.4",
+      "text": "A node with status not-resolved carries at least one node reason."
+    },
+    {
+      "id": "disputed-has-source",
+      "cs": "1.1",
+      "text": "A reason with code disputed holds source, a URL."
+    },
+    {
+      "id": "node-references-resolve",
+      "cs": "1.1",
+      "text": "Every node id in members, proposers, executors, admins, cancellers, guard and classical is the id of a node of the graph."
+    },
+    {
+      "id": "account-takes-no-edge",
+      "cs": "1.1",
+      "text": "An account is never the to of an edge."
+    },
+    {
+      "id": "account-has-no-gated-powers",
+      "cs": "1.1",
+      "text": "An account carries no gated_powers."
+    },
+    {
+      "id": "delegate-not-catalogued",
+      "cs": "1.1",
+      "text": "An account whose delegate is not null is not-resolved with unknown-interface at the delegate, because control-1's module catalogue holds no delegate entry (CS 3.4)."
+    },
+    {
+      "id": "program-has-no-gated-powers",
+      "cs": "4.3",
+      "text": "A program carries no gated_powers."
+    },
+    {
+      "id": "guard-null-iff-none",
+      "cs": "1.1",
+      "text": "A multisig's guard is null exactly when its guard_status is none."
+    },
+    {
+      "id": "all-of-threshold-equals-members",
+      "cs": "1.1",
+      "text": "A quorum with rule all-of has threshold equal to the number of its members."
+    },
+    {
+      "id": "rule-evidence-with-source-basis",
+      "cs": "1.1",
+      "text": "A multisig or quorum with rule_basis source carries in rule_evidence a source-code item with bytecode_match true."
+    },
+    {
+      "id": "unknown-module-not-resolved",
+      "cs": "1.4",
+      "text": "A module with module_type unknown is not-resolved with reason module-not-analysed."
+    },
+    {
+      "id": "gate-threshold-le-signers",
+      "cs": "1.1",
+      "text": "A pq-gate's threshold is at most its signers."
+    },
+    {
+      "id": "compound-timelock-shape",
+      "cs": "4.3",
+      "text": "A timelock with flavour compound has exactly one admins entry, empty proposers and executors, open_execution false and roles_complete true."
+    },
+    {
+      "id": "edge-identity-unique",
+      "cs": "2.1",
+      "text": "No two edges share (from, to, power)."
+    },
+    {
+      "id": "edge-id-from-triple",
+      "cs": "2.1",
+      "text": "An edge's id is e- followed by the first 12 hex digits of SHA-256 of from|to|power."
+    },
+    {
+      "id": "edge-ends-are-nodes",
+      "cs": "2.1",
+      "text": "An edge's from and to are ids of nodes of the graph."
+    },
+    {
+      "id": "other-limited-via-nonempty",
+      "cs": "2.1",
+      "text": "An edge with power other-limited has a non-empty via."
+    },
+    {
+      "id": "unprovable-edge-is-asserted",
+      "cs": "1.3",
+      "text": "An edge none of whose evidence items is of a kind that can be positive (all source-code or documentation, or none) has status asserted."
+    },
+    {
+      "id": "condition-from-catalogue-or-auditor",
+      "cs": "2.1",
+      "text": "A reading rule, not a validity rule: a condition on an edge with no code-hash item (a catalogue entry) and no auditor item is ignored by the route rules, which read the edge as unconditional."
+    },
+    {
+      "id": "condition-shape",
+      "cs": "2.1",
+      "text": "A condition is exactly {kind: inactivity|emergency|other, seconds: int or null}."
+    },
+    {
+      "id": "bound-shape",
+      "cs": "2.1",
+      "text": "A bound is exactly {kind: amount|duration|other, value: decimal string or null, unit: string or null}."
+    },
+    {
+      "id": "basis-has-evidence",
+      "cs": "2.3",
+      "text": "An established edge's power_basis is supported by an evidence item that fits the edge: its at is the edge's to, a simulated-call's from is the edge's from, and the power the lists give for its signature or slot is the edge's power (ruling 10)."
+    },
+    {
+      "id": "module-type-catalogued",
+      "cs": "3.4",
+      "text": "A module's module_type is unknown or an id of modules.json; an id starting with test- is accepted only in a case file and never in the catalogue (CS 1.1, 1.4, ruling 9)."
+    },
+    {
+      "id": "contrast-from-literal",
+      "cs": "2.2",
+      "text": "A simulated-call item's contrast_from is 0x000000000000000000000000000000000000dead, or 0x00000000000000000000000000000000deadbeef when the first is itself a controller of at, written in lower case."
+    }
+  ],
+  "node_statuses": [
+    "resolved",
+    "not-resolved"
+  ],
+  "edge_statuses": [
+    "established",
+    "asserted"
+  ],
+  "analysis_statuses": [
+    "none",
+    "analysed",
+    "not-analysed"
+  ],
+  "rule_bases": [
+    "read",
+    "source"
+  ],
+  "quorum_rules": [
+    "k-of-n",
+    "all-of"
+  ],
+  "role_bases": [
+    "simulated",
+    "standard",
+    "default"
+  ],
+  "condition_kinds": [
+    "inactivity",
+    "emergency",
+    "other"
+  ],
+  "bound_kinds": [
+    "amount",
+    "duration",
+    "other"
+  ],
+  "marks": [
+    "tv",
+    "hb",
+    "floor"
+  ],
+  "probe_returns": [
+    "address[]",
+    "address-first"
+  ],
+  "candidate_marks": [
+    "tv",
+    "hb"
+  ]
+}

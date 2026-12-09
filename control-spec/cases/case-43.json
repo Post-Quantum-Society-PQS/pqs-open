@@ -1,0 +1,335 @@
+{
+  "control": "control-1",
+  "case": 43,
+  "title": "A token vote that needs a key, beside a hash-based way and a vote-and-hash-based way with the same pair",
+  "notes": "Nodes: 0001, 0002, 0003 accounts (not-seen); 0004 token-vote TV (token 0x..0010, not a node); 0005 multisig MV 2-of-2 (0001, TV); 0006 pq-gate G1, phase 1, classical 0002, no hatch; 0007 pq-gate G2, phase 1, classical 0003, no hatch; 0008 multisig MX 2-of-2 (TV, G2); 0020 contract X (the target). Edges: MV->X, G1->X, MX->X acts-as (owns), no delay. A(TV)={(-,0,{tv})}; A(MV)={({0001},0,{tv})}; A(G1)={({0002},0,{hb})}; A(G2)={({0003},0,{hb})}; A(MX)={({0003},0,{tv,hb})}. P(X,acts-as)=A(X): the three ways, none dominating another (different K). No certain key way. The only way with tv alone is ({0001},0): status token-vote, delay 0, keys null (4.6 table). marked: three groups, {tv}: (1,0); {hb}: (1,0); {hb,tv}: (1,0). The chosen way is in {tv}; its pair is (1,0) counted with its one key although the figure shows keys null, and is left out of {tv} only. {hb} keeps ({0002},0) and {hb,tv} keeps ({0003},0): the same pair in another group stays. 4.5 order: |K| 1, D 0, no visible keys, then ids: 0002 before 0003. No uncertain way: the same for both count_default values.",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000003",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000004",
+        "kind": "token-vote",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "roles": [],
+        "roles_swept": false,
+        "token": "eip155:1:0x0000000000000000000000000000000000000010",
+        "quorum_votes": null,
+        "voting_period_seconds": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000005",
+        "kind": "multisig",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "roles": [],
+        "roles_swept": false,
+        "threshold": 2,
+        "members": [
+          "eip155:1:0x0000000000000000000000000000000000000001",
+          "eip155:1:0x0000000000000000000000000000000000000004"
+        ],
+        "members_complete": true,
+        "guard": null,
+        "guard_status": "none",
+        "module_guard_status": "none",
+        "rule_basis": "read",
+        "flavour": "wallet"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000006",
+        "kind": "pq-gate",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "roles": [],
+        "roles_swept": false,
+        "logic": "eip155:1:0x000000000000000000000000000000000000ff01",
+        "classical": "eip155:1:0x0000000000000000000000000000000000000002",
+        "threshold": 3,
+        "signers": 5,
+        "hatch_delay_seconds": 0
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000007",
+        "kind": "pq-gate",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "roles": [],
+        "roles_swept": false,
+        "logic": "eip155:1:0x000000000000000000000000000000000000ff01",
+        "classical": "eip155:1:0x0000000000000000000000000000000000000003",
+        "threshold": 3,
+        "signers": 5,
+        "hatch_delay_seconds": 0
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000008",
+        "kind": "multisig",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "roles": [],
+        "roles_swept": false,
+        "threshold": 2,
+        "members": [
+          "eip155:1:0x0000000000000000000000000000000000000004",
+          "eip155:1:0x0000000000000000000000000000000000000007"
+        ],
+        "members_complete": true,
+        "guard": null,
+        "guard_status": "none",
+        "module_guard_status": "none",
+        "rule_basis": "read",
+        "flavour": "wallet"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000020",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "roles": [],
+        "roles_swept": false,
+        "proxy": null
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-1512914f0efb",
+        "from": "eip155:1:0x0000000000000000000000000000000000000008",
+        "to": "eip155:1:0x0000000000000000000000000000000000000020",
+        "power": "acts-as",
+        "via": [
+          "owner()"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000020",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000008",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-2fb0285dbaae",
+        "from": "eip155:1:0x0000000000000000000000000000000000000005",
+        "to": "eip155:1:0x0000000000000000000000000000000000000020",
+        "power": "acts-as",
+        "via": [
+          "owner()"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000020",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000005",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-46146d1f0d63",
+        "from": "eip155:1:0x0000000000000000000000000000000000000006",
+        "to": "eip155:1:0x0000000000000000000000000000000000000020",
+        "power": "acts-as",
+        "via": [
+          "owner()"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000020",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000006",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000020",
+      "power": "acts-as",
+      "expect": {
+        "status": "token-vote",
+        "keys": null,
+        "delay_seconds": 0,
+        "key_ids": [],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "marked": [
+          {
+            "marks": [
+              "hb"
+            ],
+            "keys": 1,
+            "delay_seconds": 0,
+            "key_ids": [
+              "eip155:1:0x0000000000000000000000000000000000000002"
+            ],
+            "flags": [],
+            "bounds": [],
+            "visible": 0,
+            "probably_visible": 0,
+            "not_seen": 1
+          },
+          {
+            "marks": [
+              "hb",
+              "tv"
+            ],
+            "keys": 1,
+            "delay_seconds": 0,
+            "key_ids": [
+              "eip155:1:0x0000000000000000000000000000000000000003"
+            ],
+            "flags": [],
+            "bounds": [],
+            "visible": 0,
+            "probably_visible": 0,
+            "not_seen": 1
+          }
+        ],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 0,
+        "display": "token vote"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000020",
+      "power": "acts-as",
+      "expect": {
+        "status": "token-vote",
+        "keys": null,
+        "delay_seconds": 0,
+        "key_ids": [],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "marked": [
+          {
+            "marks": [
+              "hb"
+            ],
+            "keys": 1,
+            "delay_seconds": 0,
+            "key_ids": [
+              "eip155:1:0x0000000000000000000000000000000000000002"
+            ],
+            "flags": [],
+            "bounds": [],
+            "visible": 0,
+            "probably_visible": 0,
+            "not_seen": 1
+          },
+          {
+            "marks": [
+              "hb",
+              "tv"
+            ],
+            "keys": 1,
+            "delay_seconds": 0,
+            "key_ids": [
+              "eip155:1:0x0000000000000000000000000000000000000003"
+            ],
+            "flags": [],
+            "bounds": [],
+            "visible": 0,
+            "probably_visible": 0,
+            "not_seen": 1
+          }
+        ],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 0,
+        "display": "token vote"
+      }
+    }
+  ]
+}

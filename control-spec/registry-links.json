@@ -1,0 +1,22 @@
+{
+  "control": "control-1",
+  "count": 2,
+  "items": [
+    {
+      "getter": "superchainConfig()",
+      "selector": "0x35e80ab3",
+      "power": "pause",
+      "exercised_by": "pause(string)",
+      "registry_power": "pause",
+      "source": "https://raw.githubusercontent.com/ethereum-optimism/optimism/op-contracts/v1.8.0/packages/contracts-bedrock/src/L1/SuperchainConfig.sol"
+    },
+    {
+      "getter": "pauserRegistry()",
+      "selector": "0x886f1195",
+      "power": "pause",
+      "exercised_by": "isPauser(address)",
+      "registry_power": "pause",
+      "source": "https://raw.githubusercontent.com/Layr-Labs/eigenlayer-contracts/main/src/contracts/permissions/Pausable.sol"
+    }
+  ]
+}

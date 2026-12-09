@@ -1,0 +1,1506 @@
+{
+ "spec": "exposure-statement 1.0",
+ "codes": [
+  {
+   "code": "D-PARSE",
+   "rules": [
+    "C-1",
+    "C-2"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-FORMAT",
+   "rules": [
+    "D-1"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-VERSION",
+   "rules": [
+    "D-1",
+    "§5.2.1"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-OLD-VERSION",
+   "rules": [
+    "D-1"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-UNKNOWN-FIELD",
+   "rules": [
+    "D-2",
+    "D-3"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-MISSING-FIELD",
+   "rules": [
+    "D-3",
+    "D-17"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-TYPE",
+   "rules": [
+    "D-3",
+    "D-12",
+    "D-17"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-MINOR",
+   "rules": [
+    "D-2"
+   ],
+   "places": [
+    "stmt"
+   ],
+   "verdict": "N",
+   "exit": 0,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-TEST-SPEC",
+   "rules": [
+    "§5.1"
+   ],
+   "places": [
+    "stmt"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-ADDRESS",
+   "rules": [
+    "D-4"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-DUPLICATE",
+   "rules": [
+    "D-5"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-SCOPE",
+   "rules": [
+    "D-6",
+    "D-9",
+    "D-20",
+    "D-24"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-TOKEN",
+   "rules": [
+    "D-7"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-CLASS",
+   "rules": [
+    "D-8"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-RECON",
+   "rules": [
+    "D-9",
+    "D-24"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-REMOVED",
+   "rules": [
+    "D-10"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-CONSTANT-SIGNERS",
+   "rules": [
+    "D-11"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-METHOD",
+   "rules": [
+    "D-13"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-PUBLIC-SIG-ON-HIDDEN",
+   "rules": [
+    "D-14"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-SEEN-BY",
+   "rules": [
+    "D-15"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-CHALLENGE-FIELDS",
+   "rules": [
+    "D-16"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-TOO-LARGE",
+   "rules": [
+    "D-18"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-CHAINS",
+   "rules": [
+    "D-19"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-UTXO-SUM",
+   "rules": [
+    "D-21"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-GRAPH",
+   "rules": [
+    "D-22",
+    "G-1",
+    "§5.5.2"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-PROBE-SET",
+   "rules": [
+    "D-23"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-REF",
+   "rules": [
+    "D-24"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "T-VALIDITY",
+   "rules": [
+    "T-3"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "S-KEY-ID",
+   "rules": [
+    "S-3"
+   ],
+   "places": [
+    "sig"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "S-DOMAIN",
+   "rules": [
+    "S-4"
+   ],
+   "places": [
+    "sig"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "G-ROOT",
+   "rules": [
+    "G-10"
+   ],
+   "places": [
+    "err"
+   ],
+   "verdict": null,
+   "exit": 2,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "P-UNKNOWN-CHAIN",
+   "rules": [
+    "P-1",
+    "D-2"
+   ],
+   "places": [
+    "stmt",
+    "c*"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "T-EXPIRED",
+   "rules": [
+    "T-4"
+   ],
+   "places": [
+    "stmt"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "S-MISSING",
+   "rules": [
+    "S-1"
+   ],
+   "places": [
+    "stmt"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "A-NONE",
+   "rules": [
+    "A-4"
+   ],
+   "places": [
+    "stmt"
+   ],
+   "verdict": null,
+   "exit": 0,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "P-HASH-DIFFERS",
+   "rules": [
+    "P-2"
+   ],
+   "places": [
+    "chain"
+   ],
+   "verdict": null,
+   "exit": 1,
+   "stops": true,
+   "exit_in_anc": null
+  },
+  {
+   "code": "T-WINDOW",
+   "rules": [
+    "T-1"
+   ],
+   "places": [
+    "chain"
+   ],
+   "verdict": null,
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "T-BLOCK-TIME",
+   "rules": [
+    "T-2"
+   ],
+   "places": [
+    "chain"
+   ],
+   "verdict": null,
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "P-CHAIN",
+   "rules": [
+    "P-1"
+   ],
+   "places": [
+    "chain"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "P-NO-HASH",
+   "rules": [
+    "P-3",
+    "§5.9"
+   ],
+   "places": [
+    "chain",
+    "anc"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": 0
+  },
+  {
+   "code": "P-HEADER",
+   "rules": [
+    "P-3",
+    "E-1",
+    "§5.9",
+    "§5.7"
+   ],
+   "places": [
+    "chain",
+    "anc"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": 0
+  },
+  {
+   "code": "P-NO-PROOF",
+   "rules": [
+    "P-3"
+   ],
+   "places": [
+    "chain"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "P-FORMAT",
+   "rules": [
+    "P-6",
+    "E-1",
+    "C-7",
+    "A-2"
+   ],
+   "places": [
+    "chain",
+    "anc"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": 0
+  },
+  {
+   "code": "P-TOO-LARGE",
+   "rules": [
+    "E-10",
+    "A-2",
+    "§5.7"
+   ],
+   "places": [
+    "chain",
+    "anc"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": 0
+  },
+  {
+   "code": "B-HEADER",
+   "rules": [
+    "B-1",
+    "A-2"
+   ],
+   "places": [
+    "chain",
+    "anc"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": 0
+  },
+  {
+   "code": "B-NODE-HASH",
+   "rules": [
+    "B-5"
+   ],
+   "places": [
+    "chain"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "T-NOT-FINAL",
+   "rules": [
+    "T-6"
+   ],
+   "places": [
+    "chain"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "T-EVIDENCE-STALE",
+   "rules": [
+    "T-5"
+   ],
+   "places": [
+    "chain"
+   ],
+   "verdict": "N",
+   "exit": 0,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "E-PROOF",
+   "rules": [
+    "E-2",
+    "E-3",
+    "E-4",
+    "E-4a",
+    "E-11",
+    "A-2"
+   ],
+   "places": [
+    "c*",
+    "anc"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": 0
+  },
+  {
+   "code": "E-UNPROVEN",
+   "rules": [
+    "E-5"
+   ],
+   "places": [
+    "c*"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "E-GAS",
+   "rules": [
+    "E-5",
+    "§4.4.1"
+   ],
+   "places": [
+    "c*"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "E-OPCODE",
+   "rules": [
+    "E-6"
+   ],
+   "places": [
+    "c*"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "E-LOW-ADDRESS",
+   "rules": [
+    "E-7"
+   ],
+   "places": [
+    "c*"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "E-DELEGATED",
+   "rules": [
+    "E-7"
+   ],
+   "places": [
+    "c*"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "E-NOT-ACTIVATED",
+   "rules": [
+    "E-8"
+   ],
+   "places": [
+    "c*"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "E-FORK",
+   "rules": [
+    "E-9"
+   ],
+   "places": [
+    "c*"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "E-NO-FORK",
+   "rules": [
+    "E-9"
+   ],
+   "places": [
+    "c*"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "E-UNLINKED",
+   "rules": [
+    "E-12"
+   ],
+   "places": [
+    "c4",
+    "anc"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": 0
+  },
+  {
+   "code": "B-INCLUSION",
+   "rules": [
+    "B-3",
+    "A-2",
+    "B-4a",
+    "§5.7"
+   ],
+   "places": [
+    "c1",
+    "c4",
+    "anc"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": 0
+  },
+  {
+   "code": "B-64-BYTE-TX",
+   "rules": [
+    "B-4",
+    "A-2"
+   ],
+   "places": [
+    "c1",
+    "c4",
+    "anc"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": 0
+  },
+  {
+   "code": "B-OUTPUT",
+   "rules": [
+    "B-3"
+   ],
+   "places": [
+    "c1"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "B-NO-NODE",
+   "rules": [
+    "B-5",
+    "B-9"
+   ],
+   "places": [
+    "c1",
+    "c2"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "B-SPENT",
+   "rules": [
+    "B-5"
+   ],
+   "places": [
+    "c1"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "B-SPENT-UNKNOWN",
+   "rules": [
+    "B-5"
+   ],
+   "places": [
+    "c1"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "B-UNLISTED-UTXO",
+   "rules": [
+    "B-6"
+   ],
+   "places": [
+    "c1"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "B-NEVER-SPENT-UNKNOWN",
+   "rules": [
+    "B-7"
+   ],
+   "places": [
+    "c2"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "R-KIND",
+   "rules": [
+    "R-1"
+   ],
+   "places": [
+    "c1"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "R-AMOUNT",
+   "rules": [
+    "R-1",
+    "D-10"
+   ],
+   "places": [
+    "c1"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "R-REMOVED-WITH-VALUE",
+   "rules": [
+    "D-10"
+   ],
+   "places": [
+    "c1"
+   ],
+   "verdict": "N",
+   "exit": 0,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "R-LIVE-OFFLINE",
+   "rules": [
+    "R-1",
+    "V-5",
+    "G-11"
+   ],
+   "places": [
+    "c1",
+    "c2",
+    "c3"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "R-CHAIN-NOT-READ",
+   "rules": [
+    "V-3",
+    "V-4",
+    "V-9",
+    "R-4"
+   ],
+   "places": [
+    "c1",
+    "c2",
+    "c3",
+    "c4"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "R-CLASS",
+   "rules": [
+    "V-2",
+    "V-7",
+    "G-9"
+   ],
+   "places": [
+    "c2"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "R-CLASS-UNREAD",
+   "rules": [
+    "G-9"
+   ],
+   "places": [
+    "c2"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "R-SHARE",
+   "rules": [
+    "D-20"
+   ],
+   "places": [
+    "c2"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "R-TOTAL",
+   "rules": [
+    "D-20"
+   ],
+   "places": [
+    "c2"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "R-CONSTANT-SIGNERS",
+   "rules": [
+    "D-11"
+   ],
+   "places": [
+    "c2"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "G-EDGE-STATUS",
+   "rules": [
+    "G-2"
+   ],
+   "places": [
+    "c3"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "G-POWER-BASIS",
+   "rules": [
+    "G-2"
+   ],
+   "places": [
+    "c3"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "G-NODE-FIELD",
+   "rules": [
+    "G-3",
+    "V-9"
+   ],
+   "places": [
+    "c3"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "G-KIND",
+   "rules": [
+    "G-3"
+   ],
+   "places": [
+    "c3"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "G-MEMBERS",
+   "rules": [
+    "G-3"
+   ],
+   "places": [
+    "c3"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "G-PROBE-UNLISTED",
+   "rules": [
+    "G-7"
+   ],
+   "places": [
+    "c3"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "G-POWER-NARROWED",
+   "rules": [
+    "G-7"
+   ],
+   "places": [
+    "c3"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "G-FIELD-EDGE",
+   "rules": [
+    "G-7"
+   ],
+   "places": [
+    "c3"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "G-ROLES-UNBACKED",
+   "rules": [
+    "§5.5.2",
+    "G-3"
+   ],
+   "places": [
+    "c3"
+   ],
+   "verdict": "N",
+   "exit": 0,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "G-PROBE-UNREAD",
+   "rules": [
+    "G-4"
+   ],
+   "places": [
+    "c3"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "G-RESULT",
+   "rules": [
+    "G-8"
+   ],
+   "places": [
+    "c3"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "G-NOT-CONVERGED",
+   "rules": [
+    "G-8"
+   ],
+   "places": [
+    "c3"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "G-AUDITOR",
+   "rules": [
+    "G-8"
+   ],
+   "places": [
+    "c3"
+   ],
+   "verdict": "A",
+   "exit": 0,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "G-CONDITION-IGNORED",
+   "rules": [
+    "G-5"
+   ],
+   "places": [
+    "c3"
+   ],
+   "verdict": "N",
+   "exit": 0,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "R-MIGRATION-NOT-FOUND",
+   "rules": [
+    "R-3"
+   ],
+   "places": [
+    "c4"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "R-MIGRATION-FAILED",
+   "rules": [
+    "R-3"
+   ],
+   "places": [
+    "c4"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "R-MIGRATION-FROM",
+   "rules": [
+    "R-3"
+   ],
+   "places": [
+    "c4"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "R-MIGRATION-TO",
+   "rules": [
+    "R-3"
+   ],
+   "places": [
+    "c4"
+   ],
+   "verdict": "D",
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "D-DRAFT",
+   "rules": [
+    "D-17"
+   ],
+   "places": [
+    "c5",
+    "c6",
+    "c7",
+    "c8"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "S-AUDITOR-UNVERIFIED",
+   "rules": [
+    "S-1",
+    "D-17"
+   ],
+   "places": [
+    "c5",
+    "c6",
+    "c7",
+    "c8"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "S-INVALID",
+   "rules": [
+    "S-2"
+   ],
+   "places": [
+    "sig"
+   ],
+   "verdict": null,
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "S-NOT-CHECKED",
+   "rules": [
+    "S-2"
+   ],
+   "places": [
+    "sig"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "K-NOT-PUBLISHED",
+   "rules": [
+    "K-3"
+   ],
+   "places": [
+    "sig"
+   ],
+   "verdict": null,
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "K-MISMATCH",
+   "rules": [
+    "K-3"
+   ],
+   "places": [
+    "sig"
+   ],
+   "verdict": null,
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "K-VALIDITY",
+   "rules": [
+    "K-4"
+   ],
+   "places": [
+    "sig"
+   ],
+   "verdict": null,
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "K-REVOKED",
+   "rules": [
+    "K-3",
+    "K-6"
+   ],
+   "places": [
+    "sig"
+   ],
+   "verdict": null,
+   "exit": 1,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "K-FILE-EXPIRED",
+   "rules": [
+    "K-3"
+   ],
+   "places": [
+    "sig"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "K-NOT-CHECKED",
+   "rules": [
+    "K-2",
+    "K-6",
+    "K-7"
+   ],
+   "places": [
+    "sig"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "K-DNS-NOT-CHECKED",
+   "rules": [
+    "K-3"
+   ],
+   "places": [
+    "sig"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "K-FILE-INVALID",
+   "rules": [
+    "K-2",
+    "C-7",
+    "§5.8.4"
+   ],
+   "places": [
+    "sig"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "K-FETCH-FUTURE",
+   "rules": [
+    "K-8"
+   ],
+   "places": [
+    "sig"
+   ],
+   "verdict": null,
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "A-INVALID",
+   "rules": [
+    "A-2",
+    "§5.9"
+   ],
+   "places": [
+    "anc"
+   ],
+   "verdict": null,
+   "exit": 0,
+   "stops": false,
+   "exit_in_anc": null
+  },
+  {
+   "code": "X-INCOMPLETE",
+   "rules": [
+    "X-5"
+   ],
+   "places": [
+    "stmt",
+    "chain",
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8"
+   ],
+   "verdict": "X",
+   "exit": 3,
+   "stops": false,
+   "exit_in_anc": null
+  }
+ ]
+}

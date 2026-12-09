@@ -1,0 +1,374 @@
+{
+  "control": "control-1",
+  "case": 21,
+  "title": "Case 3 with the timelock's roles_complete false",
+  "notes": "Case 3's graph with roles_complete false on the timelock. 1-of-2 multisig 0001 (members timelock 0002 and 9-of-13 multisig 0004 over 000a-0016), asked about itself for acts-as. Timelock 0002: 864000 s, 3-of-5 multisig 0003 (0005-0009) its only proposer and executor, roles_complete false. A(0003) = {(0005..0007,0)}. T(0002) = {(0005..0007,864000,∅,∅)} plus the unlisted way (∅,864000,∅,{members-not-enumerable}); neither dominates. A(0004) = {(000a..0012,0)} (first 9 of one position class). M(0001), k = 1, R = both members: the three ways; none dominates. P(0001,acts-as) = A(0001). Certain key ways (3,864000) and (9,0); first by 4.5 is the 3-key way. The unlisted way has no tv/hb and 0 < 3 keys -> could be cheaper -> at-most, reasons members-not-enumerable. Alternatives: pair (9,0) is not beaten by (3,864000) -> alternative 9 keys 000a-0012; not repeated with the reason. also_unresolved empty. Both values of count_default are run (false first); the working above holds for both: no edge has basis default, so 4.2 adds nothing either way.",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "multisig",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "threshold": 1,
+        "members": [
+          "eip155:1:0x0000000000000000000000000000000000000002",
+          "eip155:1:0x0000000000000000000000000000000000000004"
+        ],
+        "members_complete": true,
+        "guard": null,
+        "guard_status": "none",
+        "module_guard_status": "none",
+        "rule_basis": "read",
+        "flavour": "generic"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "timelock",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "delay_seconds": 864000,
+        "delay_is_floor": false,
+        "proposers": [
+          "eip155:1:0x0000000000000000000000000000000000000003"
+        ],
+        "executors": [
+          "eip155:1:0x0000000000000000000000000000000000000003"
+        ],
+        "admins": [],
+        "cancellers": [],
+        "open_execution": false,
+        "roles_complete": false,
+        "flavour": "generic"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000003",
+        "kind": "multisig",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "threshold": 3,
+        "members": [
+          "eip155:1:0x0000000000000000000000000000000000000005",
+          "eip155:1:0x0000000000000000000000000000000000000006",
+          "eip155:1:0x0000000000000000000000000000000000000007",
+          "eip155:1:0x0000000000000000000000000000000000000008",
+          "eip155:1:0x0000000000000000000000000000000000000009"
+        ],
+        "members_complete": true,
+        "guard": null,
+        "guard_status": "none",
+        "module_guard_status": "none",
+        "rule_basis": "read",
+        "flavour": "generic"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000004",
+        "kind": "multisig",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "threshold": 9,
+        "members": [
+          "eip155:1:0x000000000000000000000000000000000000000a",
+          "eip155:1:0x000000000000000000000000000000000000000b",
+          "eip155:1:0x000000000000000000000000000000000000000c",
+          "eip155:1:0x000000000000000000000000000000000000000d",
+          "eip155:1:0x000000000000000000000000000000000000000e",
+          "eip155:1:0x000000000000000000000000000000000000000f",
+          "eip155:1:0x0000000000000000000000000000000000000010",
+          "eip155:1:0x0000000000000000000000000000000000000011",
+          "eip155:1:0x0000000000000000000000000000000000000012",
+          "eip155:1:0x0000000000000000000000000000000000000013",
+          "eip155:1:0x0000000000000000000000000000000000000014",
+          "eip155:1:0x0000000000000000000000000000000000000015",
+          "eip155:1:0x0000000000000000000000000000000000000016"
+        ],
+        "members_complete": true,
+        "guard": null,
+        "guard_status": "none",
+        "module_guard_status": "none",
+        "rule_basis": "read",
+        "flavour": "generic"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000005",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000006",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000007",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000008",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000009",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x000000000000000000000000000000000000000a",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x000000000000000000000000000000000000000b",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x000000000000000000000000000000000000000c",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x000000000000000000000000000000000000000d",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x000000000000000000000000000000000000000e",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x000000000000000000000000000000000000000f",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000010",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000011",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000012",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000013",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000014",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000015",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000016",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      }
+    ],
+    "edges": []
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000001",
+      "power": "acts-as",
+      "expect": {
+        "status": "at-most",
+        "keys": 3,
+        "delay_seconds": 864000,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000005",
+          "eip155:1:0x0000000000000000000000000000000000000006",
+          "eip155:1:0x0000000000000000000000000000000000000007"
+        ],
+        "reasons": [
+          "members-not-enumerable"
+        ],
+        "flags": [],
+        "alternatives": [
+          {
+            "keys": 9,
+            "delay_seconds": 0,
+            "key_ids": [
+              "eip155:1:0x000000000000000000000000000000000000000a",
+              "eip155:1:0x000000000000000000000000000000000000000b",
+              "eip155:1:0x000000000000000000000000000000000000000c",
+              "eip155:1:0x000000000000000000000000000000000000000d",
+              "eip155:1:0x000000000000000000000000000000000000000e",
+              "eip155:1:0x000000000000000000000000000000000000000f",
+              "eip155:1:0x0000000000000000000000000000000000000010",
+              "eip155:1:0x0000000000000000000000000000000000000011",
+              "eip155:1:0x0000000000000000000000000000000000000012"
+            ]
+          }
+        ],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 3,
+        "display": "at most 3 keys after 240 h; not resolved: members-not-enumerable"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000001",
+      "power": "acts-as",
+      "expect": {
+        "status": "at-most",
+        "keys": 3,
+        "delay_seconds": 864000,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000005",
+          "eip155:1:0x0000000000000000000000000000000000000006",
+          "eip155:1:0x0000000000000000000000000000000000000007"
+        ],
+        "reasons": [
+          "members-not-enumerable"
+        ],
+        "flags": [],
+        "alternatives": [
+          {
+            "keys": 9,
+            "delay_seconds": 0,
+            "key_ids": [
+              "eip155:1:0x000000000000000000000000000000000000000a",
+              "eip155:1:0x000000000000000000000000000000000000000b",
+              "eip155:1:0x000000000000000000000000000000000000000c",
+              "eip155:1:0x000000000000000000000000000000000000000d",
+              "eip155:1:0x000000000000000000000000000000000000000e",
+              "eip155:1:0x000000000000000000000000000000000000000f",
+              "eip155:1:0x0000000000000000000000000000000000000010",
+              "eip155:1:0x0000000000000000000000000000000000000011",
+              "eip155:1:0x0000000000000000000000000000000000000012"
+            ]
+          }
+        ],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 3,
+        "display": "at most 3 keys after 240 h; not resolved: members-not-enumerable"
+      }
+    }
+  ]
+}

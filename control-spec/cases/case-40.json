@@ -1,0 +1,178 @@
+{
+  "control": "control-1",
+  "case": 40,
+  "title": "The phase-2 gate owning the target, with a 1-key proxy admin that can upgrade the gate",
+  "notes": "Gate 0001 (phase 2: classical null) acts-as target 0002; account 0003 holds upgrade on the gate (proxy admin link, basis standard). Working: G(0001) = {(-,0,{hb},-)}; IN(0001) = ({0003},0) via the upgrade edge, with no hb. A(0002) = IN via the gate = both ways. P(0002,acts-as): the certain key way ({0003},0) gives 1 key; the hb way is a certain other way and stays in the per-way listing. Gate threshold/signers as in case 13.",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "pq-gate",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "logic": "eip155:1:0x000000000000000000000000000000000000ff01",
+        "classical": null,
+        "threshold": 3,
+        "signers": 5,
+        "hatch_delay_seconds": 2592000
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "proxy": null,
+        "roles": [],
+        "roles_swept": false
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000003",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-4566c2808a27",
+        "from": "eip155:1:0x0000000000000000000000000000000000000001",
+        "to": "eip155:1:0x0000000000000000000000000000000000000002",
+        "power": "acts-as",
+        "via": [
+          "execute(address,uint256,bytes)"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000002",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000001",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-2b9bc3817503",
+        "from": "eip155:1:0x0000000000000000000000000000000000000003",
+        "to": "eip155:1:0x0000000000000000000000000000000000000001",
+        "power": "upgrade",
+        "via": [
+          "eip1967.proxy.admin"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "standard",
+        "evidence": [
+          {
+            "kind": "slot",
+            "at": "eip155:1:0x0000000000000000000000000000000000000001",
+            "slot": "eip1967.proxy.admin",
+            "value": "eip155:1:0x0000000000000000000000000000000000000003"
+          }
+        ],
+        "status": "established"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000002",
+      "power": "acts-as",
+      "expect": {
+        "status": "count",
+        "keys": 1,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000003"
+        ],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "marked": [
+          {
+            "marks": [
+              "hb"
+            ],
+            "keys": 0,
+            "delay_seconds": 0,
+            "key_ids": [],
+            "flags": [],
+            "bounds": [],
+            "visible": 0,
+            "probably_visible": 0,
+            "not_seen": 0
+          }
+        ],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 1,
+        "display": "1 key"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000002",
+      "power": "acts-as",
+      "expect": {
+        "status": "count",
+        "keys": 1,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000003"
+        ],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "marked": [
+          {
+            "marks": [
+              "hb"
+            ],
+            "keys": 0,
+            "delay_seconds": 0,
+            "key_ids": [],
+            "flags": [],
+            "bounds": [],
+            "visible": 0,
+            "probably_visible": 0,
+            "not_seen": 0
+          }
+        ],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 1,
+        "display": "1 key"
+      }
+    }
+  ]
+}

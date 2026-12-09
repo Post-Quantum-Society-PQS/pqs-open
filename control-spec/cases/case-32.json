@@ -1,0 +1,161 @@
+{
+  "control": "control-1",
+  "case": 32,
+  "title": "A 2-of-3 multisig that owns a contract, one member an account with an uncatalogued delegate",
+  "notes": "Multisig 0001 owns contract 0002; members 0003 (account, delegate not catalogued: not-resolved, unknown-interface at the delegate), 0004, 0005. Working: 0003 is in no position class (not resolved), so it is in R; A(0003) = {({0003},0,-,-), (-,0,-,{unknown-interface})}. Class {0004,0005}. k=2: (2 from the class) ({0004,0005}); (1 from the class + 0003) ({0003,0004}) and ({0004},0,-,{unknown-interface}). A(0002)=IN via 0001. Certain key ways {0003,0004} and {0004,0005}: same pair, first by ids is {0003,0004}, so the figure includes the delegating account. The doubt way has 1 key < 2: at most, reasons unknown-interface.",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "multisig",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "threshold": 2,
+        "members": [
+          "eip155:1:0x0000000000000000000000000000000000000003",
+          "eip155:1:0x0000000000000000000000000000000000000004",
+          "eip155:1:0x0000000000000000000000000000000000000005"
+        ],
+        "members_complete": true,
+        "guard": null,
+        "guard_status": "none",
+        "module_guard_status": "none",
+        "rule_basis": "read",
+        "flavour": "generic"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "proxy": null,
+        "roles": [],
+        "roles_swept": false
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000003",
+        "kind": "account",
+        "status": "not-resolved",
+        "reasons": [
+          {
+            "code": "unknown-interface",
+            "at": "eip155:1:0x000000000000000000000000000000000000f001"
+          }
+        ],
+        "label": null,
+        "class": "not-seen",
+        "delegate": "eip155:1:0x000000000000000000000000000000000000f001"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000004",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000005",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-4566c2808a27",
+        "from": "eip155:1:0x0000000000000000000000000000000000000001",
+        "to": "eip155:1:0x0000000000000000000000000000000000000002",
+        "power": "acts-as",
+        "via": [
+          "execute(address,uint256,bytes)"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000002",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000001",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000002",
+      "power": "acts-as",
+      "expect": {
+        "status": "at-most",
+        "keys": 2,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000003",
+          "eip155:1:0x0000000000000000000000000000000000000004"
+        ],
+        "reasons": [
+          "unknown-interface"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 2,
+        "display": "at most 2 keys; not resolved: unknown-interface"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000002",
+      "power": "acts-as",
+      "expect": {
+        "status": "at-most",
+        "keys": 2,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000003",
+          "eip155:1:0x0000000000000000000000000000000000000004"
+        ],
+        "reasons": [
+          "unknown-interface"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 2,
+        "display": "at most 2 keys; not resolved: unknown-interface"
+      }
+    }
+  ]
+}

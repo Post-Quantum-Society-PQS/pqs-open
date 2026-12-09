@@ -1,0 +1,311 @@
+{
+  "control": "control-1",
+  "case": 38,
+  "title": "The round bound: one account can pause contract v, and v and d hand powers back and forth",
+  "notes": "Account 0001 pauses v=0002; eight registry-link edges alternate v->d and d->v (registry = from), each edge power by registry_power: freeze by pause, rate-limit by freeze, parameter by rate-limit, veto by parameter, other-limited by veto, mint by other-limited, move-funds by mint, upgrade by move-funds. Sets: A(0001), A(v), A(d) and the eight P(registry, registry_power): 11, bound 12. Rounds: 1 A(0001); 2 P(v,pause); 3 P(d,freeze); 4 P(v,rate-limit); 5 P(d,parameter); 6 P(v,veto); 7 P(d,other-limited); 8 P(v,mint); 9 P(d,move-funds); 10 A(v) via the upgrade edge; 11 no change (A(d) takes no acts-as or upgrade edge; the P sets of v keep their shorter passed sets). P(v,acts-as)=A(v)={({0001},0)}: 1 key.",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "proxy": null,
+        "roles": [],
+        "roles_swept": false
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000003",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "proxy": null,
+        "roles": [],
+        "roles_swept": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-8ea326465f2f",
+        "from": "eip155:1:0x0000000000000000000000000000000000000001",
+        "to": "eip155:1:0x0000000000000000000000000000000000000002",
+        "power": "pause",
+        "via": [
+          "pause()"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000002",
+            "signature": "pause()",
+            "args": [],
+            "from": "eip155:1:0x0000000000000000000000000000000000000001",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-0b4cf4fbdb9c",
+        "from": "eip155:1:0x0000000000000000000000000000000000000002",
+        "to": "eip155:1:0x0000000000000000000000000000000000000003",
+        "power": "freeze",
+        "via": [
+          "registry()"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "standard",
+        "evidence": [
+          {
+            "kind": "registry-link",
+            "at": "eip155:1:0x0000000000000000000000000000000000000003",
+            "getter": "registry()",
+            "registry": "eip155:1:0x0000000000000000000000000000000000000002",
+            "registry_power": "pause"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-aa7cb188cf0b",
+        "from": "eip155:1:0x0000000000000000000000000000000000000003",
+        "to": "eip155:1:0x0000000000000000000000000000000000000002",
+        "power": "rate-limit",
+        "via": [
+          "registry()"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "standard",
+        "evidence": [
+          {
+            "kind": "registry-link",
+            "at": "eip155:1:0x0000000000000000000000000000000000000002",
+            "getter": "registry()",
+            "registry": "eip155:1:0x0000000000000000000000000000000000000003",
+            "registry_power": "freeze"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-15b1b2d10c48",
+        "from": "eip155:1:0x0000000000000000000000000000000000000002",
+        "to": "eip155:1:0x0000000000000000000000000000000000000003",
+        "power": "parameter",
+        "via": [
+          "registry()"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "standard",
+        "evidence": [
+          {
+            "kind": "registry-link",
+            "at": "eip155:1:0x0000000000000000000000000000000000000003",
+            "getter": "registry()",
+            "registry": "eip155:1:0x0000000000000000000000000000000000000002",
+            "registry_power": "rate-limit"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-c1525f6f9df8",
+        "from": "eip155:1:0x0000000000000000000000000000000000000003",
+        "to": "eip155:1:0x0000000000000000000000000000000000000002",
+        "power": "veto",
+        "via": [
+          "registry()"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "standard",
+        "evidence": [
+          {
+            "kind": "registry-link",
+            "at": "eip155:1:0x0000000000000000000000000000000000000002",
+            "getter": "registry()",
+            "registry": "eip155:1:0x0000000000000000000000000000000000000003",
+            "registry_power": "parameter"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-ebeaa935a314",
+        "from": "eip155:1:0x0000000000000000000000000000000000000002",
+        "to": "eip155:1:0x0000000000000000000000000000000000000003",
+        "power": "other-limited",
+        "via": [
+          "registry()"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "standard",
+        "evidence": [
+          {
+            "kind": "registry-link",
+            "at": "eip155:1:0x0000000000000000000000000000000000000003",
+            "getter": "registry()",
+            "registry": "eip155:1:0x0000000000000000000000000000000000000002",
+            "registry_power": "veto"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-8285a0d8a832",
+        "from": "eip155:1:0x0000000000000000000000000000000000000003",
+        "to": "eip155:1:0x0000000000000000000000000000000000000002",
+        "power": "mint",
+        "via": [
+          "registry()"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "standard",
+        "evidence": [
+          {
+            "kind": "registry-link",
+            "at": "eip155:1:0x0000000000000000000000000000000000000002",
+            "getter": "registry()",
+            "registry": "eip155:1:0x0000000000000000000000000000000000000003",
+            "registry_power": "other-limited"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-767131754733",
+        "from": "eip155:1:0x0000000000000000000000000000000000000002",
+        "to": "eip155:1:0x0000000000000000000000000000000000000003",
+        "power": "move-funds",
+        "via": [
+          "registry()"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "standard",
+        "evidence": [
+          {
+            "kind": "registry-link",
+            "at": "eip155:1:0x0000000000000000000000000000000000000003",
+            "getter": "registry()",
+            "registry": "eip155:1:0x0000000000000000000000000000000000000002",
+            "registry_power": "mint"
+          }
+        ],
+        "status": "established"
+      },
+      {
+        "id": "e-bd19c63f0d55",
+        "from": "eip155:1:0x0000000000000000000000000000000000000003",
+        "to": "eip155:1:0x0000000000000000000000000000000000000002",
+        "power": "upgrade",
+        "via": [
+          "registry()"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "standard",
+        "evidence": [
+          {
+            "kind": "registry-link",
+            "at": "eip155:1:0x0000000000000000000000000000000000000002",
+            "getter": "registry()",
+            "registry": "eip155:1:0x0000000000000000000000000000000000000003",
+            "registry_power": "move-funds"
+          }
+        ],
+        "status": "established"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000002",
+      "power": "acts-as",
+      "expect": {
+        "status": "count",
+        "keys": 1,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000001"
+        ],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 1,
+        "display": "1 key"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000002",
+      "power": "acts-as",
+      "expect": {
+        "status": "count",
+        "keys": 1,
+        "delay_seconds": 0,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000001"
+        ],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 1,
+        "display": "1 key"
+      }
+    }
+  ]
+}

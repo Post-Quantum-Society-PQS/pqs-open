@@ -1,0 +1,10 @@
+{
+  "eip155:1": [
+    {"from_timestamp": 1746612311, "fork": "prague", "source": "https://github.com/ethereum/execution-specs/blob/master/docs/specs/protocol_history.md"},
+    {"from_timestamp": 1764798551, "fork": "osaka", "source": "https://github.com/ethereum/execution-specs/blob/master/docs/specs/protocol_history.md"}
+  ],
+  "eip155:56": [
+    {"from_timestamp": 1742436600, "fork": "prague", "source": "https://github.com/bnb-chain/bsc/blob/master/params/config.go"},
+    {"from_timestamp": 1777343400, "fork": "osaka", "source": "https://github.com/bnb-chain/bsc/blob/master/params/config.go"}
+  ]
+}

@@ -1,0 +1,2086 @@
+{
+  "control": "control-1",
+  "count": 126,
+  "getters": [
+    {
+      "signature": "owner()",
+      "selector": "0x8da5cb5b",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "owner()",
+      "selector": "0x8da5cb5b",
+      "default_power": "acts-as",
+      "probe": "field",
+      "field": [
+        "proposers",
+        "executors"
+      ],
+      "node_kinds": [
+        "timelock"
+      ],
+      "flavour": "delayed-executor",
+      "source": "index-5.4",
+      "note": "the owner is the only proposer and executor (index pattern 8)"
+    },
+    {
+      "signature": "getOwner()",
+      "selector": "0x893d20e8",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "admin()",
+      "selector": "0xf851a440",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "admin()",
+      "selector": "0xf851a440",
+      "default_power": "acts-as",
+      "probe": "field",
+      "field": "admins",
+      "node_kinds": [
+        "timelock"
+      ],
+      "flavour": "compound",
+      "source": "index-5.4"
+    },
+    {
+      "signature": "getAdmin()",
+      "selector": "0x6e9960c3",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "proxyOwner()",
+      "selector": "0x025313a2",
+      "default_power": "upgrade",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "governance()",
+      "selector": "0x5aa6e675",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "getGovernance()",
+      "selector": "0x289b3c0d",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "governor()",
+      "selector": "0x0c340a24",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "timelock()",
+      "selector": "0xd33219b4",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "authority()",
+      "selector": "0xbf7e214f",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "masterMinter()",
+      "selector": "0x35d99f35",
+      "default_power": "mint",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "minter()",
+      "selector": "0x07546172",
+      "default_power": "mint",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "supplyController()",
+      "selector": "0xe7ba1012",
+      "default_power": "mint",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "getACLAdmin()",
+      "selector": "0x0e67178c",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "ownership_admin()",
+      "selector": "0x47c8715f",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "parameter_admin()",
+      "selector": "0xa5b0b7e9",
+      "default_power": "parameter",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "feeToSetter()",
+      "selector": "0x094b7415",
+      "default_power": "parameter",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "emergency_admin()",
+      "selector": "0x680c7783",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A",
+      "note": "default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "pauser()",
+      "selector": "0x9fd0506d",
+      "default_power": "pause",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "blacklister()",
+      "selector": "0xbd102430",
+      "default_power": "freeze",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "assetProtectionRole()",
+      "selector": "0x0a91b601",
+      "default_power": "freeze",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "rescuer()",
+      "selector": "0x38a63183",
+      "default_power": "move-funds",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/circlefin/stablecoin-evm/master/contracts/v1.1/Rescuable.sol"
+    },
+    {
+      "signature": "guardian()",
+      "selector": "0x452a9320",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A",
+      "note": "default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "pauseGuardian()",
+      "selector": "0x24a3d622",
+      "default_power": "pause",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/compound-finance/comet/main/contracts/CometWithExtendedAssetList.sol"
+    },
+    {
+      "signature": "proposalGuardian()",
+      "selector": "0xfc473616",
+      "returns": "address-first",
+      "default_power": "veto",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/compound-finance/compound-governance/main/contracts/CompoundGovernor.sol"
+    },
+    {
+      "signature": "deputy()",
+      "selector": "0xf1c9eed7",
+      "default_power": "pause",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "pauserRegistry()",
+      "selector": "0x886f1195",
+      "default_power": "pause",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "unpauser()",
+      "selector": "0xeab66d7a",
+      "default_power": "pause",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "superchainConfig()",
+      "selector": "0x35e80ab3",
+      "default_power": "pause",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "dao()",
+      "selector": "0x4162169f",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "emergency_dao()",
+      "selector": "0x2b921d30",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A",
+      "note": "default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "getEmergencyActivationCommittee()",
+      "selector": "0x24dbfa0e",
+      "default_power": "veto",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "getEmergencyExecutionCommittee()",
+      "selector": "0x73ddf4c6",
+      "default_power": "veto",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "emergencyUpgradeBoard()",
+      "selector": "0x08ee01eb",
+      "default_power": "upgrade",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/zksync-association/zk-governance/master/l1-contracts/src/ProtocolUpgradeHandler.sol"
+    },
+    {
+      "signature": "getChainTypeManager()",
+      "selector": "0x946ebad1",
+      "default_power": "upgrade",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/matter-labs/era-contracts/main/l1-contracts/contracts/state-transition/chain-interfaces/IGetters.sol"
+    },
+    {
+      "signature": "ADDRESSES_PROVIDER()",
+      "selector": "0x0542975c",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "kernel()",
+      "selector": "0xd4aae0c4",
+      "default_power": "upgrade",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/aragon/aragonOS/next/contracts/apps/AppStorage.sol"
+    },
+    {
+      "signature": "getOwners()",
+      "selector": "0xa0e67e2b",
+      "returns": "address[]",
+      "default_power": "acts-as",
+      "probe": "field",
+      "field": "members",
+      "node_kinds": [
+        "multisig"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "getFacilitatorsList()",
+      "selector": "0x1ec90f2e",
+      "returns": "address[]",
+      "default_power": "mint",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/aave/gho-core/main/src/contracts/gho/GhoToken.sol"
+    },
+    {
+      "signature": "getModulesPaginated(address,uint256)",
+      "selector": "0xcc2f8452",
+      "returns": "address[]",
+      "args": [
+        "0x0000000000000000000000000000000000000001",
+        "10"
+      ],
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "multisig"
+      ],
+      "source": "statement-A",
+      "note": "args: the start sentinel address(0x1) (SENTINEL_MODULES) and a page size of 10, repeated from the returned next until it is the sentinel; the view returns (address[] page, address next). Read in https://raw.githubusercontent.com/safe-global/safe-smart-account/v1.5.0/contracts/base/ModuleManager.sol"
+    },
+    {
+      "signature": "getModules()",
+      "selector": "0xb2494df3",
+      "returns": "address[]",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "multisig"
+      ],
+      "source": "https://raw.githubusercontent.com/safe-global/safe-smart-account/v1.1.1/contracts/base/ModuleManager.sol"
+    },
+    {
+      "signature": "trustedCaller()",
+      "selector": "0x268f0760",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/lidofinance/easy-track/master/contracts/TrustedCaller.sol"
+    },
+    {
+      "signature": "get_sealing_committee()",
+      "selector": "0x63832d70",
+      "default_power": "pause",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/lidofinance/gate-seals/main/contracts/GateSeal.vy"
+    },
+    {
+      "signature": "getEmergencyGovernance()",
+      "selector": "0x1d16fdee",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/lidofinance/dual-governance/main/contracts/EmergencyProtectedTimelock.sol",
+      "note": "default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "securityCouncil()",
+      "selector": "0x27eb6c0f",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/zksync-association/zk-governance/master/l1-contracts/src/ProtocolUpgradeHandler.sol",
+      "note": "default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "hat()",
+      "selector": "0xfe95a5ce",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "token-vote"
+      ],
+      "source": "statement-A",
+      "note": "also a kind detector of the token-vote node (index pattern 27)"
+    },
+    {
+      "signature": "gov()",
+      "selector": "0x12d43a51",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A",
+      "note": "default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "GOV()",
+      "selector": "0x180cb47f",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A",
+      "note": "default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "getACLManager()",
+      "selector": "0x707cd716",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/aave/aave-v3-core/master/contracts/protocol/configuration/PoolAddressesProvider.sol",
+      "note": "default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "getPoolConfigurator()",
+      "selector": "0x631adfca",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/aave/aave-v3-core/master/contracts/protocol/configuration/PoolAddressesProvider.sol",
+      "note": "default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "getAddress(bytes32)",
+      "selector": "0x21f8a721",
+      "args": null,
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/aave/aave-v3-core/master/contracts/protocol/configuration/PoolAddressesProvider.sol",
+      "note": "default from CS 3.2 fallback; may be narrowed from verified source later; takes arguments; no argument template is known (args null), so it is read only where a pattern supplies them"
+    },
+    {
+      "signature": "acl()",
+      "selector": "0xde287359",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/aragon/aragonOS/next/contracts/kernel/Kernel.sol",
+      "note": "default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "getPermissionManager(address,bytes32)",
+      "selector": "0xb1905727",
+      "args": null,
+      "default_power": "grant-roles",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/aragon/aragonOS/next/contracts/acl/ACL.sol",
+      "note": "named in index pattern 28 without argument types; types confirmed at the source URL; takes arguments; no argument template is known (args null), so it is read only where a pattern supplies them"
+    },
+    {
+      "signature": "classical()",
+      "selector": "0x8cd95388",
+      "default_power": "acts-as",
+      "probe": "field",
+      "field": "classical",
+      "node_kinds": [
+        "pq-gate"
+      ],
+      "source": "gate-and-vault-5.1"
+    },
+    {
+      "signature": "threshold()",
+      "selector": "0x42cde4e8",
+      "default_power": null,
+      "probe": "field",
+      "field": "threshold",
+      "node_kinds": [
+        "pq-gate"
+      ],
+      "source": "gate-and-vault-5.1"
+    },
+    {
+      "signature": "activeSlots()",
+      "selector": "0x2c3203c8",
+      "default_power": null,
+      "probe": "field",
+      "field": "signers",
+      "node_kinds": [
+        "pq-gate"
+      ],
+      "source": "gate-and-vault-5.1",
+      "note": "signers is the number of bits set in activeSlots"
+    },
+    {
+      "signature": "hatchDelay()",
+      "selector": "0x88804878",
+      "default_power": null,
+      "probe": "field",
+      "field": "hatch_delay_seconds",
+      "node_kinds": [
+        "pq-gate"
+      ],
+      "source": "gate-and-vault-5.1"
+    }
+  ],
+  "roles": [
+    {
+      "signature": "DEFAULT_ADMIN_ROLE",
+      "selector": null,
+      "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "default_power": "grant-roles",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "DEFAULT_ADMIN_ROLE",
+      "selector": null,
+      "role": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "default_power": "grant-roles",
+      "probe": "edge",
+      "field": "admins",
+      "node_kinds": [
+        "timelock"
+      ],
+      "source": "index-5.4",
+      "note": "a role admin of a role-based timelock is listed in admins and also has its grant-roles edge (CS 2.3)"
+    },
+    {
+      "signature": "TIMELOCK_ADMIN_ROLE",
+      "selector": null,
+      "role": "0x5f58e3a2316349923ce3780f8d587db2d72378aed66a8261c916544fa6846ca5",
+      "default_power": "grant-roles",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "TIMELOCK_ADMIN_ROLE",
+      "selector": null,
+      "role": "0x5f58e3a2316349923ce3780f8d587db2d72378aed66a8261c916544fa6846ca5",
+      "default_power": "grant-roles",
+      "probe": "edge",
+      "field": "admins",
+      "node_kinds": [
+        "timelock"
+      ],
+      "source": "index-5.4",
+      "note": "a role admin of a role-based timelock is listed in admins and also has its grant-roles edge (CS 2.3)"
+    },
+    {
+      "signature": "PROPOSER_ROLE",
+      "selector": null,
+      "role": "0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1",
+      "default_power": "acts-as",
+      "probe": "field",
+      "field": "proposers",
+      "node_kinds": [
+        "timelock"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "PROPOSER_ROLE",
+      "selector": null,
+      "role": "0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "EXECUTOR_ROLE",
+      "selector": null,
+      "role": "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63",
+      "default_power": "acts-as",
+      "probe": "field",
+      "field": "executors",
+      "node_kinds": [
+        "timelock"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "EXECUTOR_ROLE",
+      "selector": null,
+      "role": "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "CANCELLER_ROLE",
+      "selector": null,
+      "role": "0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783",
+      "default_power": "veto",
+      "probe": "field",
+      "field": "cancellers",
+      "node_kinds": [
+        "timelock"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "CANCELLER_ROLE",
+      "selector": null,
+      "role": "0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783",
+      "default_power": "veto",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "ADMIN_ROLE",
+      "selector": null,
+      "role": "0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "UPGRADER_ROLE",
+      "selector": null,
+      "role": "0x189ab7a9244df0848122154315af71fe140f3db0fe014031783b0946b8c9d2e3",
+      "default_power": "upgrade",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "MINTER_ROLE",
+      "selector": null,
+      "role": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6",
+      "default_power": "mint",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "PAUSER_ROLE",
+      "selector": null,
+      "role": "0x65d7a28e3265b37a6474929f336521b332c1681b933f6cb9f3376673440d862a",
+      "default_power": "pause",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "PAUSE_ROLE",
+      "selector": null,
+      "role": "0x139c2898040ef16910dc9f44dc697df79363da767d8bc92f2e310312b816e46d",
+      "default_power": "pause",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/lidofinance/core/master/contracts/0.8.9/WithdrawalQueue.sol"
+    },
+    {
+      "signature": "EMERGENCY_ADMIN",
+      "selector": null,
+      "role": "0x5c91514091af31f62f596a314af7d5be40146b2f2355969392f055e12e0982fb",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A",
+      "note": "default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "POOL_ADMIN",
+      "selector": null,
+      "role": "0x12ad05bde78c5ab75238ce885307f96ecd482bb402ef831f99e7018a0f169b7b",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "APP_MANAGER_ROLE",
+      "selector": null,
+      "role": "0xb6d92708f3d4817afc106147d969e229ced5c46e65e0a5002a0d391287762bd0",
+      "default_power": "upgrade",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/aragon/aragonOS/next/contracts/kernel/Kernel.sol",
+      "note": "index pattern 28: upgrade by simulated setApp"
+    },
+    {
+      "signature": "EXECUTE_ROLE",
+      "selector": null,
+      "role": "0xcebf517aa4440d1d125e0355aae64401211d0848a23c02cc5d29a14822580ba4",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/aragon/aragon-apps/master/apps/agent/contracts/Agent.sol",
+      "note": "read with hasPermission; default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "RUN_SCRIPT_ROLE",
+      "selector": null,
+      "role": "0xb421f7ad7646747f3051c50c0b8e2377839296cd4973e27f63821d73e390338f",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/aragon/aragon-apps/master/apps/agent/contracts/Agent.sol",
+      "note": "read with hasPermission; default from CS 3.2 fallback; may be narrowed from verified source later"
+    }
+  ],
+  "memberships": [
+    {
+      "signature": "wards(address)",
+      "selector": "0xbf353dbb",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "starknetIsGovernor(address)",
+      "selector": "0x01a01590",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "proxyIsGovernor(address)",
+      "selector": "0xb449ea5d",
+      "default_power": "upgrade",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "isGovernor(address)",
+      "selector": "0xe43581b8",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "isUpgradeGovernor(address)",
+      "selector": "0x6c04d9d5",
+      "default_power": "upgrade",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "isGovernanceAdmin(address)",
+      "selector": "0xcb1cccce",
+      "default_power": "grant-roles",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "isSecurityAdmin(address)",
+      "selector": "0xd08fb6cb",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A",
+      "note": "default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "isProposer(address)",
+      "selector": "0x74ec29a0",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "isPauser(address)",
+      "selector": "0x46fbf68e",
+      "default_power": "pause",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A"
+    },
+    {
+      "signature": "isEmergencyAdmin(address)",
+      "selector": "0x2500f2b6",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/aave/aave-v3-core/master/contracts/protocol/configuration/ACLManager.sol",
+      "note": "default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "isPoolAdmin(address)",
+      "selector": "0x7be53ca1",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/aave/aave-v3-core/master/contracts/protocol/configuration/ACLManager.sol",
+      "note": "default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "hasPermission(address,address,bytes32)",
+      "selector": "0x6d6712d8",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "https://raw.githubusercontent.com/aragon/aragonOS/next/contracts/acl/ACL.sol",
+      "note": "named in index pattern 28 without argument types; types confirmed at the source URL; the permission id gives the power; default from CS 3.2 fallback; may be narrowed from verified source later"
+    },
+    {
+      "signature": "isModuleEnabled(address)",
+      "selector": "0x2d9ad53d",
+      "default_power": "acts-as",
+      "probe": "edge",
+      "field": null,
+      "node_kinds": [
+        "multisig"
+      ],
+      "source": "statement-A",
+      "note": "the module check of a code-hash item's enabled_on (CS 1.3); an enabled module of unknown type acts-as (CS 2.3)"
+    }
+  ],
+  "slot_reads": [
+    {
+      "signature": "eip1967.proxy.implementation",
+      "selector": null,
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "default_power": null,
+      "probe": "field",
+      "field": "proxy",
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A",
+      "note": "names no controller; recorded on the node, no edge"
+    },
+    {
+      "signature": "org.zeppelinos.proxy.implementation",
+      "selector": null,
+      "slot": "0x7050c9e0f4ca769c69bd3a8ef740bc37934f8e2c036e5a723fd8ee048ed3f8c3",
+      "default_power": null,
+      "probe": "field",
+      "field": "proxy",
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A",
+      "note": "names no controller; recorded on the node, no edge"
+    },
+    {
+      "signature": "PROXIABLE",
+      "selector": null,
+      "slot": "0xc5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7",
+      "default_power": null,
+      "probe": "field",
+      "field": "proxy",
+      "node_kinds": [
+        "contract",
+        "multisig",
+        "quorum",
+        "timelock",
+        "token-vote",
+        "module",
+        "guard",
+        "pq-gate"
+      ],
+      "source": "statement-A",
+      "note": "names no controller; recorded on the node, no edge"
+    },
+    {
+      "signature": "guard_manager.guard.address",
+      "selector": null,
+      "slot": "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8",
+      "default_power": null,
+      "probe": "field",
+      "field": "guard",
+      "node_kinds": [
+        "multisig"
+      ],
+      "source": "statement-A",
+      "note": "sets guard and guard_status; names no controller; recorded on the node, no edge"
+    },
+    {
+      "signature": "module_manager.module_guard.address",
+      "selector": null,
+      "slot": "0xb104e0b93118902c651344349b610029d694cfdec91c589c91ebafbcd0289947",
+      "default_power": null,
+      "probe": "field",
+      "field": "module_guard_status",
+      "node_kinds": [
+        "multisig"
+      ],
+      "source": "https://raw.githubusercontent.com/safe-global/safe-smart-account/v1.5.0/contracts/base/ModuleManager.sol",
+      "note": "sets module_guard_status; names no controller; recorded on the node, no edge"
+    },
+    {
+      "signature": "fallback_manager.handler.address",
+      "selector": null,
+      "slot": "0x6c9a6c4a39284e37ed1cf53d337577d14212a4870fb976a4366c693b939918d5",
+      "default_power": null,
+      "probe": "field",
+      "field": "annotations",
+      "node_kinds": [
+        "multisig"
+      ],
+      "source": "https://raw.githubusercontent.com/safe-global/safe-smart-account/v1.5.0/contracts/base/FallbackManager.sol",
+      "note": "annotations only (index pattern 40); names no controller; recorded on the node, no edge"
+    }
+  ],
+  "functions": [
+    {
+      "signature": "upgradeTo(address)",
+      "selector": "0x3659cfe6",
+      "power": "upgrade",
+      "args": [
+        "$implementation"
+      ],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v4.9.6/contracts/proxy/utils/UUPSUpgradeable.sol"
+    },
+    {
+      "signature": "upgradeToAndCall(address,bytes)",
+      "selector": "0x4f1ef286",
+      "power": "upgrade",
+      "args": [
+        "$implementation",
+        "0x"
+      ],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v4.9.6/contracts/proxy/utils/UUPSUpgradeable.sol"
+    },
+    {
+      "signature": "upgradeAndCall(address,address,bytes)",
+      "selector": "0x9623609d",
+      "power": "upgrade",
+      "args": [
+        "$proxy",
+        "$implementation",
+        "0x"
+      ],
+      "alternates": [
+        {
+          "signature": "upgrade(address,address)",
+          "selector": "0x99a88ec4",
+          "args": [
+            "$proxy",
+            "$implementation"
+          ]
+        }
+      ],
+      "source": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v4.9.6/contracts/proxy/transparent/ProxyAdmin.sol"
+    },
+    {
+      "signature": "mint(address,uint256)",
+      "selector": "0x40c10f19",
+      "power": "mint",
+      "args": [
+        "$dead",
+        "1"
+      ],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/circlefin/stablecoin-evm/master/contracts/v1/FiatTokenV1.sol"
+    },
+    {
+      "signature": "pause()",
+      "selector": "0x8456cb59",
+      "power": "pause",
+      "args": [],
+      "alternates": [
+        {
+          "signature": "unpause()",
+          "selector": "0x3f4ba83a",
+          "args": []
+        }
+      ],
+      "source": "https://raw.githubusercontent.com/circlefin/stablecoin-evm/master/contracts/v1/Pausable.sol"
+    },
+    {
+      "signature": "pause(bool,bool,bool,bool,bool)",
+      "selector": "0x44c35d07",
+      "power": "pause",
+      "args": [
+        "true",
+        "true",
+        "true",
+        "true",
+        "true"
+      ],
+      "alternates": [
+        {
+          "signature": "pause(bool,bool,bool,bool,bool)",
+          "selector": "0x44c35d07",
+          "args": [
+            "false",
+            "false",
+            "false",
+            "false",
+            "false"
+          ]
+        }
+      ],
+      "source": "https://raw.githubusercontent.com/compound-finance/comet/main/contracts/CometMainInterface.sol"
+    },
+    {
+      "signature": "pause(string)",
+      "selector": "0x6da66355",
+      "power": "pause",
+      "args": [
+        ""
+      ],
+      "alternates": [
+        {
+          "signature": "unpause()",
+          "selector": "0x3f4ba83a",
+          "args": []
+        }
+      ],
+      "source": "https://raw.githubusercontent.com/ethereum-optimism/optimism/op-contracts/v1.8.0/packages/contracts-bedrock/src/L1/SuperchainConfig.sol"
+    },
+    {
+      "signature": "blacklist(address)",
+      "selector": "0xf9f92be4",
+      "power": "freeze",
+      "args": [
+        "$dead"
+      ],
+      "alternates": [
+        {
+          "signature": "unBlacklist(address)",
+          "selector": "0x1a895266",
+          "args": [
+            "$dead"
+          ]
+        }
+      ],
+      "source": "https://raw.githubusercontent.com/circlefin/stablecoin-evm/master/contracts/v1/Blacklistable.sol"
+    },
+    {
+      "signature": "grantRole(bytes32,address)",
+      "selector": "0x2f2ff15d",
+      "power": "grant-roles",
+      "args": [
+        "$role",
+        "$dead"
+      ],
+      "alternates": [
+        {
+          "signature": "revokeRole(bytes32,address)",
+          "selector": "0xd547741f",
+          "args": [
+            "$role",
+            "$dead"
+          ]
+        }
+      ],
+      "source": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v4.9.6/contracts/access/AccessControl.sol"
+    },
+    {
+      "signature": "enableWithdrawalLimit(address)",
+      "selector": "0x14af98b3",
+      "power": "rate-limit",
+      "args": [
+        "0x0000000000000000000000000000000000455448"
+      ],
+      "alternates": [
+        {
+          "signature": "disableWithdrawalLimit(address)",
+          "selector": "0x5a72af89",
+          "args": [
+            "0x0000000000000000000000000000000000455448"
+          ]
+        }
+      ],
+      "source": "https://raw.githubusercontent.com/starkware-libs/starkgate-contracts/v2.0.1/src/solidity/StarknetTokenBridge.sol"
+    },
+    {
+      "signature": "setIsPauser(address,bool)",
+      "selector": "0x85685206",
+      "power": "grant-roles",
+      "args": [
+        "$dead",
+        "true"
+      ],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/Layr-Labs/eigenlayer-contracts/main/src/contracts/permissions/PauserRegistry.sol"
+    },
+    {
+      "signature": "addImplementation(address,bytes,bool)",
+      "selector": "0x5e3a97e7",
+      "power": "upgrade",
+      "args": [
+        "$implementation",
+        "0x",
+        "false"
+      ],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/starkware-libs/starkgate-contracts/main/src/starkware/solidity/upgrade/Proxy.sol"
+    },
+    {
+      "signature": "softFreeze()",
+      "selector": "0x314e6ebe",
+      "power": "pause",
+      "args": [],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/zksync-association/zk-governance/master/l1-contracts/src/ProtocolUpgradeHandler.sol"
+    },
+    {
+      "signature": "pause(address)",
+      "selector": "0x76a67a51",
+      "power": "pause",
+      "args": null,
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/ethereum-optimism/optimism/develop/packages/contracts-bedrock/src/L1/SuperchainConfig.sol",
+      "note": "no argument template known; not simulated until one is known (the target argument has no 5.5 placeholder)"
+    },
+    {
+      "signature": "setApp(bytes32,bytes32,address)",
+      "selector": "0xae5b2540",
+      "power": "upgrade",
+      "args": null,
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/aragon/aragonOS/next/contracts/kernel/Kernel.sol",
+      "note": "named in index pattern 28 without argument types; types confirmed at the source URL. no argument template known; not simulated until one is known (needs the app id)"
+    },
+    {
+      "signature": "upgradeTo(address,bytes,bool)",
+      "selector": "0x7147855d",
+      "power": "upgrade",
+      "args": [
+        "$implementation",
+        "0x",
+        "false"
+      ],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/starkware-libs/starkgate-contracts/main/src/starkware/solidity/upgrade/Proxy.sol"
+    },
+    {
+      "signature": "configureMinter(address,uint256)",
+      "selector": "0x4e44d956",
+      "power": "grant-roles",
+      "args": [
+        "$dead",
+        "1"
+      ],
+      "alternates": [
+        {
+          "signature": "removeMinter(address)",
+          "selector": "0x3092afd5",
+          "args": [
+            "$dead"
+          ]
+        }
+      ],
+      "source": "https://raw.githubusercontent.com/circlefin/stablecoin-evm/master/contracts/v1/FiatTokenV1.sol"
+    },
+    {
+      "signature": "updateMasterMinter(address)",
+      "selector": "0xaa20e1e4",
+      "power": "grant-roles",
+      "args": [
+        "$dead"
+      ],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/circlefin/stablecoin-evm/master/contracts/v1/FiatTokenV1.sol"
+    },
+    {
+      "signature": "updatePauser(address)",
+      "selector": "0x554bab3c",
+      "power": "grant-roles",
+      "args": [
+        "$dead"
+      ],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/circlefin/stablecoin-evm/master/contracts/v1/Pausable.sol"
+    },
+    {
+      "signature": "updateBlacklister(address)",
+      "selector": "0xad38bf22",
+      "power": "grant-roles",
+      "args": [
+        "$dead"
+      ],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/circlefin/stablecoin-evm/master/contracts/v1/Blacklistable.sol"
+    },
+    {
+      "signature": "updateRescuer(address)",
+      "selector": "0x2ab60045",
+      "power": "grant-roles",
+      "args": [
+        "$dead"
+      ],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/circlefin/stablecoin-evm/master/contracts/v1.1/Rescuable.sol"
+    },
+    {
+      "signature": "setAssetProtectionRole(address)",
+      "selector": "0x8ceed9cb",
+      "power": "grant-roles",
+      "args": [
+        "$dead"
+      ],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/paxosglobal/paxos-token-contracts/master/contracts/archive/PaxosTokenV1.sol"
+    },
+    {
+      "signature": "setSupplyController(address)",
+      "selector": "0x52875bc3",
+      "power": "grant-roles",
+      "args": [
+        "$dead"
+      ],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/paxosglobal/paxos-token-contracts/master/contracts/archive/PaxosTokenV1.sol"
+    },
+    {
+      "signature": "increaseSupply(uint256)",
+      "selector": "0xb921e163",
+      "power": "mint",
+      "args": [
+        "1"
+      ],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/paxosglobal/paxos-token-contracts/master/contracts/archive/PaxosTokenV1.sol"
+    },
+    {
+      "signature": "freeze(address)",
+      "selector": "0x8d1fdf2f",
+      "power": "freeze",
+      "args": [
+        "$dead"
+      ],
+      "alternates": [
+        {
+          "signature": "unfreeze(address)",
+          "selector": "0x45c8b1a6",
+          "args": [
+            "$dead"
+          ]
+        }
+      ],
+      "source": "https://raw.githubusercontent.com/paxosglobal/paxos-token-contracts/master/contracts/archive/PaxosTokenV1.sol"
+    },
+    {
+      "signature": "rely(address)",
+      "selector": "0x65fae35e",
+      "power": "grant-roles",
+      "args": [
+        "$dead"
+      ],
+      "alternates": [
+        {
+          "signature": "deny(address)",
+          "selector": "0x9c52a7f1",
+          "args": [
+            "$dead"
+          ]
+        }
+      ],
+      "source": "https://raw.githubusercontent.com/makerdao/dss/master/src/vat.sol"
+    },
+    {
+      "signature": "cage()",
+      "selector": "0x69245009",
+      "power": "pause",
+      "args": [],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/makerdao/dss/master/src/vat.sol"
+    },
+    {
+      "signature": "execute(address,uint256,bytes)",
+      "selector": "0xb61d27f6",
+      "power": "acts-as",
+      "args": [
+        "$dead",
+        "0",
+        "0x"
+      ],
+      "alternates": [],
+      "source": "https://raw.githubusercontent.com/aragon/aragon-apps/master/apps/agent/contracts/Agent.sol"
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "control": "control-1",
+  "case": 13,
+  "title": "The gate of case 12 in phase 2",
+  "notes": "Gate 0001 with classical null (phase 2), threshold 3 of 5 signers, hatch field 2592000 (not used: phase 2 has no hatch set). G(0001) = {(∅,0,{hb},∅)}; A(0002) = IN = the same way. No certain key way, no tv way, a certain hb way -> hash-based, delay 0, K empty (keys 0, key_ids empty). gate = the pq-gate in the passed set: 3 of 5. Display: hash-based signatures (3 of 5), no keys part, no delay part. Both values of count_default are run (false first); the working above holds for both: no edge has basis default, so 4.2 adds nothing either way.",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "pq-gate",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "logic": "eip155:1:0x000000000000000000000000000000000000ff01",
+        "classical": null,
+        "threshold": 3,
+        "signers": 5,
+        "hatch_delay_seconds": 2592000
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "proxy": null,
+        "roles": [],
+        "roles_swept": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-4566c2808a27",
+        "from": "eip155:1:0x0000000000000000000000000000000000000001",
+        "to": "eip155:1:0x0000000000000000000000000000000000000002",
+        "power": "acts-as",
+        "via": [
+          "execute(address,uint256,bytes)"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000002",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000001",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000002",
+      "power": "acts-as",
+      "expect": {
+        "status": "hash-based",
+        "keys": 0,
+        "delay_seconds": 0,
+        "key_ids": [],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": {
+          "threshold": 3,
+          "signers": 5
+        },
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 0,
+        "display": "hash-based signatures (3 of 5)"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000002",
+      "power": "acts-as",
+      "expect": {
+        "status": "hash-based",
+        "keys": 0,
+        "delay_seconds": 0,
+        "key_ids": [],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": {
+          "threshold": 3,
+          "signers": 5
+        },
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 0,
+        "display": "hash-based signatures (3 of 5)"
+      }
+    }
+  ]
+}

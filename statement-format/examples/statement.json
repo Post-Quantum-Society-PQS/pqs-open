@@ -1,0 +1,467 @@
+{
+  "format": "exposure-statement",
+  "version": "1.0",
+  "holder": {
+    "name": "Example Ltd",
+    "domain": "example.com",
+    "entities": [
+      "Example Ltd"
+    ]
+  },
+  "as_of": "2026-12-31T00:00:00Z",
+  "valid_until": "2027-01-31T00:00:00Z",
+  "snapshot_method": {
+    "kind": "holder-chosen"
+  },
+  "chains": [
+    {
+      "chain": "bip122:000000000019d6689c085ae165831e93",
+      "role": "table",
+      "height": 900000,
+      "block_hash": "00000000abababababababababababababababababababababababababababab",
+      "block_time": 1798675100
+    },
+    {
+      "chain": "eip155:1",
+      "role": "table",
+      "height": 21000000,
+      "block_hash": "0x1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "block_time": 1798675200
+    },
+    {
+      "chain": "eip155:56",
+      "role": "table",
+      "height": 45000000,
+      "block_hash": "0x2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+      "block_time": 1798675203
+    },
+    {
+      "chain": "eip155:42161",
+      "role": "evidence",
+      "height": 300000000,
+      "block_hash": "0x3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c"
+    },
+    {
+      "chain": "eip155:8453",
+      "role": "evidence",
+      "read_at": "2026-12-31T00:00:00Z"
+    },
+    {
+      "chain": "eip155:10",
+      "role": "evidence",
+      "read_at": "2026-12-31T00:00:00Z"
+    },
+    {
+      "chain": "eip155:137",
+      "role": "evidence",
+      "read_at": "2026-12-31T00:00:00Z"
+    },
+    {
+      "chain": "tron:728126428",
+      "role": "evidence",
+      "read_at": "2026-12-31T00:00:00Z"
+    }
+  ],
+  "scope": {
+    "statement": "All addresses of the entities listed",
+    "assets": [
+      {
+        "chain": "eip155:1",
+        "asset": "ETH"
+      },
+      {
+        "chain": "eip155:1",
+        "asset": "USDT"
+      },
+      {
+        "chain": "bip122:000000000019d6689c085ae165831e93",
+        "asset": "BTC"
+      }
+    ],
+    "exclusions": [
+      {
+        "what": "Test wallets",
+        "reason": "Below materiality",
+        "value_band": null
+      }
+    ]
+  },
+  "reconciliation": [
+    {
+      "chain": "eip155:1",
+      "asset": "ETH",
+      "listed_total": "1000",
+      "reference_total": "1000",
+      "reference_source": "general ledger",
+      "reference_date": "2026-12-31T00:00:00Z",
+      "tolerance_bp": 10,
+      "explanation": ""
+    }
+  ],
+  "previous": null,
+  "claims": {
+    "addresses": {
+      "rows": [
+        {
+          "id": "r-eth-1",
+          "chain": "eip155:1",
+          "asset": "ETH",
+          "address": "0x1111111111111111111111111111111111111111",
+          "kind": "account",
+          "amount": "1000",
+          "class": "hidden key"
+        },
+        {
+          "id": "r-usdt-1",
+          "chain": "eip155:1",
+          "asset": "USDT",
+          "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+          "address": "0x2222222222222222222222222222222222222222",
+          "kind": "account",
+          "amount": "500",
+          "class": "visible key"
+        },
+        {
+          "id": "r-vault",
+          "chain": "eip155:1",
+          "asset": "ETH",
+          "address": "0x3333333333333333333333333333333333333333",
+          "kind": "contract",
+          "amount": "0",
+          "class": "contract, control not resolved"
+        },
+        {
+          "id": "r-btc-1",
+          "chain": "bip122:000000000019d6689c085ae165831e93",
+          "asset": "BTC",
+          "address": "bc1qqypqxpq9qcrsszg2pvxq6rs0zqg3yyc5fcj4z3",
+          "kind": "P2WPKH",
+          "amount": "1500",
+          "class": "hidden key",
+          "utxos": [
+            {
+              "txid": "abababababababababababababababababababababababababababababababab",
+              "vout": 0,
+              "value": "1000"
+            },
+            {
+              "txid": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+              "vout": 1,
+              "value": "500"
+            }
+          ]
+        }
+      ],
+      "removed": []
+    },
+    "exposure": {
+      "shares": [
+        {
+          "chain": "eip155:1",
+          "asset": "ETH",
+          "total": "1000",
+          "shares_bp": {
+            "hidden key": 10000,
+            "contract, control not resolved": 0
+          }
+        },
+        {
+          "chain": "eip155:1",
+          "asset": "USDT",
+          "total": "500",
+          "shares_bp": {
+            "visible key": 10000
+          }
+        },
+        {
+          "chain": "bip122:000000000019d6689c085ae165831e93",
+          "asset": "BTC",
+          "total": "1500",
+          "shares_bp": {
+            "hidden key": 10000
+          }
+        }
+      ],
+      "constant_signers": []
+    },
+    "admin_surface": {
+      "control_spec": "control-1",
+      "probe_set": "control-1",
+      "roots": [
+        "eip155:1:0x3333333333333333333333333333333333333333"
+      ],
+      "nodes": [
+        {
+          "id": "eip155:1:0x3333333333333333333333333333333333333333",
+          "kind": "contract",
+          "status": "resolved",
+          "reasons": [],
+          "label": null,
+          "proxy": null
+        },
+        {
+          "id": "eip155:1:0x4444444444444444444444444444444444444444",
+          "kind": "account",
+          "status": "resolved",
+          "reasons": [],
+          "label": null,
+          "class": "not-seen",
+          "delegate": null
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-549aef503a80",
+          "from": "eip155:1:0x4444444444444444444444444444444444444444",
+          "to": "eip155:1:0x3333333333333333333333333333333333333333",
+          "power": "acts-as",
+          "via": [
+            "owner()"
+          ],
+          "delay_seconds": 0,
+          "delay_is_floor": false,
+          "condition": null,
+          "bound": null,
+          "power_basis": "default",
+          "evidence": [
+            {
+              "kind": "getter",
+              "at": "eip155:1:0x3333333333333333333333333333333333333333",
+              "signature": "owner()",
+              "value": "0x4444444444444444444444444444444444444444"
+            }
+          ],
+          "status": "established"
+        }
+      ],
+      "results": [
+        {
+          "target": "eip155:1:0x3333333333333333333333333333333333333333",
+          "power": "acts-as",
+          "status": "count",
+          "keys": 1,
+          "delay_seconds": 0,
+          "key_ids": [
+            "eip155:1:0x4444444444444444444444444444444444444444"
+          ],
+          "flags": [],
+          "alternatives": [],
+          "also_unresolved": []
+        },
+        {
+          "target": "eip155:1:0x3333333333333333333333333333333333333333",
+          "power": "upgrade",
+          "status": "count",
+          "keys": 1,
+          "delay_seconds": 0,
+          "key_ids": [
+            "eip155:1:0x4444444444444444444444444444444444444444"
+          ],
+          "flags": [],
+          "alternatives": [],
+          "also_unresolved": []
+        },
+        {
+          "target": "eip155:1:0x3333333333333333333333333333333333333333",
+          "power": "move-funds",
+          "status": "count",
+          "keys": 1,
+          "delay_seconds": 0,
+          "key_ids": [
+            "eip155:1:0x4444444444444444444444444444444444444444"
+          ],
+          "flags": [],
+          "alternatives": [],
+          "also_unresolved": []
+        },
+        {
+          "target": "eip155:1:0x3333333333333333333333333333333333333333",
+          "power": "mint",
+          "status": "count",
+          "keys": 1,
+          "delay_seconds": 0,
+          "key_ids": [
+            "eip155:1:0x4444444444444444444444444444444444444444"
+          ],
+          "flags": [],
+          "alternatives": [],
+          "also_unresolved": []
+        },
+        {
+          "target": "eip155:1:0x3333333333333333333333333333333333333333",
+          "power": "grant-roles",
+          "status": "count",
+          "keys": 1,
+          "delay_seconds": 0,
+          "key_ids": [
+            "eip155:1:0x4444444444444444444444444444444444444444"
+          ],
+          "flags": [],
+          "alternatives": [],
+          "also_unresolved": []
+        },
+        {
+          "target": "eip155:1:0x3333333333333333333333333333333333333333",
+          "power": "pause",
+          "status": "count",
+          "keys": 1,
+          "delay_seconds": 0,
+          "key_ids": [
+            "eip155:1:0x4444444444444444444444444444444444444444"
+          ],
+          "flags": [],
+          "alternatives": [],
+          "also_unresolved": []
+        },
+        {
+          "target": "eip155:1:0x3333333333333333333333333333333333333333",
+          "power": "freeze",
+          "status": "count",
+          "keys": 1,
+          "delay_seconds": 0,
+          "key_ids": [
+            "eip155:1:0x4444444444444444444444444444444444444444"
+          ],
+          "flags": [],
+          "alternatives": [],
+          "also_unresolved": []
+        },
+        {
+          "target": "eip155:1:0x3333333333333333333333333333333333333333",
+          "power": "veto",
+          "status": "count",
+          "keys": 1,
+          "delay_seconds": 0,
+          "key_ids": [
+            "eip155:1:0x4444444444444444444444444444444444444444"
+          ],
+          "flags": [],
+          "alternatives": [],
+          "also_unresolved": []
+        },
+        {
+          "target": "eip155:1:0x3333333333333333333333333333333333333333",
+          "power": "rate-limit",
+          "status": "count",
+          "keys": 1,
+          "delay_seconds": 0,
+          "key_ids": [
+            "eip155:1:0x4444444444444444444444444444444444444444"
+          ],
+          "flags": [],
+          "alternatives": [],
+          "also_unresolved": []
+        },
+        {
+          "target": "eip155:1:0x3333333333333333333333333333333333333333",
+          "power": "parameter",
+          "status": "count",
+          "keys": 1,
+          "delay_seconds": 0,
+          "key_ids": [
+            "eip155:1:0x4444444444444444444444444444444444444444"
+          ],
+          "flags": [],
+          "alternatives": [],
+          "also_unresolved": []
+        },
+        {
+          "target": "eip155:1:0x3333333333333333333333333333333333333333",
+          "power": "other-limited",
+          "status": "count",
+          "keys": 1,
+          "delay_seconds": 0,
+          "key_ids": [
+            "eip155:1:0x4444444444444444444444444444444444444444"
+          ],
+          "flags": [],
+          "alternatives": [],
+          "also_unresolved": []
+        }
+      ],
+      "headlines": [
+        {
+          "target": "eip155:1:0x3333333333333333333333333333333333333333",
+          "group": "full",
+          "power": "acts-as"
+        },
+        {
+          "target": "eip155:1:0x3333333333333333333333333333333333333333",
+          "group": "limited",
+          "power": "pause"
+        }
+      ]
+    },
+    "migrations": [],
+    "completeness": {
+      "re_runnable": false,
+      "auditor": {
+        "name": "Example Audit LLP",
+        "domain": "audit.example"
+      },
+      "statement": "Procedures run as listed.",
+      "period": {
+        "from": "2026-12-31T00:00:00Z",
+        "to": "2026-12-31T00:00:00Z"
+      },
+      "procedures": [
+        "Inspected the ledger."
+      ]
+    },
+    "control": {
+      "re_runnable": false,
+      "auditor": {
+        "name": "Example Audit LLP",
+        "domain": "audit.example"
+      },
+      "statement": "Procedures run as listed.",
+      "period": {
+        "from": "2026-12-31T00:00:00Z",
+        "to": "2026-12-31T00:00:00Z"
+      },
+      "procedures": [
+        "Inspected the ledger."
+      ],
+      "methods": []
+    },
+    "key_handling": {
+      "re_runnable": false,
+      "auditor": {
+        "name": "Example Audit LLP",
+        "domain": "audit.example"
+      },
+      "statement": "Procedures run as listed.",
+      "period": {
+        "from": "2026-12-31T00:00:00Z",
+        "to": "2026-12-31T00:00:00Z"
+      },
+      "procedures": [
+        "Inspected the ledger."
+      ],
+      "public_key_seen_by": []
+    },
+    "offchain_inventory": {
+      "re_runnable": false,
+      "auditor": {
+        "name": "Example Audit LLP",
+        "domain": "audit.example"
+      },
+      "statement": "Procedures run as listed.",
+      "period": {
+        "from": "2026-12-31T00:00:00Z",
+        "to": "2026-12-31T00:00:00Z"
+      },
+      "procedures": [
+        "Inspected the ledger."
+      ],
+      "items": [
+        {
+          "use": "TLS for the web site",
+          "algorithm": "ECDSA P-256",
+          "migration_plan": "Move to ML-DSA in 2027."
+        }
+      ]
+    }
+  },
+  "note": ""
+}

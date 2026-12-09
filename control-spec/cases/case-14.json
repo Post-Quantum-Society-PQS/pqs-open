@@ -1,0 +1,138 @@
+{
+  "control": "control-1",
+  "case": 14,
+  "title": "A timelock with a delay that is a floor",
+  "notes": "Timelock 0001 (172800 s, delay_is_floor true), account 0002 its only proposer and executor, owns contract 0003. T(0001) = join(A(0002),A(0002)) then add 172800 with floor = ({0002},172800,{floor},∅). A(0003) = IN (edge delay 0) = same. count, 1 key after 48 h; the chosen way has floor -> flag 'delay is a floor', display ' (at least)'. Both values of count_default are run (false first); the working above holds for both: no edge has basis default, so 4.2 adds nothing either way.",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "timelock",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "delay_seconds": 172800,
+        "delay_is_floor": true,
+        "proposers": [
+          "eip155:1:0x0000000000000000000000000000000000000002"
+        ],
+        "executors": [
+          "eip155:1:0x0000000000000000000000000000000000000002"
+        ],
+        "admins": [],
+        "cancellers": [],
+        "open_execution": false,
+        "roles_complete": true,
+        "flavour": "generic"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "account",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "class": "not-seen",
+        "delegate": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000003",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "proxy": null,
+        "roles": [],
+        "roles_swept": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-06d7107f47e8",
+        "from": "eip155:1:0x0000000000000000000000000000000000000001",
+        "to": "eip155:1:0x0000000000000000000000000000000000000003",
+        "power": "acts-as",
+        "via": [
+          "execute(address,uint256,bytes)"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000003",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000001",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000003",
+      "power": "acts-as",
+      "expect": {
+        "status": "count",
+        "keys": 1,
+        "delay_seconds": 172800,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000002"
+        ],
+        "reasons": [],
+        "flags": [
+          "delay is a floor"
+        ],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 1,
+        "display": "1 key after 48 h (at least)"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000003",
+      "power": "acts-as",
+      "expect": {
+        "status": "count",
+        "keys": 1,
+        "delay_seconds": 172800,
+        "key_ids": [
+          "eip155:1:0x0000000000000000000000000000000000000002"
+        ],
+        "reasons": [],
+        "flags": [
+          "delay is a floor"
+        ],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 1,
+        "display": "1 key after 48 h (at least)"
+      }
+    }
+  ]
+}

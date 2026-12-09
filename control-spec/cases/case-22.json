@@ -1,0 +1,120 @@
+{
+  "control": "control-1",
+  "case": 22,
+  "title": "A timelock with no proposer listed and roles_complete false, as the only controller",
+  "notes": "Timelock 0001 (172800 s, proposers and executors empty, roles_complete false) owns contract 0002 and is its only controller. T(0001): no proposer, so no joined way; the unlisted way (∅,172800,∅,{members-not-enumerable}) is added even with an empty list. A(0002) = IN = that way. Only uncertain ways -> not-resolved, reasons members-not-enumerable; the way has no key and no tv/hb -> no candidate. Never none-found. Both values of count_default are run (false first); the working above holds for both: no edge has basis default, so 4.2 adds nothing either way.",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "timelock",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "delay_seconds": 172800,
+        "delay_is_floor": false,
+        "proposers": [],
+        "executors": [],
+        "admins": [],
+        "cancellers": [],
+        "open_execution": false,
+        "roles_complete": false,
+        "flavour": "generic"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "gated_powers": [],
+        "label": null,
+        "proxy": null,
+        "roles": [],
+        "roles_swept": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-4566c2808a27",
+        "from": "eip155:1:0x0000000000000000000000000000000000000001",
+        "to": "eip155:1:0x0000000000000000000000000000000000000002",
+        "power": "acts-as",
+        "via": [
+          "execute(address,uint256,bytes)"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000002",
+            "signature": "execute(address,uint256,bytes)",
+            "args": [
+              "$dead",
+              "0",
+              "0x"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000001",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000002",
+      "power": "acts-as",
+      "expect": {
+        "status": "not-resolved",
+        "keys": null,
+        "delay_seconds": null,
+        "key_ids": [],
+        "reasons": [
+          "members-not-enumerable"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 0,
+        "display": "not resolved: members-not-enumerable"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000002",
+      "power": "acts-as",
+      "expect": {
+        "status": "not-resolved",
+        "keys": null,
+        "delay_seconds": null,
+        "key_ids": [],
+        "reasons": [
+          "members-not-enumerable"
+        ],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 0,
+        "display": "not resolved: members-not-enumerable"
+      }
+    }
+  ]
+}

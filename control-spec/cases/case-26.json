@@ -1,0 +1,127 @@
+{
+  "control": "control-1",
+  "case": 26,
+  "title": "A timelock whose single admin is a token-vote governor controls a contract by upgrade",
+  "notes": "Timelock 0001 (flavour compound, 48 h, admins [0002], no proposers or executors); token vote 0002; contract 0003; edge 0001->0003 upgrade. The admin() hit is a field probe: no edge 0002->0001. Working: A(0002) = {(-,0,{tv},-)}; T(0001) uses the admin as proposer and executor: join + 172800 -> (-,172800,{tv},-); IN'(0001) empty. A(0003)=IN(0003) via the upgrade edge = {(-,172800,{tv},-)}. P(0003,upgrade)=A(0003): no certain key way, a certain tv way: token-vote, delay 172800, no uncertain way, also_unresolved empty. Same for count_default true (no default edge).",
+  "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000001",
+        "kind": "timelock",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "delay_seconds": 172800,
+        "delay_is_floor": false,
+        "proposers": [],
+        "executors": [],
+        "admins": [
+          "eip155:1:0x0000000000000000000000000000000000000002"
+        ],
+        "cancellers": [],
+        "open_execution": false,
+        "roles_complete": true,
+        "flavour": "compound"
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000002",
+        "kind": "token-vote",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "token": "eip155:1:0x000000000000000000000000000000000000f001",
+        "quorum_votes": null,
+        "voting_period_seconds": null
+      },
+      {
+        "id": "eip155:1:0x0000000000000000000000000000000000000003",
+        "kind": "contract",
+        "status": "resolved",
+        "reasons": [],
+        "label": null,
+        "gated_powers": [],
+        "proxy": null,
+        "roles": [],
+        "roles_swept": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-0a6612f1d707",
+        "from": "eip155:1:0x0000000000000000000000000000000000000001",
+        "to": "eip155:1:0x0000000000000000000000000000000000000003",
+        "power": "upgrade",
+        "via": [
+          "upgradeTo(address)"
+        ],
+        "delay_seconds": 0,
+        "delay_is_floor": false,
+        "condition": null,
+        "bound": null,
+        "power_basis": "simulated",
+        "evidence": [
+          {
+            "kind": "simulated-call",
+            "at": "eip155:1:0x0000000000000000000000000000000000000003",
+            "signature": "upgradeTo(address)",
+            "args": [
+              "$implementation"
+            ],
+            "from": "eip155:1:0x0000000000000000000000000000000000000001",
+            "contrast_from": "0x000000000000000000000000000000000000dead"
+          }
+        ],
+        "status": "established"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "count_default": false,
+      "target": "eip155:1:0x0000000000000000000000000000000000000003",
+      "power": "upgrade",
+      "expect": {
+        "status": "token-vote",
+        "keys": null,
+        "delay_seconds": 172800,
+        "key_ids": [],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 0,
+        "display": "token vote after 48 h"
+      }
+    },
+    {
+      "count_default": true,
+      "target": "eip155:1:0x0000000000000000000000000000000000000003",
+      "power": "upgrade",
+      "expect": {
+        "status": "token-vote",
+        "keys": null,
+        "delay_seconds": 172800,
+        "key_ids": [],
+        "reasons": [],
+        "flags": [],
+        "alternatives": [],
+        "also_unresolved": [],
+        "bounds": [],
+        "candidate": null,
+        "gate": null,
+        "visible": 0,
+        "probably_visible": 0,
+        "not_seen": 0,
+        "display": "token vote after 48 h"
+      }
+    }
+  ]
+}
