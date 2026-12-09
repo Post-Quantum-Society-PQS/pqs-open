@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live proof: a transaction behind a hash-based signature (unaudited, test network only)</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg: #eef0f6; --surface: #fff; --ink: #171a2e; --muted: #535875; --rule: #c9cddd; --link: #3136c4;
+    --add: #0a6e4b; --add-bg: #d9f1e6; --del: #a8263b; --del-bg: #f8dde1; --mark: #8a4f00; --mark-bg: #fbefd8;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161829; --surface: #1f2239; --ink: #ecebf4; --muted: #a9abc6; --rule: #383c5c;
+    --link: #a9b0ff; --add: #6fdcae; --add-bg: #16382f; --del: #ff97a3; --del-bg: #43202a; --mark: #f3bb5e; --mark-bg: #3a2d16; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 Charter, Cambria, Georgia, serif; }
+  main { max-width: 56rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 4rem; }
+  h1 { font: 700 1.4rem/1.25 var(--mono); }
+  a { color: var(--link); }
+  :focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+  .box { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 1.25rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Live proof: one transaction behind a hash-based signature</h1>
+<p>Post Quantum Society. Stand-alone page of the live-proof module. <strong>Unaudited, test network only.</strong>
+Produced with AI models; no person has checked it.</p>
+<div class="box" data-liveproof-mount><noscript>This demo needs JavaScript: the key is made and used in your browser.</noscript></div>
+</main>
+<script type="module">
+  // ?config=local reads config.local.json (written by e2e/run.sh serve for a chain on 127.0.0.1); default config.json.
+  const name = new URLSearchParams(location.search).get("config");
+  if (name && /^[a-z0-9-]{1,20}$/.test(name)) {
+    document.querySelector("[data-liveproof-mount]").setAttribute("data-liveproof-config", `config.${name}.json`);
+  }
+  await import("./mount.js");
+</script>
+</body>
+</html>

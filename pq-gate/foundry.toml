@@ -1,0 +1,15 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["../lms-verifier/lib"]
+allow_paths = ["../lms-verifier"]
+solc_version = "0.8.38"
+optimizer = true
+optimizer_runs = 10000
+gas_limit = "18446744073709551615"   # test-only: the Solidity signer builds key trees inside the EVM
+memory_limit = 1073741824
+evm_version = "osaka"
+fs_permissions = [{ access = "read", path = "./test/fixtures" }]
+
+[fuzz]
+runs = 64

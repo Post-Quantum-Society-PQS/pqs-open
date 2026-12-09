@@ -1,0 +1,10 @@
+{
+  "note": "Unaudited, test network only. Filled in by tools/deploy.py after deployment; null addresses mean not live yet.",
+  "version": "pqs-liveproof/config/1",
+  "network": "Sepolia",
+  "chainId": 11155111,
+  "explorer": null,
+  "factory": null,
+  "wallet": null,
+  "verifier": null
+}

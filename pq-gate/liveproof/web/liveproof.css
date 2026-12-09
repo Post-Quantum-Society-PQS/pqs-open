@@ -1,0 +1,42 @@
+/* The live-proof module's own styles, all under .pqs-lp. It takes the host page's colours and fonts
+   through the site's custom properties (--ink, --rule, --add, …) and falls back to plain ones.
+   Unaudited research code, test networks only. */
+.pqs-lp { font: inherit; color: var(--ink, #171a2e); max-width: 52rem; overflow-wrap: anywhere; }
+.pqs-lp * { box-sizing: border-box; }
+.pqs-lp h3 { font: 700 1rem/1.3 var(--mono, ui-monospace, Menlo, Consolas, monospace); margin: 0 0 0.6rem; }
+.pqs-lp p { margin: 0 0 0.7rem; }
+.pqs-lp code, .pqs-lp dd, .pqs-lp small { font-family: var(--mono, ui-monospace, Menlo, Consolas, monospace); font-size: 0.82rem; }
+.pqs-lp .lp-warn { border-left: 4px solid var(--mark, #8a4f00); background: var(--mark-bg, #fbefd8); padding: 0.6rem 0.8rem; font-size: 0.95rem; }
+.pqs-lp .lp-warn strong { color: var(--mark, #8a4f00); }
+.pqs-lp .lp-step, .pqs-lp .lp-proof { border-top: 1px solid var(--rule, #c9cddd); padding: 1rem 0 0.4rem; }
+.pqs-lp .lp-n { display: inline-block; min-width: 1.5em; text-align: center; border: 1px solid currentColor; border-radius: 3px; margin-right: 0.3em; }
+.pqs-lp .lp-done .lp-n { color: var(--add, #0a6e4b); background: var(--add-bg, #d9f1e6); }
+.pqs-lp .lp-note { color: var(--muted, #535875); font-size: 0.92rem; }
+.pqs-lp .lp-error { color: var(--del, #a8263b); background: var(--del-bg, #f8dde1); padding: 0.5rem 0.7rem; border-radius: 3px; }
+.pqs-lp .lp-status { color: var(--muted, #535875); font-family: var(--mono, ui-monospace, monospace); font-size: 0.85rem; min-height: 1.4em; margin: 0.6rem 0 0; }
+.pqs-lp dl { margin: 0 0 0.7rem; }
+.pqs-lp dt { color: var(--muted, #535875); font-size: 0.85rem; margin-top: 0.4rem; }
+.pqs-lp dd { margin: 0; }
+.pqs-lp button, .pqs-lp input, .pqs-lp select {
+  font: 0.9rem/1.2 var(--mono, ui-monospace, Menlo, Consolas, monospace); color: inherit;
+  border: 1px solid var(--ink, #171a2e); border-radius: 4px; padding: 0.55rem 0.8rem; min-height: 2.75rem;
+}
+.pqs-lp button { background: var(--ink, #171a2e); color: var(--bg, #fff); cursor: pointer; margin: 0 0.5rem 0.6rem 0; }
+.pqs-lp button:disabled { opacity: 0.45; cursor: not-allowed; }
+.pqs-lp .lp-step button:last-child:not(:only-of-type) { background: none; color: inherit; border-color: var(--rule, #c9cddd); }
+.pqs-lp input, .pqs-lp select { background: var(--surface, #fff); width: 100%; }
+.pqs-lp .lp-field { display: block; margin: 0 0 0.7rem; max-width: 34rem; }
+.pqs-lp .lp-field span { display: block; color: var(--muted, #535875); font-size: 0.85rem; }
+.pqs-lp progress { width: 100%; max-width: 34rem; height: 0.8rem; accent-color: var(--add, #0a6e4b); }
+.pqs-lp details { margin: 0 0 0.8rem; }
+.pqs-lp summary { cursor: pointer; margin-bottom: 0.6rem; }
+/* The proof reads like a diff: a line per check, added in green, refused in red. */
+.pqs-lp .lp-checks { list-style: none; margin: 0 0 0.8rem; padding: 0; font-size: 0.95rem; }
+.pqs-lp .lp-checks li { padding: 0.3rem 0.6rem 0.3rem 1.8rem; position: relative; border-bottom: 1px solid var(--surface, #fff); }
+.pqs-lp .lp-checks li::before { position: absolute; left: 0.6rem; font-family: var(--mono, ui-monospace, monospace); font-weight: 700; }
+.pqs-lp .lp-ok { background: var(--add-bg, #d9f1e6); }
+.pqs-lp .lp-ok::before { content: "+"; color: var(--add, #0a6e4b); }
+.pqs-lp .lp-bad { background: var(--del-bg, #f8dde1); }
+.pqs-lp .lp-bad::before { content: "\2212"; color: var(--del, #a8263b); }
+.pqs-lp .lp-checks small { display: block; color: var(--muted, #535875); }
+@media (prefers-reduced-motion: no-preference) { .pqs-lp button { transition: opacity 0.15s; } }

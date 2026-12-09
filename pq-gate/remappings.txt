@@ -1,0 +1,2 @@
+forge-std/=../lms-verifier/lib/forge-std/src/
+lms-verifier/=../lms-verifier/
