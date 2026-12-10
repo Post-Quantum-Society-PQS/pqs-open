@@ -104,8 +104,17 @@ Its own limits, from its build and an independent AI review of it:
 - **`LiveProofWallet` refuses chain id 1 only**; it cannot tell other chains apart. The page and the deployment
   script accept Sepolia and a local chain only; another test network needs its chain id added in two places.
 - **`web/abi.js` encodes a sparse array wrongly without an error.** No caller builds one.
-- **Not done:** source verification on a block explorer, any test against a public RPC, any real browser wallet, and
-  Safari, Firefox or a phone.
+- **Deployment on Sepolia took about seven times the local gas**: 41,094,019 against 5,798,689 on the local chain.
+  What is measured: the extra is about 1,400 gas per byte of deployed code. Sepolia runs a rule set newer than
+  Osaka: its node lists builder deposit and exit system contracts, which the Osaka rules do not have
+  (`liveproof/DEPLOY.md`, "What gets deployed"). Which rule of that set changes the gas was not established. The
+  set-up transaction also cost more there (1,082,877 against 407,017 locally); one gate transaction cost 275,497
+  against 267,874. The factory deployment used 33,158,793 gas, more than the 16,777,216 per-transaction cap of the
+  Osaka rules, and was included.
+- **The local end-to-end run uses the Osaka rules**, so its gas figures are not Sepolia's.
+- **Not tried with a browser wallet.** On Sepolia the page's own modules were driven from Node; the page itself has
+  not been used with a real browser wallet.
+- **Not done:** source verification on a block explorer, and Safari, Firefox or a phone.
 
 ## 7. What an outside audit should cover
 
@@ -216,7 +225,9 @@ release, and an outside audit should treat each line as a claim to check, not a 
 
 ## 8. Not checked
 
-- Deployed bytecode against source (no network was used); a via-IR build.
+- Deployed bytecode against source, beyond one comparison: on Sepolia the verifier is byte-equal to a local build of
+  the deployed commit, and the factory, the gate logic and the demo wallet are the same length and differ only in
+  60, 176 and 54 bytes, the addresses built into them. A via-IR build.
 - 18 of the 20 LMS parameter sets against an outside source; full trees for H15 and above (sparse trees only); a
   real H20 key (the H20 tool tests use a mocked tree; the H15 tests use real leaves only near the top).
 - Every byte of every Winternitz chain value and path node for all 20 sets (one sampled byte per element; every byte

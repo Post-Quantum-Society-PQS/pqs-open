@@ -1,10 +1,10 @@
 {
-  "note": "Unaudited, test network only. Filled in by tools/deploy.py after deployment; null addresses mean not live yet.",
+  "note": "Unaudited, test network only. Written by liveproof/tools/deploy.py.",
   "version": "pqs-liveproof/config/1",
   "network": "Sepolia",
   "chainId": 11155111,
-  "explorer": null,
-  "factory": null,
-  "wallet": null,
-  "verifier": null
+  "explorer": "https://sepolia.etherscan.io",
+  "factory": "0x003da44200866affce839c750616e2a436cb9938",
+  "wallet": "0x6705576ef9ec44bc551a92749a8ba6232093bdf2",
+  "verifier": "0x5035f8a9f4dedd1423d281596d12e5ae15e96abf"
 }

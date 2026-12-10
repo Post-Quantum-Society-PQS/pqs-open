@@ -38,8 +38,10 @@ use.
 
 `liveproof/` is a page module and a deployment kit: a visitor makes a demo LMS key in the browser, puts a gate in
 front of a small test wallet, sends one transaction that the gate lets through only after checking the LMS
-signature on chain, and sees the proof. See `liveproof/README.md` and `liveproof/DEPLOY.md`. Nothing from this
-folder is deployed on a public network yet.
+signature on chain, and sees the proof. See `liveproof/README.md` and `liveproof/DEPLOY.md`. The live proof is
+deployed on the Sepolia test network only (addresses in `liveproof/DEPLOY.md`, "Deployed on Sepolia"); nothing from
+this folder is deployed on any other network. It is unaudited and for test networks only: never for real funds or
+admin rights.
 
 ## What it is not
 

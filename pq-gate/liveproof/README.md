@@ -12,8 +12,9 @@ every line of it rests on what the visitor's wallet reports; the block explorer 
 
 The LMS check the gate runs is public: <https://github.com/Post-Quantum-Society-PQS/pqs-open/tree/main/lms-verifier>.
 
-Nothing is deployed on a public network yet. [DEPLOY.md](DEPLOY.md) is the kit for that. The limits of the live proof
-are in `../KNOWN-ISSUES.md`, section 6.
+The live proof is deployed on the Sepolia test network only, unaudited; nothing is deployed on any other network.
+The addresses and transactions are in [DEPLOY.md](DEPLOY.md), "Deployed on Sepolia", which is also the kit for
+deploying it. The limits of the live proof are in `../KNOWN-ISSUES.md`, section 6.
 
 ## What is in here
 
@@ -127,8 +128,9 @@ values without them.
 <script type="module" src="/try/liveproof/mount.js"></script>
 ```
 
-While `config.json` has `"factory": null` the module shows the key step only (make a key, sign and check in the
-page) and says the on-chain steps are not live yet.
+The `config.json` in this folder points at the Sepolia deployment. While `config.json` has `"factory": null` the
+module shows the key step only (make a key, sign and check in the page) and says the on-chain steps are not live
+yet.
 
 A visitor needs a browser wallet (EIP-1193; several wallets are told apart with EIP-6963) with a little test ETH
 on the configured network to pay gas. The page does not hand the hash-based key to the wallet.
