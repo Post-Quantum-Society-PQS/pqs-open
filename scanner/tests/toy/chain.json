@@ -1,0 +1,382 @@
+{
+ "format": "toy-chain-1",
+ "note": "made-up chain state of the toy universe (S15); every name and address is invented",
+ "snapshot_chain": "eip155:1",
+ "block": 4242,
+ "block_hash": "0xb0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0",
+ "evidence_chains": [
+  "eip155:42161"
+ ],
+ "rows": {
+  "toy-a": {
+   "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+     {
+      "id": "eip155:1:0x3131313131313131313131313131313131313131",
+      "kind": "contract",
+      "status": "resolved",
+      "reasons": [],
+      "gated_powers": [],
+      "label": null,
+      "proxy": null,
+      "roles": [],
+      "roles_swept": false
+     },
+     {
+      "id": "eip155:1:0x3232323232323232323232323232323232323232",
+      "kind": "account",
+      "status": "resolved",
+      "reasons": [],
+      "gated_powers": [],
+      "label": null,
+      "class": "not-seen",
+      "delegate": null
+     }
+    ],
+    "edges": [
+     {
+      "id": "e-311be61a60dc",
+      "from": "eip155:1:0x3232323232323232323232323232323232323232",
+      "to": "eip155:1:0x3131313131313131313131313131313131313131",
+      "power": "acts-as",
+      "via": [
+       "owner()"
+      ],
+      "delay_seconds": 0,
+      "delay_is_floor": false,
+      "condition": null,
+      "bound": null,
+      "power_basis": "default",
+      "evidence": [
+       {
+        "kind": "getter",
+        "at": "eip155:1:0x3131313131313131313131313131313131313131",
+        "signature": "owner()",
+        "value": "0x3232323232323232323232323232323232323232"
+       }
+      ],
+      "status": "established"
+     }
+    ]
+   },
+   "reads": [
+    {
+     "id": "c1",
+     "chain": "eip155:1",
+     "argv": [
+      "cast",
+      "call",
+      "0x3131313131313131313131313131313131313131",
+      "owner()(address)",
+      "-b",
+      "4242",
+      "-r",
+      "$RPC_1"
+     ],
+     "compare": "exact",
+     "supports": [
+      "e-311be61a60dc"
+     ]
+    },
+    {
+     "id": "c2",
+     "chain": "eip155:1",
+     "argv": [
+      "cast",
+      "code",
+      "0x3232323232323232323232323232323232323232",
+      "-B",
+      "4242",
+      "-r",
+      "$RPC_1"
+     ],
+     "compare": "no-code",
+     "supports": []
+    },
+    {
+     "id": "c3",
+     "chain": "eip155:42161",
+     "argv": [
+      "cast",
+      "nonce",
+      "0x3232323232323232323232323232323232323232",
+      "-B",
+      "latest",
+      "-r",
+      "$RPC_42161"
+     ],
+     "compare": "at-least",
+     "supports": [],
+     "read_utc": "2026-12-08T09:30:00Z"
+    }
+   ]
+  },
+  "toy-b": {
+   "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+     {
+      "id": "eip155:1:0x4141414141414141414141414141414141414141",
+      "kind": "contract",
+      "status": "resolved",
+      "reasons": [],
+      "gated_powers": [],
+      "label": null,
+      "proxy": null,
+      "roles": [],
+      "roles_swept": false
+     },
+     {
+      "id": "eip155:1:0x4242424242424242424242424242424242424242",
+      "kind": "multisig",
+      "status": "resolved",
+      "reasons": [],
+      "label": null,
+      "gated_powers": [],
+      "threshold": 2,
+      "members": [
+       "eip155:1:0x4343434343434343434343434343434343434343",
+       "eip155:1:0x4444444444444444444444444444444444444444",
+       "eip155:1:0x4545454545454545454545454545454545454545"
+      ],
+      "members_complete": true,
+      "guard": null,
+      "guard_status": "none",
+      "module_guard_status": "none",
+      "rule_basis": "read",
+      "flavour": "generic"
+     },
+     {
+      "id": "eip155:1:0x4343434343434343434343434343434343434343",
+      "kind": "account",
+      "status": "resolved",
+      "reasons": [],
+      "gated_powers": [],
+      "label": null,
+      "class": "not-seen",
+      "delegate": null
+     },
+     {
+      "id": "eip155:1:0x4444444444444444444444444444444444444444",
+      "kind": "account",
+      "status": "resolved",
+      "reasons": [],
+      "gated_powers": [],
+      "label": null,
+      "class": "not-seen",
+      "delegate": null
+     },
+     {
+      "id": "eip155:1:0x4545454545454545454545454545454545454545",
+      "kind": "account",
+      "status": "resolved",
+      "reasons": [],
+      "gated_powers": [],
+      "label": null,
+      "class": "not-seen",
+      "delegate": null
+     }
+    ],
+    "edges": [
+     {
+      "id": "e-2a078580590c",
+      "from": "eip155:1:0x4242424242424242424242424242424242424242",
+      "to": "eip155:1:0x4141414141414141414141414141414141414141",
+      "power": "pause",
+      "via": [
+       "pause()"
+      ],
+      "delay_seconds": 0,
+      "delay_is_floor": false,
+      "condition": null,
+      "bound": null,
+      "power_basis": "simulated",
+      "evidence": [
+       {
+        "kind": "simulated-call",
+        "at": "eip155:1:0x4141414141414141414141414141414141414141",
+        "signature": "pause()",
+        "args": [],
+        "from": "eip155:1:0x4242424242424242424242424242424242424242",
+        "contrast_from": "0x000000000000000000000000000000000000dead"
+       }
+      ],
+      "status": "established"
+     }
+    ]
+   },
+   "reads": [
+    {
+     "id": "c1",
+     "chain": "eip155:1",
+     "argv": [
+      "cast",
+      "call",
+      "0x4141414141414141414141414141414141414141",
+      "pause()",
+      "--from",
+      "0x4242424242424242424242424242424242424242",
+      "-b",
+      "4242",
+      "-r",
+      "$RPC_1"
+     ],
+     "compare": "exact",
+     "supports": [
+      "e-2a078580590c"
+     ]
+    },
+    {
+     "id": "c2",
+     "chain": "eip155:1",
+     "argv": [
+      "cast",
+      "call",
+      "0x4141414141414141414141414141414141414141",
+      "pause()",
+      "--from",
+      "0x000000000000000000000000000000000000dead",
+      "-b",
+      "4242",
+      "-r",
+      "$RPC_1"
+     ],
+     "compare": "revert-data",
+     "supports": [
+      "e-2a078580590c"
+     ]
+    },
+    {
+     "id": "c3",
+     "chain": "eip155:1",
+     "argv": [
+      "cast",
+      "call",
+      "0x4242424242424242424242424242424242424242",
+      "getThreshold()(uint256)",
+      "-b",
+      "4242",
+      "-r",
+      "$RPC_1"
+     ],
+     "compare": "exact",
+     "supports": []
+    },
+    {
+     "id": "c4",
+     "chain": "eip155:1",
+     "argv": [
+      "cast",
+      "call",
+      "0x4242424242424242424242424242424242424242",
+      "getOwners()(address[])",
+      "-b",
+      "4242",
+      "-r",
+      "$RPC_1"
+     ],
+     "compare": "exact",
+     "supports": []
+    },
+    {
+     "id": "c5",
+     "chain": "eip155:1",
+     "argv": [
+      "cast",
+      "call",
+      "0x4141414141414141414141414141414141414141",
+      "upgradeTo(address)",
+      "0x000000000000000000000000000000000000dead",
+      "--from",
+      "0x000000000000000000000000000000000000dead",
+      "-b",
+      "4242",
+      "-r",
+      "$RPC_1"
+     ],
+     "compare": "revert",
+     "supports": []
+    },
+    {
+     "id": "c6",
+     "chain": "eip155:1",
+     "argv": [
+      "cast",
+      "code",
+      "0x4141414141414141414141414141414141414141",
+      "-B",
+      "4242",
+      "-r",
+      "$RPC_1"
+     ],
+     "compare": "exact",
+     "supports": []
+    },
+    {
+     "id": "c7",
+     "chain": null,
+     "argv": [
+      "cast",
+      "selectors",
+      "@c6"
+     ],
+     "compare": "exact",
+     "supports": []
+    }
+   ]
+  },
+  "toy-c": {
+   "graph": {
+    "control_spec": "control-1",
+    "nodes": [
+     {
+      "id": "eip155:1:0x5151515151515151515151515151515151515151",
+      "kind": "contract",
+      "status": "resolved",
+      "reasons": [],
+      "gated_powers": [],
+      "label": null,
+      "proxy": null,
+      "roles": [],
+      "roles_swept": false
+     }
+    ],
+    "edges": []
+   },
+   "reads": [
+    {
+     "id": "c1",
+     "chain": "eip155:1",
+     "argv": [
+      "cast",
+      "call",
+      "0x5151515151515151515151515151515151515151",
+      "owner()(address)",
+      "-b",
+      "4242",
+      "-r",
+      "$RPC_1"
+     ],
+     "compare": "exact",
+     "supports": []
+    },
+    {
+     "id": "c2",
+     "chain": "eip155:1",
+     "argv": [
+      "cast",
+      "codehash",
+      "0x5151515151515151515151515151515151515151",
+      "-B",
+      "4242",
+      "-r",
+      "$RPC_1"
+     ],
+     "compare": "exact",
+     "supports": []
+    }
+   ]
+  }
+ }
+}

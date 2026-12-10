@@ -1,0 +1,178 @@
+{
+ "format": "x01-requests-1",
+ "package": "S06g",
+ "probes": [
+  {
+   "signature": "pendingOwner()",
+   "selector": "0xe30c3978",
+   "kind": "getter",
+   "default_power": "acts-as",
+   "probe": "edge",
+   "field": null,
+   "node_kinds": [
+    "contract",
+    "multisig",
+    "quorum",
+    "timelock",
+    "token-vote",
+    "module",
+    "guard",
+    "pq-gate"
+   ],
+   "source": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v5.1.0/contracts/access/Ownable2Step.sol",
+   "note": "index pattern 9 trigger; ruling 32: a non-zero pending owner gets the owner's edges with delay 0, plus the `pending_owner` annotation; asserted and gated power-not-established until entered"
+  },
+  {
+   "signature": "getRoleMemberCount(bytes32)",
+   "selector": "0xca15c873",
+   "kind": "getter",
+   "default_power": null,
+   "probe": "field",
+   "field": null,
+   "node_kinds": [
+    "contract",
+    "multisig",
+    "quorum",
+    "timelock",
+    "token-vote",
+    "module",
+    "guard",
+    "pq-gate"
+   ],
+   "source": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v5.1.0/contracts/access/extensions/AccessControlEnumerable.sol",
+   "note": "returns uint256; enumeration only (pattern 21); each member is confirmed by hasRole and counted by its role-check item"
+  },
+  {
+   "signature": "getRoleMember(bytes32,uint256)",
+   "selector": "0x9010d07c",
+   "kind": "getter",
+   "default_power": null,
+   "probe": "field",
+   "field": null,
+   "node_kinds": [
+    "contract",
+    "multisig",
+    "quorum",
+    "timelock",
+    "token-vote",
+    "module",
+    "guard",
+    "pq-gate"
+   ],
+   "source": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v5.1.0/contracts/access/extensions/AccessControlEnumerable.sol",
+   "note": "returns address; nominates only (pattern 21)"
+  },
+  {
+   "signature": "getRoleMembers(bytes32)",
+   "selector": "0xa3246ad3",
+   "kind": "getter",
+   "returns": "address[]",
+   "default_power": null,
+   "probe": "field",
+   "field": null,
+   "node_kinds": [
+    "contract",
+    "multisig",
+    "quorum",
+    "timelock",
+    "token-vote",
+    "module",
+    "guard",
+    "pq-gate"
+   ],
+   "source": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v5.1.0/contracts/access/extensions/AccessControlEnumerable.sol",
+   "note": "returns address[]; nominates only (pattern 22)"
+  },
+  {
+   "signature": "isMinter(address)",
+   "selector": "0xaa271e1a",
+   "kind": "membership",
+   "default_power": null,
+   "probe": "field",
+   "field": null,
+   "node_kinds": [
+    "contract"
+   ],
+   "source": "https://raw.githubusercontent.com/circlefin/stablecoin-evm/master/contracts/v1/FiatTokenV1.sol",
+   "note": "pattern 26: names minters to try a simulated mint from; no edge from this read alone (design 6.7: mint only by simulated mint)"
+  },
+  {
+   "signature": "minterAllowance(address)",
+   "selector": "0x8a6db9c3",
+   "kind": "getter",
+   "default_power": null,
+   "probe": "field",
+   "field": null,
+   "node_kinds": [
+    "contract"
+   ],
+   "source": "https://raw.githubusercontent.com/circlefin/stablecoin-evm/master/contracts/v1/FiatTokenV1.sol",
+   "note": "returns uint256; the `bound` of a minter's mint edge (pattern 26)"
+  },
+  {
+   "signature": "pendingDefaultAdmin()",
+   "selector": "0xcf6eefb7",
+   "kind": "getter",
+   "returns": "(address,uint48)",
+   "default_power": "grant-roles",
+   "probe": "edge",
+   "field": null,
+   "node_kinds": [
+    "contract",
+    "multisig",
+    "quorum",
+    "timelock",
+    "token-vote",
+    "module",
+    "guard",
+    "pq-gate"
+   ],
+   "source": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v5.1.0/contracts/access/extensions/AccessControlDefaultAdminRules.sol",
+   "note": "ruling 32: decoded by the first word; a non-zero pending admin is treated as a default-admin holder (grant-roles, delay 0) plus the `pending_admin` annotation"
+  },
+  {
+   "signature": "getRoleAdmin(bytes32)",
+   "selector": "0x248a9ca3",
+   "kind": "getter",
+   "returns": "bytes32",
+   "default_power": null,
+   "probe": "field",
+   "field": null,
+   "node_kinds": [
+    "contract",
+    "multisig",
+    "quorum",
+    "timelock",
+    "token-vote",
+    "module",
+    "guard",
+    "pq-gate"
+   ],
+   "source": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/v5.1.0/contracts/access/IAccessControl.sol",
+   "note": "ruling 33: read for each power-bearing role; the admin role is enumerated to a fixed point and every holder of an admin role gets grant-roles (an admin role with its own power: an extra edge citing this read, value = the admin role id); asserted and gated power-not-established until the lead rules how it is listed; unreadable gates (grant-roles, power-not-established)"
+  }
+ ],
+ "functions": [],
+ "events": [
+  {
+   "signature": "Upgraded(address)",
+   "topic0": "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b",
+   "source": "https://eips.ethereum.org/EIPS/eip-1967",
+   "note": "R-LOG-4: an upgrade after the deployment block inside the log range makes a role list incomplete (pattern 23)"
+  },
+  {
+   "signature": "BeaconUpgraded(address)",
+   "topic0": "0x1cf3b03a6cf19fa2baba4df148e9dcabedea7f8a5c07840e207e5c089be95d3e",
+   "source": "https://eips.ethereum.org/EIPS/eip-1967",
+   "note": "as Upgraded(address)"
+  }
+ ],
+ "requests": [
+  {
+   "id": "Q-10",
+   "item": "Probe entries pendingOwner() (edge, acts-as), pendingDefaultAdmin() (edge, grant-roles), getRoleAdmin(bytes32), getRoleMemberCount(bytes32), getRoleMember(bytes32,uint256), getRoleMembers(bytes32), isMinter(address), minterAllowance(address) and the events Upgraded(address), BeaconUpgraded(address), as listed above with sources; the others name no controller by themselves. Also any role id the sweep records in a node's `roles` that probes.json lacks, with its default power. Not requested: the PauserRegistry event PauserStatusChanged (its declaration is in IPauserRegistry, not read by this pack).",
+   "needed_by": "patterns 9, 21, 22, 23, 26",
+   "until_entered": "the reads are made and recorded as discovery reads; pending holders, admin-role holders and holders of unlisted roles get asserted edges, gated power-not-established (ruling 28)"
+  }
+ ]
+}

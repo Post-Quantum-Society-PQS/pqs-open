@@ -1,0 +1,112 @@
+{
+ "format": "x01-requests-1",
+ "package": "S06d",
+ "probes": [
+  {
+   "signature": "EIP1271_THRESHOLD()",
+   "selector": "0xdbf96b80",
+   "kind": "getter",
+   "default_power": null,
+   "probe": "field",
+   "field": "threshold",
+   "node_kinds": [
+    "quorum"
+   ],
+   "source": "https://raw.githubusercontent.com/zksync-association/zk-governance/master/l1-contracts/src/Multisig.sol",
+   "note": "public immutable uint256; a board's or council's threshold (index pattern 24); names no controller"
+  },
+  {
+   "signature": "members(uint256)",
+   "selector": "0x5daf08ca",
+   "kind": "getter",
+   "default_power": "acts-as",
+   "probe": "field",
+   "field": "members",
+   "node_kinds": [
+    "quorum"
+   ],
+   "source": "https://raw.githubusercontent.com/zksync-association/zk-governance/master/l1-contracts/src/Multisig.sol",
+   "note": "public address[]; read for i = 0, 1, ... until it reverts; a field probe: members make no edge"
+  },
+  {
+   "signature": "softFreezeThreshold()",
+   "selector": "0x2e8891fd",
+   "kind": "getter",
+   "default_power": null,
+   "probe": "field",
+   "field": "threshold",
+   "node_kinds": [
+    "quorum"
+   ],
+   "source": "https://raw.githubusercontent.com/zksync-association/zk-governance/master/l1-contracts/src/SecurityCouncil.sol",
+   "note": "public uint256, the live soft-freeze threshold; one of a council's per-action thresholds (index pattern 24, ruling 10: the lowest is taken, and different answers make the node not-resolved with rule-not-established)"
+  },
+  {
+   "signature": "APPROVE_UPGRADE_SECURITY_COUNCIL_THRESHOLD()",
+   "selector": "0xb5c8ccee",
+   "kind": "getter",
+   "default_power": null,
+   "probe": "field",
+   "field": "threshold",
+   "node_kinds": [
+    "quorum"
+   ],
+   "source": "https://raw.githubusercontent.com/zksync-association/zk-governance/master/l1-contracts/src/SecurityCouncil.sol",
+   "note": "public constant (has a getter); a per-action threshold (index pattern 24, ruling 10)"
+  },
+  {
+   "signature": "HARD_FREEZE_THRESHOLD()",
+   "selector": "0x01917221",
+   "kind": "getter",
+   "default_power": null,
+   "probe": "field",
+   "field": "threshold",
+   "node_kinds": [
+    "quorum"
+   ],
+   "source": "https://raw.githubusercontent.com/zksync-association/zk-governance/master/l1-contracts/src/SecurityCouncil.sol",
+   "note": "public constant (has a getter); a per-action threshold (index pattern 24, ruling 10)"
+  },
+  {
+   "signature": "UNFREEZE_THRESHOLD()",
+   "selector": "0xcb172aff",
+   "kind": "getter",
+   "default_power": null,
+   "probe": "field",
+   "field": "threshold",
+   "node_kinds": [
+    "quorum"
+   ],
+   "source": "https://raw.githubusercontent.com/zksync-association/zk-governance/master/l1-contracts/src/SecurityCouncil.sol",
+   "note": "public constant (has a getter); a per-action threshold (index pattern 24, ruling 10)"
+  }
+ ],
+ "functions": [],
+ "events": [],
+ "requests": [
+  {
+   "id": "Q-5",
+   "item": "Registry link through the getter path ADDRESSES_PROVIDER() then getPoolConfigurator(): the configurator gates pause on the obeying pool by setReservePause(address,bool) and setPoolPause(bool) (sources: aave-v3-core IPool.sol, IPoolAddressesProvider.sol, IPoolConfigurator.sol, master). setReserveFreeze(address,bool) also exists; which CS power it is (freeze, pause or parameter) is for X-01 to settle from source. A two-hop path does not fit CS 1.3's item (the getter on `at` must return the registry), so entering it needs a path form for the item.",
+   "needed_by": "pattern 32",
+   "until_entered": "pack D writes the edge configurator -> pool `pause` with a registry-link item whose getter is the path; it is asserted and no way passes it"
+  },
+  {
+   "id": "Q-9",
+   "item": "Registry link getChainTypeManager() -> `upgrade` on the obeying diamond, exercised on the manager by executeUpgrade(uint256,(...)) and upgradeChainFromVersion(uint256,uint256,(...)), both onlyOwner (sources: era-contracts IGetters.sol, IChainTypeManager.sol, ChainTypeManagerBase.sol, main). The pack proposes registry_power `upgrade`; X-01 picks the narrowest fitting power (CS 7). Not requested here: a locator's vaultHub() and storage registries (interfaces not confirmed by this pack).",
+   "needed_by": "patterns 6, 32",
+   "until_entered": "the registry-link item does not fit; the manager -> diamond `upgrade` edge rests on the getChainTypeManager() getter alone, basis default (power-not-established with count_default false)"
+  },
+  {
+   "id": "Q-10",
+   "item": "Probe entries for a quorum's threshold getters and members, as listed in `probes` above: EIP1271_THRESHOLD(), members(uint256), and the per-action thresholds softFreezeThreshold(), APPROVE_UPGRADE_SECURITY_COUNCIL_THRESHOLD(), HARD_FREEZE_THRESHOLD(), UNFREEZE_THRESHOLD(). In the same source SOFT_FREEZE_CONSERVATIVE_THRESHOLD and RECOMMENDED_SOFT_FREEZE_THRESHOLD are values that softFreezeThreshold is set to, not separate actions. The emergency upgrade board has no threshold of its own. Every threshold in this source is a public constant or public variable, so each has a getter.",
+   "needed_by": "pattern 24",
+   "until_entered": "pack D reads them and fills only the quorum's threshold and members fields (no edge). Several different threshold answers give the lowest with rule-not-established (ruling 10)"
+  },
+  {
+   "id": "Q-11",
+   "item": "Dictionary entry executeEmergencyUpgrade(UpgradeProposal) on an upgrade handler, power `upgrade`, onlyEmergencyUpgradeBoard (source: zk-governance ProtocolUpgradeHandler.sol, master). Its argument is a struct of calls; the 5.5 placeholders give no safe template, so an argument form (for example an empty proposal) must be settled first.",
+   "needed_by": "pattern 6",
+   "until_entered": "not simulated; the board -> handler `upgrade` edge stays basis default from the emergencyUpgradeBoard() getter"
+  }
+ ]
+}

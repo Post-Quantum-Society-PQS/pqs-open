@@ -1,0 +1,46 @@
+{
+ "format": "x01-requests-1",
+ "package": "S06b",
+ "probes": [],
+ "functions": [
+  {
+   "signature": "execute(address,bytes)",
+   "selector": "0x1cff79cd",
+   "power": "acts-as",
+   "args": null,
+   "alternates": [],
+   "source": "https://raw.githubusercontent.com/OffchainLabs/upgrade-executor/main/src/UpgradeExecutor.sol",
+   "note": "onlyRole(EXECUTOR_ROLE); delegatecalls the first argument. Template left to X-01: a target with no code may revert from every sender (OZ Address checks), so $dead may not separate senders"
+  },
+  {
+   "signature": "executeCall(address,bytes)",
+   "selector": "0xbca8c7b5",
+   "power": "acts-as",
+   "args": null,
+   "alternates": [],
+   "source": "https://raw.githubusercontent.com/OffchainLabs/upgrade-executor/main/src/UpgradeExecutor.sol",
+   "note": "onlyRole(EXECUTOR_ROLE); calls the first argument. Template left to X-01, same caution"
+  }
+ ],
+ "events": [],
+ "requests": [
+  {
+   "id": "Q-11",
+   "item": "An argument template for setApp(bytes32,bytes32,address) (Kernel.sol, auth(APP_MANAGER_ROLE, arr(_namespace, _appId)); https://raw.githubusercontent.com/aragon/aragonOS/next/contracts/kernel/Kernel.sol). It needs a namespace and an app id, which no placeholder of 5.5 gives; and the upgrade executor's execute(address,bytes) and executeCall(address,bytes) entries above, with templates",
+   "needed_by": "patterns 28 (APP_MANAGER_ROLE -> upgrade by simulated setApp) and 29 (EXECUTOR_ROLE holder -> acts-as by simulated execute)",
+   "until_entered": "not simulated; the holder keeps its role-check default edge (upgrade for APP_MANAGER_ROLE, acts-as for EXECUTOR_ROLE), which enters with power-not-established"
+  },
+  {
+   "id": "Q-10",
+   "item": "GOV() and gov() are edge probes with acts-as on every node kind; on a token-vote node (DSChief, https://raw.githubusercontent.com/dapphub/ds-chief/master/src/chief.sol: `DSToken public GOV; // voting token`) the view returns the voting token, not a controller. Asked: X-01 decides whether GOV() on a token-vote is a field probe filling `token` (no edge)",
+   "needed_by": "pattern 27",
+   "until_entered": "the list is followed: the GOV() hit makes a token -> chief acts-as edge, basis default"
+  },
+  {
+   "id": "Q-18",
+   "item": "The governor table of pattern 27 (pack_b.GOVERNORS; also patterns 19 and 39): per runtime code hash, the verified-source URL with a recorded bytecode match and the getter whose answer is the voting token. To be confirmed for each entry from that source: nothing but a passed vote can make the contract act (no owner, guardian, admin or role bypass), and the token getter returns the vote's token. Candidate forms read by the detectors: OZ Governor (votingPeriod(), token()), GovernorBravo (votingPeriod(), comp()), Aragon Voting (voteTime(), token()), DSChief (hat(), GOV())",
+   "needed_by": "pattern 27 (pack ruling 14)",
+   "until_entered": "a detector hit gives a contract node, not-resolved with rule-not-established; no token-vote node"
+  }
+ ]
+}

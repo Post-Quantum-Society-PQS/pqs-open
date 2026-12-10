@@ -1,0 +1,66 @@
+{
+ "format": "x01-requests-1",
+ "package": "S06c",
+ "probes": [
+  {
+   "signature": "getMemberAt(uint256)",
+   "selector": "0xe992c817",
+   "kind": "getter",
+   "default_power": "acts-as",
+   "probe": "field",
+   "field": "members",
+   "node_kinds": [
+    "quorum"
+   ],
+   "source": "https://raw.githubusercontent.com/rocket-pool/rocketpool/master/contracts/contract/dao/node/RocketDAONodeTrusted.sol",
+   "note": "returns address; read for i < getMemberCount(); a field probe on the committee quorum (pattern 31): members make no edge"
+  }
+ ],
+ "functions": [],
+ "events": [
+  {
+   "signature": "LogNewGovernorAccepted(address)",
+   "topic0": "0xcfb473e6c03f9a29ddaf990e736fa3de5188a0bd85d684f5b6e164ebfbfff5d2",
+   "source": "https://raw.githubusercontent.com/starkware-libs/starkgate-contracts/main/src/starkware/solidity/components/Governance.sol",
+   "note": "pattern 7: nominates governors (address in data, not indexed); the first governor is added through the same path"
+  },
+  {
+   "signature": "LogRemovedGovernor(address)",
+   "topic0": "0xd75f94825e770b8b512be8e74759e252ad00e102e38f50cce2f7c6f868a29599",
+   "source": "https://raw.githubusercontent.com/starkware-libs/starkgate-contracts/main/src/starkware/solidity/components/Governance.sol",
+   "note": "pattern 7: revoking event (address in data)"
+  },
+  {
+   "signature": "LogNominatedGovernor(address)",
+   "topic0": "0x6166272c8d3f5f579082f2827532732f97195007983bb5b83ac12c56700b01a6",
+   "source": "https://raw.githubusercontent.com/starkware-libs/starkgate-contracts/main/src/starkware/solidity/components/Governance.sol",
+   "note": "pattern 7 (ruling 32 b): an open nomination (no later accept of its own, no later cancel) is a key"
+  },
+  {
+   "signature": "ImplementationUpgraded(address,bytes)",
+   "topic0": "0xff14288d542bc1c1d15a652cb52af735f065c0c9d70b48e454a203c260733544",
+   "source": "https://raw.githubusercontent.com/starkware-libs/starkgate-contracts/main/src/starkware/solidity/upgrade/Proxy.sol",
+   "note": "pattern 7: an upgrade inside the log range makes governor coverage incomplete (initializer delegatecall can write governors without an event)"
+  },
+  {
+   "signature": "LogNominationCancelled()",
+   "topic0": "0x7a8dc7dd7fffb43c4807438fa62729225156941e641fd877938f4edade3429f5",
+   "source": "https://raw.githubusercontent.com/starkware-libs/starkgate-contracts/main/src/starkware/solidity/components/Governance.sol",
+   "note": "pattern 7: closes every open nomination (no field)"
+  }
+ ],
+ "requests": [
+  {
+   "id": "Q-10",
+   "item": "(a) The governor events listed in `events` (topics recomputed), so an `event-log` item may cite them; (b) `getMemberAt(uint256)` as a field probe on the committee quorum (listed in `probes`); (c) reads that name no controller and are only read: `getMemberCount()`, `getMemberQuorumVotesRequired()` (https://raw.githubusercontent.com/rocket-pool/rocketpool/master/contracts/contract/dao/node/RocketDAONodeTrusted.sol), `getVoteDelayTime()` (https://raw.githubusercontent.com/rocket-pool/rocketpool/master/contracts/contract/dao/node/settings/RocketDAONodeTrustedSettingsProposals.sol), `getUpgradeDelay()`, `getUpgradeVetoQuorum()` (https://raw.githubusercontent.com/rocket-pool/rocketpool/master/contracts/contract/dao/protocol/settings/RocketDAOProtocolSettingsSecurity.sol), `executionDelay()` (uint32, https://github.com/matter-labs/zksync-contracts/blob/6245bef69b4083c54d126bd38227a18c32f20858/contracts/l1-contracts/state-transition/IValidatorTimelock.sol), `implementation()` (https://raw.githubusercontent.com/starkware-libs/starkgate-contracts/main/src/starkware/solidity/upgrade/Proxy.sol); `getBool(bytes32)` on the registry (https://raw.githubusercontent.com/rocket-pool/rocketpool/master/contracts/contract/RocketStorage.sol), read only for the bootstrap flag; `proxyAcceptGovernance()` and `starknetAcceptGovernance()` (confirmed: https://raw.githubusercontent.com/starkware-libs/starkgate-contracts/main/src/starkware/solidity/upgrade/ProxyGovernance.sol, https://raw.githubusercontent.com/starkware-libs/cairo-lang/master/src/starkware/starknet/solidity/StarknetGovernance.sol; only the candidate passes, Governance.sol `_acceptGovernance`) as functions of the governor's membership power, so an open nominee's simulated accept can count (until then its edge is asserted and T gated, ruling 28); (d) NOT confirmed: `isSecurityAgent(address)` (0x757bd9ab, the design's 5.4 E). It was not found in the published StarkGate sources read (the bridge's `onlySecurityAgent` modifier comes from a dependency not in the repository); the lead or X-01 to supply its verified source before it is a membership probe",
+   "needed_by": "patterns 7, 31",
+   "until_entered": "governor events are read as discovery input only (logs nominate; `proxyIsGovernor` confirms at the block); agents are found only by a passing simulated `enableWithdrawalLimit` from a candidate, and `rate-limit` is then gated with members-not-enumerable"
+  },
+  {
+   "id": "Q-6",
+   "item": "A catalogue form (CS 3.4 or a sibling list) for an oracle committee that upgrades through a storage registry: committee contract registered as \"rocketDAONodeTrusted\" in the registry's `getAddress(keccak256(abi.encodePacked(\"contract.address\", name)))`; a passed proposal (votes of 1 ether each, `getMemberQuorumVotesRequired()`) starts after `getVoteDelayTime()`, then `rocketDAONodeTrustedUpgrade.upgrade(...)` ends after `getUpgradeDelay()`; `veto(uint256)` only from \"rocketDAOSecurityUpgrade\" with `getUpgradeVetoQuorum()`. Edge committee -> registry `upgrade` with delay = vote delay + upgrade delay, a floor; edge veto contract -> registry `veto` with the veto quorum as bound. Sources: https://raw.githubusercontent.com/rocket-pool/rocketpool/master/contracts/contract/dao/node/RocketDAONodeTrustedUpgrade.sol, https://raw.githubusercontent.com/rocket-pool/rocketpool/master/contracts/contract/dao/node/RocketDAONodeTrustedProposals.sol, https://raw.githubusercontent.com/rocket-pool/rocketpool/master/contracts/contract/RocketBase.sol. The bootstrap flag `getBool(keccak256(\"dao.trustednodes.\" + \"bootstrapmode.disabled\"))` decides whether the delay binds: while it is false (or unreadable) the guardian's `bootstrapUpgrade` skips it, so `upgrade` stays gated",
+   "needed_by": "pattern 31",
+   "until_entered": "both edges are emitted asserted (no listed read fits them); the committee's only entering route is the default acts-as edge of the listed getAddress(bytes32) hit, so the registry's results stay not-resolved with power-not-established"
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "format": "x01-requests-1",
+ "package": "S06a",
+ "probes": [
+  {
+   "signature": "getPauser(address)",
+   "selector": "0x5280237a",
+   "kind": "getter",
+   "default_power": "pause",
+   "probe": "edge",
+   "field": null,
+   "node_kinds": [
+    "contract",
+    "multisig",
+    "quorum",
+    "timelock",
+    "token-vote",
+    "module",
+    "guard",
+    "pq-gate"
+   ],
+   "source": "https://raw.githubusercontent.com/lidofinance/circuit-breaker/main/src/CircuitBreaker.sol",
+   "note": "called on the pausing manager with the target as argument; returns the target's registered pauser. Its item's `at` is the manager, not the edge's `to`, so under CS ruling 10 a getter entry alone would still not fit the holder -> target edge: the lasting home is a Q-6 catalogue entry or a Q-9 registry-link form",
+   "args": [
+    "$self"
+   ]
+  },
+  {
+   "signature": "isPauserLive(address)",
+   "selector": "0xd10ea321",
+   "kind": "membership",
+   "default_power": "pause",
+   "probe": "edge",
+   "field": null,
+   "node_kinds": [
+    "contract",
+    "multisig",
+    "quorum",
+    "timelock",
+    "token-vote",
+    "module",
+    "guard",
+    "pq-gate"
+   ],
+   "source": "https://raw.githubusercontent.com/lidofinance/circuit-breaker/main/src/CircuitBreaker.sol",
+   "note": "liveness of a registered pauser on the pausing manager (false once its heartbeat expired); read with getPauser"
+  },
+  {
+   "signature": "governanceToken()",
+   "selector": "0xf96dae0a",
+   "kind": "getter",
+   "default_power": "veto",
+   "probe": "edge",
+   "field": null,
+   "node_kinds": [
+    "contract",
+    "multisig",
+    "quorum",
+    "timelock",
+    "token-vote",
+    "module",
+    "guard",
+    "pq-gate"
+   ],
+   "source": "https://raw.githubusercontent.com/lidofinance/easy-track/master/contracts/EasyTrack.sol",
+   "note": "on a motion contract: the token whose holders object to motions (index pattern 39); the veto edge runs from the token-vote node"
+  }
+ ],
+ "functions": [],
+ "events": [],
+ "requests": [
+  {
+   "id": "Q-6",
+   "item": "Catalogue entries (by code hash, CS 3.4 or a sibling list) for contracts that forward a power and are not modules: (a) an emergency-protected timelock's committees: activation committee `activateEmergencyMode()` (blocks execute: veto), execution committee `emergencyExecute(uint256)` (runs a scheduled proposal with after-schedule delay 0) and `emergencyReset()` (hands governance to `getEmergencyGovernance()`), source https://raw.githubusercontent.com/lidofinance/dual-governance/main/contracts/EmergencyProtectedTimelock.sol; (b) a pausing manager: the pauser registered by `getPauser(address)` calls `pause(address)` on the manager, which calls `pauseFor(uint256)` with `pauseDuration()` on the target, single use, only while `isPauserLive(address)`, source https://raw.githubusercontent.com/lidofinance/circuit-breaker/main/src/CircuitBreaker.sol; (c) a motion contract: a factory's `trustedCaller()` creates a motion, enacted after `motionDuration()` unless objected by `governanceToken()` holders, executed by `evmScriptExecutor()` within the factory's permissions (`evmScriptFactoryPermissions(address)`), sources https://raw.githubusercontent.com/lidofinance/easy-track/master/contracts/EasyTrack.sol, https://raw.githubusercontent.com/lidofinance/easy-track/master/contracts/MotionSettings.sol, https://raw.githubusercontent.com/lidofinance/easy-track/master/contracts/EVMScriptFactoriesRegistry.sol, https://raw.githubusercontent.com/lidofinance/easy-track/master/contracts/EVMScriptExecutor.sol. The catalogue needs a form for these entries (edges from a getter's address to a target with delay and bound) that modules.json does not have yet.",
+   "needed_by": "patterns 20, 25 (pausing-manager forms), 39",
+   "until_entered": "those powers in the target's gated_powers with code power-not-established (R-DISC-7): acts-as on an emergency-protected timelock with a committee set, pause on a target that has a registered pauser, acts-as on a motion contract's executor"
+  },
+  {
+   "id": "Q-9",
+   "item": "Registry-link form for a pausing manager (getter on the manager taking the target as argument, `getPauser(address)`, power pause, exercised by `pause(address)` on the manager): CS 3.3 links need a zero-argument getter on the obeying contract, which this form lacks, source https://raw.githubusercontent.com/lidofinance/circuit-breaker/main/src/CircuitBreaker.sol",
+   "needed_by": "pattern 25 (pausing-manager forms)",
+   "until_entered": "no registry-link edge is emitted; the target carries {pause, power-not-established} in gated_powers (Q-6)"
+  },
+  {
+   "id": "Q-10",
+   "item": "Probes `getPauser(address)` (template `$self`), `isPauserLive(address)`, `governanceToken()` as listed in this file's probes, interfaces confirmed at the URLs given. Read but not requested as probes because they name no controller: `getAfterSubmitDelay()`, `getAfterScheduleDelay()` (uint32 `Duration`, https://raw.githubusercontent.com/lidofinance/dual-governance/main/contracts/EmergencyProtectedTimelock.sol), `pauseDuration()` (https://raw.githubusercontent.com/lidofinance/circuit-breaker/main/src/CircuitBreaker.sol), `motionDuration()` (https://raw.githubusercontent.com/lidofinance/easy-track/master/contracts/MotionSettings.sol), `evmScriptExecutor()`, `getEVMScriptFactories()` (address[]) (https://raw.githubusercontent.com/lidofinance/easy-track/master/contracts/EasyTrack.sol, https://raw.githubusercontent.com/lidofinance/easy-track/master/contracts/EVMScriptFactoriesRegistry.sol), `easyTrack()` (https://raw.githubusercontent.com/lidofinance/easy-track/master/contracts/EVMScriptExecutor.sol)",
+   "needed_by": "patterns 25, 39",
+   "until_entered": "asserted (the holder -> target pause edge of pattern 25 keeps basis default and status asserted unless a simulated pause from the holder passes; the token-vote veto edge of pattern 39 stays asserted)"
+  },
+  {
+   "id": "Q-18",
+   "item": "Governor-table entries for pattern 39 (pack_a.GOVERNORS, the same form as pack_b.GOVERNORS for pattern 27): per runtime code hash of a motion contract that runs an objection vote, the verified-source URL with a recorded bytecode match and the getter whose answer is the voting token (`governanceToken()`, https://raw.githubusercontent.com/lidofinance/easy-track/master/contracts/EasyTrack.sol). To be confirmed from that source for each entry: an objection by the token's holders can stop a motion, and nothing but that vote decides it (lead's ruling 14).",
+   "needed_by": "pattern 39 (pack ruling 14)",
+   "until_entered": "no token-vote node and no veto edge; the motion contract is a contract node, not-resolved with rule-not-established"
+  }
+ ]
+}

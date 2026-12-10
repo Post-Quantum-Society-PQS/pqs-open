@@ -1,0 +1,204 @@
+{
+ "format": "x01-requests-1",
+ "package": "S06e",
+ "probes": [
+  {
+   "signature": "signers(uint256)",
+   "selector": "0x2079fb9a",
+   "kind": "getter",
+   "default_power": "acts-as",
+   "probe": "field",
+   "field": "members",
+   "node_kinds": [
+    "multisig"
+   ],
+   "source": "https://raw.githubusercontent.com/BitGo/eth-multisig-v2/master/contracts/WalletSimple.sol",
+   "note": "public address[] of exactly three signers; read for i = 0..3, the fourth reverts (index pattern 16). Not in the v4 wallet, which keeps mapping(address => bool) signers: https://raw.githubusercontent.com/BitGo/eth-multisig-v4/master/contracts/WalletSimple.sol"
+  },
+  {
+   "signature": "authority()",
+   "selector": "0xbf7e214f",
+   "kind": "getter",
+   "default_power": "acts-as",
+   "probe": "field",
+   "field": [
+    "proposers",
+    "cancellers"
+   ],
+   "node_kinds": [
+    "timelock"
+   ],
+   "flavour": "dspause",
+   "source": "https://raw.githubusercontent.com/dapphub/ds-auth/master/src/auth.sol",
+   "note": "plot and drop are auth (owner, or authority.canCall); exec is open after the delay; setOwner/setAuthority/setDelay are `wait` (only the pause proxy): https://raw.githubusercontent.com/dapphub/ds-pause/master/src/pause.sol. Until entered the plain edge entry applies and the authority also gets an acts-as default edge that skips the delay (with power-not-established)"
+  },
+  {
+   "signature": "owner()",
+   "selector": "0x8da5cb5b",
+   "kind": "getter",
+   "default_power": "acts-as",
+   "probe": "field",
+   "field": [
+    "proposers",
+    "cancellers"
+   ],
+   "node_kinds": [
+    "timelock"
+   ],
+   "flavour": "dspause",
+   "source": "https://raw.githubusercontent.com/dapphub/ds-auth/master/src/auth.sol",
+   "note": "as authority() above"
+  },
+  {
+   "signature": "factory()",
+   "selector": "0xc45a0155",
+   "kind": "getter",
+   "default_power": "mint",
+   "probe": "edge",
+   "field": null,
+   "node_kinds": [
+    "contract"
+   ],
+   "source": "https://raw.githubusercontent.com/WrappedBTC/bitcoin-token-smart-contracts/master/ethereum/contracts/controller/Controller.sol",
+   "note": "the controller's mint(address,uint256) is onlyFactory"
+  },
+  {
+   "signature": "members()",
+   "selector": "0xbdd4d18d",
+   "kind": "getter",
+   "default_power": null,
+   "probe": "field",
+   "field": null,
+   "node_kinds": [
+    "contract"
+   ],
+   "source": "https://raw.githubusercontent.com/WrappedBTC/bitcoin-token-smart-contracts/master/ethereum/contracts/controller/Controller.sol",
+   "note": "names the members registry, which the pattern makes the merchants' 1-of-n quorum; it controls the controller only through the factory's all-of quorum, so no edge"
+  },
+  {
+   "signature": "custodian()",
+   "selector": "0x375b74c3",
+   "kind": "getter",
+   "default_power": null,
+   "probe": "field",
+   "field": "members",
+   "node_kinds": [
+    "quorum"
+   ],
+   "source": "https://raw.githubusercontent.com/WrappedBTC/bitcoin-token-smart-contracts/master/ethereum/contracts/factory/Members.sol",
+   "note": "read on the registry; fills the factory quorum's members. Its `at` is not the quorum it fills: X-01 decides the form"
+  },
+  {
+   "signature": "getMerchants()",
+   "selector": "0xe2d1800f",
+   "kind": "getter",
+   "returns": "address[]",
+   "default_power": null,
+   "probe": "field",
+   "field": "members",
+   "node_kinds": [
+    "quorum"
+   ],
+   "source": "https://raw.githubusercontent.com/WrappedBTC/bitcoin-token-smart-contracts/master/ethereum/contracts/factory/Members.sol",
+   "note": "the merchants' quorum members"
+  }
+ ],
+ "functions": [
+  {
+   "signature": "setCustodian(address)",
+   "selector": "0x403f3731",
+   "power": "grant-roles",
+   "args": [
+    "$dead"
+   ],
+   "alternates": [],
+   "source": "https://raw.githubusercontent.com/WrappedBTC/bitcoin-token-smart-contracts/master/ethereum/contracts/factory/Members.sol",
+   "note": "onlyOwner, returns bool"
+  },
+  {
+   "signature": "addMerchant(address)",
+   "selector": "0xbf76c0ef",
+   "power": "grant-roles",
+   "args": [
+    "$dead"
+   ],
+   "alternates": [
+    {
+     "signature": "removeMerchant(address)",
+     "selector": "0x133adab6",
+     "args": [
+      "$dead"
+     ]
+    }
+   ],
+   "source": "https://raw.githubusercontent.com/WrappedBTC/bitcoin-token-smart-contracts/master/ethereum/contracts/factory/Members.sol",
+   "note": "onlyOwner, returns bool"
+  },
+  {
+   "signature": "exec(address,bytes)",
+   "selector": "0xbe6002c2",
+   "power": "acts-as",
+   "args": null,
+   "alternates": [],
+   "source": "https://raw.githubusercontent.com/dapphub/ds-pause/master/src/pause.sol",
+   "note": "DSPauseProxy.exec, auth = msg.sender == owner (the pause). Not used by this pack; the pause -> proxy edge otherwise rests on owner() alone. Template left to X-01 (its body was not read)"
+  },
+  {
+   "signature": "activateSafeMode()",
+   "selector": "0xfc0f392d",
+   "power": "other-limited",
+   "args": [],
+   "alternates": [],
+   "source": "https://raw.githubusercontent.com/BitGo/eth-multisig-v2/master/contracts/WalletSimple.sol",
+   "note": "onlySigner: one signer alone switches the wallet to safe mode (sends only to signers). Lead's ruling 29: an other-limited edge per signer, via activateSafeMode(); until entered the edge asserts and the wallet is gated (other-limited, power-not-established)"
+  }
+ ],
+ "events": [
+  {
+   "signature": "LogNote(bytes4,address,bytes32,bytes32,bytes)",
+   "anonymous": true,
+   "topic0": "0x65fae35e00000000000000000000000000000000000000000000000000000000",
+   "for": "rely(address)",
+   "nominee_topic": 2,
+   "source": "https://raw.githubusercontent.com/makerdao/dss/1.2.0/src/lib.sol",
+   "note": "topic 0 is the selector left-aligned, topic 1 the caller, topic 2 calldata word 1 (the ward); deny is 0x9c52a7f1 left-aligned"
+  },
+  {
+   "signature": "Upgraded(address)",
+   "topic0": "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b",
+   "note": "read over the ward log range; more than one, or one outside the deployment block, makes the ward set incomplete (lead's rulings 17, 22)"
+  },
+  {
+   "signature": "BeaconUpgraded(address)",
+   "topic0": "0x1cf3b03a6cf19fa2baba4df148e9dcabedea7f8a5c07840e207e5c089be95d3e",
+   "note": "counts like Upgraded (lead's rulings 22, 25)"
+  }
+ ],
+ "requests": [
+  {
+   "id": "Q-10",
+   "item": "The probe entries above: signers(uint256); authority() and owner() as dspause field probes; factory(), members(), custodian(), getMerchants()",
+   "needed_by": "patterns 16, 19, 30",
+   "until_entered": "signers, custodian and merchants fill node fields only; factory() gives an asserted edge (the factory's mint stands on a simulated mint); authority() and owner() on a pause also get acts-as default edges"
+  },
+  {
+   "id": "Q-11",
+   "item": "Dictionary entries setCustodian(address), addMerchant(address) (grant-roles) on the members registry; activateSafeMode() (other-limited) on a v2 wallet; exec(address,bytes) on a pause proxy",
+   "needed_by": "patterns 16, 30 (and 19's proxy)",
+   "until_entered": "not simulated on the registry; the safe-mode edge asserts and its wallet is gated (other-limited, power-not-established) under ruling 28"
+  },
+  {
+   "id": "Q-5",
+   "item": "Registry link (CS 3.3) for members() on a mint controller: getter members(), selector 0xbdd4d18d, power mint, exercised_by mint(address,uint256) through the factory's custodian and merchant checks, registry_power grant-roles (the registry owner's setCustodian/addMerchant replace or add the members checked at call time)",
+   "source": "https://raw.githubusercontent.com/WrappedBTC/bitcoin-token-smart-contracts/master/ethereum/contracts/factory/Members.sol",
+   "needed_by": "pattern 30",
+   "until_entered": "the controller is gated (mint, power-not-established) (lead's ruling 30)"
+  },
+  {
+   "id": "Q-19",
+   "item": "SOURCE_RULES entries for pack E (lead's rulings 6, 10, 29), each after a recorded bytecode match: (a) pattern 16, the v2 WalletSimple code hashes, threshold 2 (sendMultiSig, sendMultiSigToken: two signers); one-signer actions that only restrict the wallet (activateSafeMode, flushForwarderTokens) do not lower it (ruling 29). (b) pattern 30, the factory's code hash with rule all-of (merchant adds, custodian confirms), and the members registry's code hash with rule k-of-n, threshold 1 (onlyMerchant)",
+   "needed_by": "patterns 16, 30",
+   "until_entered": "the wallet and both quorums are not-resolved with rule-not-established"
+  }
+ ]
+}

@@ -1,0 +1,198 @@
+{
+ "eip155:1": [
+  {
+   "name": "chain-id",
+   "method": "eth_chainId",
+   "params": [],
+   "expect": {
+    "class": "value",
+    "value": "0x1",
+    "chain": true
+   }
+  },
+  {
+   "name": "block-number",
+   "method": "eth_blockNumber",
+   "params": [],
+   "expect": {
+    "class": "value",
+    "info": true
+   }
+  },
+  {
+   "name": "code-deposit-old",
+   "method": "eth_getCode",
+   "params": [
+    "0x00000000219ab540356cBB839Cbe05303d7705Fa",
+    "latest-2000"
+   ],
+   "expect": {
+    "class": "value",
+    "old_state": true
+   }
+  },
+  {
+   "name": "balance-deposit-old",
+   "method": "eth_getBalance",
+   "params": [
+    "0x00000000219ab540356cBB839Cbe05303d7705Fa",
+    "latest-2000"
+   ],
+   "expect": {
+    "class": "value",
+    "old_state": true
+   }
+  },
+  {
+   "name": "count-deposit-old",
+   "method": "eth_getStorageAt",
+   "params": [
+    "0x00000000219ab540356cBB839Cbe05303d7705Fa",
+    "0x20",
+    "latest-2000"
+   ],
+   "expect": {
+    "class": "value",
+    "old_state": true
+   }
+  },
+  {
+   "name": "call-no-code",
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0000000000000000000000000000000000000000",
+     "data": "0x"
+    },
+    "latest"
+   ],
+   "expect": {
+    "class": "value",
+    "value": "0x"
+   }
+  },
+  {
+   "name": "code-zero-old",
+   "method": "eth_getCode",
+   "params": [
+    "0x0000000000000000000000000000000000000000",
+    "0xf4240"
+   ],
+   "expect": {
+    "class": "value",
+    "value": "0x",
+    "info": true,
+    "agree": true
+   }
+  },
+  {
+   "name": "nonce-zero-old",
+   "method": "eth_getTransactionCount",
+   "params": [
+    "0x0000000000000000000000000000000000000000",
+    "0xf4240"
+   ],
+   "expect": {
+    "class": "value",
+    "value": "0x0",
+    "info": true,
+    "agree": true
+   }
+  },
+  {
+   "name": "genesis",
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x0",
+    false
+   ],
+   "expect": {
+    "class": "value",
+    "object": {
+     "hash": "0xd4e56740f876aef8c010b86a40d5f56745a118d0906a34e69aec8c0db1cb8fa3",
+     "number": "0x0"
+    },
+    "agree": true
+   }
+  },
+  {
+   "name": "future-block",
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0000000000000000000000000000000000000000",
+     "data": "0x"
+    },
+    "0xffffffffff"
+   ],
+   "expect": {
+    "class": "error"
+   }
+  },
+  {
+   "name": "revert-with-data",
+   "source": "DAI. makerdao/dss src/dai.sol: require(balanceOf[src] >= wad, \"Dai/insufficient-balance\"); read on a public page on 8 December. Limit: confirmed in the repository (0.6 source, altered from production), not byte for byte for the deployed 0.5.12 code.",
+   "data_rule": "data = selector of transfer(address,uint256) (classify.sel, the project's keccak) + the address 0x...01 as 32 bytes + 32 bytes of ff (the largest uint256): a transfer far above any balance",
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b175474e89094c44da98b954eedeac495271d0f",
+     "data": "0xa9059cbb0000000000000000000000000000000000000000000000000000000000000001ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    "latest"
+   ],
+   "expect": {
+    "class": "revert",
+    "data": "some"
+   }
+  },
+  {
+   "name": "revert-empty",
+   "source": "WETH9. gnosis/canonical-weth WETH9.sol: require(balanceOf[src] >= wad); (no reason, so empty revert data); read on a public page on 8 December. Limit: the line is confirmed in the repository; the deployed bytecode was not compared.",
+   "data_rule": "data = selector of transfer(address,uint256) (classify.sel, the project's keccak) + the address 0x...01 as 32 bytes + 32 bytes of ff (the largest uint256): a transfer far above any balance",
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "data": "0xa9059cbb0000000000000000000000000000000000000000000000000000000000000001ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    "latest"
+   ],
+   "expect": {
+    "class": "revert",
+    "data": "empty"
+   }
+  },
+  {
+   "name": "batch",
+   "batch": [
+    {
+     "method": "eth_chainId",
+     "params": []
+    },
+    {
+     "method": "eth_getBlockByNumber",
+     "params": [
+      "0x0",
+      false
+     ]
+    }
+   ],
+   "expect": [
+    {
+     "class": "value",
+     "value": "0x1",
+     "chain": true
+    },
+    {
+     "class": "value",
+     "object": {
+      "hash": "0xd4e56740f876aef8c010b86a40d5f56745a118d0906a34e69aec8c0db1cb8fa3",
+      "number": "0x0"
+     },
+     "agree": true
+    }
+   ]
+  }
+ ]
+}

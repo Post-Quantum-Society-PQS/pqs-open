@@ -1,0 +1,15 @@
+{
+ "format": "x01-requests-1",
+ "package": "S03a",
+ "probes": [],
+ "functions": [],
+ "events": [],
+ "requests": [
+  {
+   "id": "Q-1",
+   "item": "probes.json functions has no entry with power `parameter` (nor `move-funds`, `veto`, `other-limited`). AT-T1's case 'a role named admin whose only passing function is a fee setter gets parameter' cannot be established outside tests until such entries exist, each with an argument template, confirmed from published source.",
+   "needed_by": "AT-T1 (S03a test_admin_named_role_is_parameter uses a made-up setFee(uint256) in a test-only spec copy)",
+   "until_entered": "no simulated edge for those powers; the default edge stays as it is"
+  }
+ ]
+}

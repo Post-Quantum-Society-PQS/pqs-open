@@ -1,0 +1,33 @@
+{
+ "format": "x01-requests-1",
+ "package": "S07a",
+ "probes": [],
+ "functions": [],
+ "events": [],
+ "requests": [
+  {
+   "id": "Q-7",
+   "item": "Settled in CS 1.1, 1.3, 4.2 (module_guard_status; a module guard not analysed puts guard-not-analysed on every edge that acts through a module of that wallet). Nothing to enter. S07a reads the module guard from slot 0xb104e0b93118902c651344349b610029d694cfdec91c589c91ebafbcd0289947 on VERSION 1.5.0 only (confirmed in https://raw.githubusercontent.com/safe-global/safe-smart-account/v1.5.0/contracts/base/ModuleManager.sol, MODULE_GUARD_STORAGE_SLOT); earlier versions have none (status none); an unknown version leaves the field out, which CS ruling 26 reads as not-analysed.",
+   "needed_by": "patterns 11, 12, 13",
+   "until_entered": "-"
+  },
+  {
+   "id": "Q-8",
+   "item": "Module catalogue entries (CS 3.4). Interfaces confirmed from published source (read-only, 7 December 2026): deputy-pause: `deputy` (public address), `superchainConfig()` returns the contract it pauses, pause goes through the Safe's execTransactionFromModuleReturnData to SuperchainConfig.pause(address); `pauseExpiry()` is a view on SuperchainConfig, not on the module (https://raw.githubusercontent.com/ethereum-optimism/optimism/develop/packages/contracts-bedrock/src/safe/DeputyPauseModule.sol, .../src/L1/SuperchainConfig.sol). liveness: `fallbackOwner()`, `livenessInterval()`, `safe()` (.../src/safe/LivenessModule.sol). allowance: delegates only by `getDelegates(address safe,uint48 start,uint8 pageSize)` returning (address[], uint48 next), amounts by `getTokenAllowance(address,address,address)` (https://raw.githubusercontent.com/safe-global/safe-modules/main/modules/allowances/contracts/AllowanceModule.sol). delay: `txCooldown`, `txExpiration` public uints; the modules enabled on the modifier (https://raw.githubusercontent.com/gnosisguild/zodiac-modifier-delay/main/contracts/Delay.sol). Code hashes per type from a published deployment record were NOT read. Entry shape S07a reads (please fix it in modules.json's schema): edges[] = {from_getter: zero-argument getter on the module returning the controller, to: \"$safe\" or a zero-argument getter on the module returning the target, power, bound: null or {kind, unit, value | value_getter, value_on: module|to}, condition: absent, null or {kind, seconds | seconds_getter, seconds_on: module|to}}. Proposed: deputy-pause = {from_getter deputy(), to superchainConfig(), power pause, bound {kind duration?, unit, value_getter pauseExpiry(), value_on to}}; liveness = {from_getter fallbackOwner(), to $safe, power acts-as, condition {kind inactivity, seconds_getter livenessInterval()}}. allowance and delay cannot be written in this shape (a paginated getter with arguments; a list of modules on the modifier with a delay): they need a new shape and code in a later package.",
+   "needed_by": "patterns 11, 40",
+   "until_entered": "the module is unknown (pattern 12): module node not-resolved module-not-analysed, module -> Safe acts-as standard; results through the wallet are at most"
+  },
+  {
+   "id": "Q-16",
+   "item": "Proposed new id (the lead renumbers if taken). A list of Safe singleton (master copy) code hashes per published version, from the published deployment records, so that a wallet is read as a Safe only when the singleton its proxy points to (storage slot 0) is one of them. Today S07a identifies a Safe by getThreshold() and getOwners() answering plus VERSION() answering one of 1.0.0, 1.1.1, 1.2.0, 1.3.0, 1.4.1, 1.5.0; any other VERSION, or none, makes the node not-resolved unknown-interface. A fork that answers a known VERSION is read as that version.",
+   "needed_by": "pattern 10",
+   "until_entered": "Safe identified by getters and VERSION only; the residual risk is a modified singleton that answers a known VERSION"
+  },
+  {
+   "id": "Q-17",
+   "item": "Code hashes of the official Safe fallback handlers per version (e.g. the compatibility fallback handler of 1.3.0, 1.4.1, 1.5.0), each with the URL of the published deployment record it was taken from. Why: from 1.3.0 a Safe has no isValidSignature of its own (present in v1.2.0 GnosisSafe.sol, absent in v1.3.0 GnosisSafe.sol and v1.4.1/v1.5.0 Safe.sol); checkNSignatures calls ISignatureValidator(owner).isValidSignature on a contract owner for a v = 0 part, which on a Safe reaches its fallback handler (v1.3.0 contracts/handler/CompatibilityFallbackHandler.sol). Sources: https://raw.githubusercontent.com/safe-global/safe-smart-account/<tag>/contracts/GnosisSafe.sol (v1.2.0, v1.3.0), .../Safe.sol (v1.4.1, v1.5.0). No hash was read or guessed; safe.KNOWN_HANDLERS is empty.",
+   "needed_by": "pattern 14 (lead's ruling 2, 7 December 14:43)",
+   "until_entered": "a member Safe of version 1.3.0 or later whose fallback handler is set is not-resolved with module-not-analysed; results through it are at most"
+  }
+ ]
+}

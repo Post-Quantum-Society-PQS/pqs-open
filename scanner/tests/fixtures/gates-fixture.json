@@ -1,0 +1,12 @@
+{
+  "control": "control-1",
+  "count": 1,
+  "items": [
+    {
+      "chain": "eip155:1",
+      "logic": "0x000000000000000000000000000000000000ff01",
+      "code_hash": "0x28fcf72d3cab76a2451e32c9eaebeeceeefef44c4aae9f74171c19058d0e978e",
+      "logic_code_hash": "0xbd0589c48b2f7bd424fa72353a23ae640f8ec631ba1bfc9315f079fdbdb6a8a9"
+    }
+  ]
+}

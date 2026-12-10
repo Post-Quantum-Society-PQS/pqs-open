@@ -1,0 +1,44 @@
+[
+ {
+  "row_id": "toy-a",
+  "name": "Toy Alpha Coin (Toy Alpha Labs)",
+  "category": "stablecoin",
+  "target": "eip155:1:0x3131313131313131313131313131313131313131",
+  "address_source": "https://docs.toy-a.test/addresses (made up)",
+  "doc_urls": [
+   "https://docs.toy-a.test/contracts"
+  ],
+  "web_domains": [
+   "docs.toy-a.test",
+   "explorer.toy.test"
+  ]
+ },
+ {
+  "row_id": "toy-b",
+  "name": "Toy Beta Coin (Toy Beta Labs)",
+  "category": "wrapped/staked ETH",
+  "target": "eip155:1:0x4141414141414141414141414141414141414141",
+  "address_source": "https://docs.toy-b.test/addresses (made up)",
+  "doc_urls": [
+   "https://docs.toy-b.test/contracts"
+  ],
+  "web_domains": [
+   "docs.toy-b.test",
+   "explorer.toy.test"
+  ]
+ },
+ {
+  "row_id": "toy-c",
+  "name": "Toy Gamma Coin (Toy Gamma Labs)",
+  "category": "lending/exchange",
+  "target": "eip155:1:0x5151515151515151515151515151515151515151",
+  "address_source": "https://docs.toy-c.test/addresses (made up)",
+  "doc_urls": [
+   "https://docs.toy-c.test/contracts"
+  ],
+  "web_domains": [
+   "docs.toy-c.test",
+   "explorer.toy.test"
+  ]
+ }
+]
