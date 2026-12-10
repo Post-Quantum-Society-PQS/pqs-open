@@ -14,14 +14,16 @@ project's own AI agents; no person and no outside auditor has checked it.
   lists every change of substance in its last section, "Amendments since the first freeze". Its frozen hash is in
   `docs/release/release-two-method.frozen.sha256`, which ships here; `shasum -a 256 -c` on it prints OK.
 
-## 2. Open finding
+## 2. The check at the end of a run
 
-It is low. It does not change what a reading reads or writes.
+Two limits, both low. Neither changes what a reading reads or writes.
 
-- **One failed batch at the end voids every group.** At the end of a run, each group's block hash is asked again in
-  batches. If one batch gets no answer, every group counts as "could not be checked", including groups whose
-  batches did answer. This fails toward doubt, never toward a better figure, but it can throw away a whole run's
-  work.
+- **A failed part at the end voids that part's groups.** At the end of a run, each group's block hash is asked
+  again, of both readings' hosts, in parts of 40 blocks. If one part gets no answer, the groups in it count as
+  "could not be checked"; groups in parts that answered keep their check. This fails toward doubt, never toward a
+  better figure.
+- **A smaller batch size voids a whole part.** When a host has named a smaller batch size, a part of 40 is split
+  further, and one unanswered piece voids the whole part.
 
 ## 3. What public nodes could not carry
 
@@ -141,6 +143,10 @@ the test process instead.
 ## 9. What was not checked
 
 - The tests ran on macOS with Python 3.14.7 only. No other system or Python version was tried.
+- **One test errored once, and why is not known.** In one full run of the project's tests on a loaded machine,
+  `tests/test_GROUPS_tester.py`, `SumT.test_a_verdict_that_is_not_exactly_read_never_counts`, sub-case `v=''`,
+  ended in an error. The error text was not kept. It passed in every run since: four runs of its file and one full
+  run of the suite.
 - **The rulebook is reached through a symbolic link**, `spec/control` → `../../control-spec`. A checkout without
   symbolic links, such as Windows without git's `core.symlinks`, cannot find the rulebook, and the scanner and the
   tests fail. The fix is to enable symbolic links and check out again, or to copy `control-spec/` to

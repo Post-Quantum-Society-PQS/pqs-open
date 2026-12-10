@@ -59,7 +59,8 @@ written, and no file's bytes differ from the project's:
 | `tools/accepted.sha256` | the list of files the run driver checks before it reads and the totals check before they add up |
 | `docs/release/` | the method note, the record of its frozen hash, and the run plan |
 | `spec/control` | a link to `../../control-spec`, the published rulebook (see below) |
-| `KNOWN-ISSUES.md` | what is open, the limits met on public nodes, what was not checked, what an outside audit should cover |
+| `RUNNING-ONE-CONTRACT.md` | the commands to scan one contract, and how to read the result |
+| `KNOWN-ISSUES.md` | the limits, those met on public nodes among them, what was not checked, what an outside audit should cover |
 | `THIRD-PARTY.md` | third-party values and the public addresses the code uses as fixed points |
 | `SECURITY.md`, `CONTRIBUTING.md` | how to report a security problem; how to propose a change |
 | `LICENSE`, `LICENSE-docs` | licences |
@@ -117,21 +118,13 @@ shasum -a 256 -c tools/accepted.sha256
 `tests/` took 31 to 38 minutes on the machine it was written on. It is not to be run in parallel with other heavy jobs on
 a small machine.
 
-The full runs below were made on this folder as it was one change earlier, before the run plan's opening lines were
-brought up to date (its status and its line on the pilot reads). That change touched
-`docs/release/first-live-run-plan.md`, its line in `tools/accepted.sha256`, `MANIFEST.sha256` and this README, and no
-other file. On macOS with Python 3.14.7, in a checkout of the repository with the folder added, the full runs on that
-earlier state ended:
+On macOS with Python 3.14.7, in a checkout of the repository with this folder added, the runs ended as below. They
+were made on this folder before this README was given their figures; apart from this README and `MANIFEST.sha256`,
+which lists its hash, every file is the same.
 
 - `tools/nonet/test_nonet.py`: the guard reports itself active;
-- `tests/`: `Ran 1407 tests in 2292.531s`, `OK (skipped=9)`;
-- `exposure-scanner/`: `Ran 426 tests in 50.172s`, `OK`;
-- `shasum -c tools/accepted.sha256`: every line `OK`.
-
-On the folder as published, only the two tests that read the run plan and the method note were run again:
-
-- `tests/test_live_run_plan.py`: `Ran 12 tests in 143.589s`, `OK`;
-- `tests/test_note_freeze.py`: `Ran 2 tests in 0.001s`, `OK`;
+- `tests/`: `Ran 1408 tests in 2263.388s`, `OK (skipped=9)`;
+- `exposure-scanner/`: `Ran 426 tests in 54.770s`, `OK`;
 - `shasum -c` of `tools/accepted.sha256`, `docs/release/release-two-method.frozen.sha256` and `MANIFEST.sha256`:
   every line `OK`.
 
@@ -175,7 +168,8 @@ it and the tests that use it are what this release states about that rule.
 government that has said so. The scanner counts keys whose public key is on chain; it makes no claim about when or
 whether they could be broken.
 
-**Can I run it on my contract?** With `--live`, against public nodes, at your own risk and within their terms. Read
+**Can I run it on my contract?** Yes, with `--live`, against public nodes, at your own risk and within their terms.
+`RUNNING-ONE-CONTRACT.md` gives the commands, from a clean checkout, and how to read the result. Read
 `KNOWN-ISSUES.md` first: a figure from it is a floor, and public nodes often refuse or limit the reads it needs.
 Questions are welcome on the repository's issues page, https://github.com/Post-Quantum-Society-PQS/pqs-open/issues.
 

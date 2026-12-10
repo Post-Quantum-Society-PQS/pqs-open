@@ -593,6 +593,40 @@ class Driver(Base):
         code, err, doc = self.summed()
         self.assertEqual(self.verdicts(doc), [(1, "read"), (2, "void"), (3, "read")])
 
+    def test_8e_one_unanswered_part_at_the_end_voids_only_its_groups(self):
+        """KNOWN-ISSUES 2: the end check asks in parts of rpc.MAX_ITEMS blocks (2 here, so groups 1-2 and 3). No
+        set-a host answers the part holding group 3's block: group 3 alone is void; groups 1 and 2 keep their hashes
+        and count. The run's end reason and exit code are those the rules already give."""
+        blocks = []
+
+        def h(argv, args):
+            if reading(args) and reading(args).endswith("-1-a") and "--live" in args:
+                blocks.append(int(flag(args, "--block")))
+            if os.path.basename(argv[-1]) == "g003-1-b-replay" and argv[-3] == "compare":
+                p = mock.patch.object(rpc, "MAX_ITEMS", 2)     # from here on: the end check only
+                p.start()
+                self.addCleanup(p.stop)
+        self.seam.after.append(h)
+        for u in rpc.chosen(rpc.ENDPOINTS, OPS_A.split(",")):
+            def down(payload, real=x3.SERVE[net.host(u)]):
+                if len(self.lines("after")) == 3 and any(x["method"] == "eth_getBlockByNumber" and
+                                                         x["params"][0] == hex(blocks[2]) for x in payload):
+                    return x3.item_error(-32000, "not served")(payload)
+                return real(payload)
+            x3.SERVE[net.host(u)] = down
+        self.assertEqual(self.drive(), 0)
+        self.assertEqual([a["verdict"] for a in self.lines("after")], ["read"] * 3)
+        end = self.journal()[-1]
+        self.assertEqual(end["why"], "all groups")
+        self.assertEqual([(e["group"], e["a"], e["b"]) for e in end["finality"]],
+                         [(1, bhash(blocks[0]), bhash(blocks[0])), (2, bhash(blocks[1]), bhash(blocks[1])),
+                          (3, None, bhash(blocks[2]))])
+        self.assertIn("all groups: groups 3 not re-checked, void", self.printed)
+        self.assertIn("run ended: all groups; 3 of 3 groups read", self.printed)
+        code, err, doc = self.summed()
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.verdicts(doc), [(1, "read"), (2, "read"), (3, "void")])
+
     def test_8d_no_end_line_or_a_torn_one(self):
         """13 F1: finality is shown, never inferred from silence."""
         self.assertEqual(self.drive(), 0)

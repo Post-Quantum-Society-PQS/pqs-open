@@ -183,10 +183,14 @@ class Driver:
         return got
 
     def hashes(self, blocks):
-        """{set: [block hash or None, per block]}, one batch from each set's first host."""
+        """{set: [block hash or None, per block]}, asked of each set in parts of rpc.MAX_ITEMS blocks, the size _send
+        splits by (KNOWN-ISSUES 2): a part with no answer leaves only its own blocks None."""
         out = {}
         for x in "ab":
-            got = self.ask(x, [("eth_getBlockByNumber", [hex(n), False]) for n in blocks]) or [None] * len(blocks)
+            got = []
+            for i in range(0, len(blocks), rpc.MAX_ITEMS):
+                part = blocks[i:i + rpc.MAX_ITEMS]
+                got += self.ask(x, [("eth_getBlockByNumber", [hex(n), False]) for n in part]) or [None] * len(part)
             out[x] = [h["hash"] if isinstance(h, dict) and h.get("number") == hex(n) and isinstance(h.get("hash"), str)
                       and h["hash"] else None for h, n in zip(got, blocks)]
         return out
