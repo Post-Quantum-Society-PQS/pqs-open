@@ -54,6 +54,7 @@ _dropped = {}                       # X-CANARY: host -> why, a host whose canary
                                     # DOWN_AFTER times in a row, or rpc.py's method not served
 DOWN_AFTER = 3                      # requests in a row with no HTTP answer after which a host is dropped
 _down = collections.Counter()       # per host: requests in a row with no HTTP answer
+_held = None                        # hold() to release(): any HTTP answer, any miss, the drops kept back, _down before
 _lock = threading.Lock()
 _clock = time.monotonic             # short readings: a module attribute, so tests replace it
 _deadline = None                    # --max-seconds: no request leaves at or after this _clock() value (live runs only)
@@ -63,6 +64,10 @@ _CHUNK = 1 << 16
 
 class NetError(Exception):
     pass
+
+
+class Off(NetError):
+    """A request refused because this process may send none (live reads off, or no request log): no host was asked."""
 
 
 class Stopped(NetError):
@@ -131,8 +136,32 @@ def drop(h, why):
 
 
 def is_out(h):
-    """Limited or dropped: never asked again."""
-    return _hkey(h) in _limited or _hkey(h) in _dropped
+    """Limited or dropped (or due a drop that hold() keeps back): never asked again."""
+    return _hkey(h) in _limited or _hkey(h) in _dropped or _held is not None and _hkey(h) in _held["drops"]
+
+
+def hold():
+    """Until release(): note whether any host gives an HTTP answer, and keep back the drops for no answer (such a
+    host is out meanwhile, as if dropped). r2run.py holds its own asks: no answer from any host is this machine's
+    connection, not the hosts'."""
+    global _held
+    with _lock:
+        _held = {"answered": False, "missed": False, "drops": {}, "down": _down.copy()}
+
+
+def release():
+    """-> True when the held requests got no HTTP answer from any host: then they count for no host (no drop, each
+    host's run of misses as before the hold). Else the drops kept back are made now, as without the hold."""
+    global _held
+    with _lock:
+        held, _held = _held, None
+        outage = held["missed"] and not held["answered"]
+        if outage:
+            _down.clear()
+            _down.update(held["down"])
+    for h, why in ({} if outage else held["drops"]).items():
+        drop(h, why)
+    return outage
 
 
 def counts():
@@ -322,6 +351,11 @@ def _answered(h, yes, why=""):
     with _lock:
         _down[key] = 0 if yes else _down[key] + 1
         n = _down[key]
+        if _held is not None:
+            _held["answered" if yes else "missed"] = True
+            if _live and n >= DOWN_AFTER:
+                _held["drops"].setdefault(key, "no HTTP answer %d times in a row (%s)" % (n, why))
+            return
     if _live and n >= DOWN_AFTER:
         drop(h, "no HTTP answer %d times in a row (%s)" % (n, why))
 
@@ -404,7 +438,7 @@ def log_request(h, method, path, detail=""):
     """The line before a request leaves; its id for log_outcome. NetError (nothing may be sent) if not written.
     path None: no path field (JSON-RPC: the key sits in the path)."""
     if LOG is None:
-        raise NetError("%s: no request log, no request sent" % h)
+        raise Off("%s: no request log, no request sent" % h)
     key = _hkey(h)
     with _lock:                             # one section: check, line and count, so no two threads pass together
         if _live and _stopped is None and key not in _limited and key not in _dropped and (
@@ -445,7 +479,7 @@ def _open(url, data, headers, timeout):
     # Off by default: every caller routes through here, so a test or a tool run cannot reach a public host by
     # accident. Only allow_live() or a test's fake https handler that declares `no_socket = True` lets it through.
     if not _allowed(h):
-        raise NetError("%s: live reads are off, no request sent (an operator run passes --live LOG)" % h)
+        raise Off("%s: live reads are off, no request sent (an operator run passes --live LOG)" % h)
     rid = None
     if h not in LOOPBACK:
         # A POST (JSON-RPC) line has no path: RPC endpoints carry their key there. A GET (block explorers) keeps it,

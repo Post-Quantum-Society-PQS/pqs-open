@@ -394,7 +394,7 @@ class DriverT(TG.Base):
         self.limit_reading_a({1, 2, 3})
         self.assertEqual(self.drive(), 1)
         self.assertEqual(self.journal()[-1]["why"], "rate limit: one host limited in 3 readings")
-        self.assertEqual(self.journal()[-1]["finality"], [])
+        self.assertIsNone(self.journal()[-1]["finality"])
 
     def stray(self, where):
         """Group 2 attempt 1: both readings stop with no row (a planted ceiling); then one file is put in reading

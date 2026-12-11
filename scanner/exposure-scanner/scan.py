@@ -1014,7 +1014,21 @@ def main_control1(args, chain=None, others=None, packs_dir=None):
             print("refused: no endpoints for %s" % ref)
             return 1
         inner = Rpc(endpoints=urls[0], log=log, main=True)
-    block = args.block if args.block is not None else inner.pin_block()[0]
+    try:      # every chain read at one block names its newest block, before the run folder exists: exit 3 if none does
+        block = args.block if args.block is not None else inner.pin_block()[0]
+        live = {} if offline else {c: ("latest" if getattr(o, "latest", False) else o.pin_block()[0], o) for c, o in
+                                   (others if others is not None else _others_live(main_id, log)).items()}
+    except RpcError:
+        if net.stopped():
+            print("run stopped: %s" % _clean(net.stopped()), file=sys.stderr)
+            return 1
+        if net.is_live():
+            print("no host answered when asked for the newest block, so nothing was read or written (the hosts tried "
+                  "are in the request log)", file=sys.stderr)
+        else:
+            print("live reads are off, so no host was asked and nothing was written; --live LOG turns them on "
+                  "(exposure-scanner/LIVE-READS.md)", file=sys.stderr)
+        return 3
     tape = Tape(ref, block, inner, fx)
     if offline:   # every chain a live run would read; one the fixtures lack fails as a missing read when asked
         wanted = {c: getattr(o, "latest", False) for c, o in others.items()} if others is not None else \
@@ -1032,9 +1046,7 @@ def main_control1(args, chain=None, others=None, packs_dir=None):
             built[c] = Tape(c, b, None, fx, latest=latest)
         others = built
     else:
-        others = {c: Tape(c, "latest" if getattr(o, "latest", False) else o.pin_block()[0], o, fx,
-                          latest=getattr(o, "latest", False))
-                  for c, o in (others if others is not None else _others_live(main_id, log)).items()}
+        others = {c: Tape(c, b, o, fx, latest=getattr(o, "latest", False)) for c, (b, o) in live.items()}
     others = dict(sorted(others.items()))
     tapes = [tape] + list(others.values())
 

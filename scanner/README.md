@@ -30,13 +30,13 @@ On top of that, it counts over a list of contracts, without naming any contract 
 ## What it is not
 
 - **Not audited.** The only reviews were done by the project's own AI agents. `KNOWN-ISSUES.md` lists what is
-  still open, what the public nodes it was tried on could not carry, and what an outside audit should cover.
+  still open, what the nodes it was tried on could not carry, and what an outside audit should cover.
 - **Not a result.** This folder holds no reading, no list of contracts and no figure about any contract.
 - **Not a rating of any contract or project.** A figure from it is a floor: routes found by these rules, at one
   block. A contract can have routes the scanner does not see (`KNOWN-ISSUES.md`).
-- **Not a claim that elliptic-curve signatures are broken.** The project knows of no public evidence that they are.
-  The scanner shows where a public key is already on chain and how many such keys stand in front of a power; that
-  holds whether or not such a break ever comes.
+- **Not a claim that elliptic-curve signatures are broken.** As of 10 December 2026 the project knows of no public
+  evidence that they are. The scanner shows where a public key is already on chain and how many such keys stand in
+  front of a power; that holds whether or not such a break is real.
 
 ## Layout
 
@@ -60,7 +60,7 @@ written, and no file's bytes differ from the project's:
 | `docs/release/` | the method note, the record of its frozen hash, and the run plan |
 | `spec/control` | a link to `../../control-spec`, the published rulebook (see below) |
 | `RUNNING-ONE-CONTRACT.md` | the commands to scan one contract, and how to read the result |
-| `KNOWN-ISSUES.md` | the limits, those met on public nodes among them, what was not checked, what an outside audit should cover |
+| `KNOWN-ISSUES.md` | the limits, those met on the nodes tried among them, what was not checked, what an outside audit should cover |
 | `THIRD-PARTY.md` | third-party values and the public addresses the code uses as fixed points |
 | `SECURITY.md`, `CONTRIBUTING.md` | how to report a security problem; how to propose a change |
 | `LICENSE`, `LICENSE-docs` | licences |
@@ -115,7 +115,7 @@ cd exposure-scanner && python3 -B -m unittest discover -s . -p 'test_*.py'
 shasum -a 256 -c tools/accepted.sha256
 ```
 
-`tests/` took 31 to 38 minutes on the machine it was written on. It is not to be run in parallel with other heavy jobs on
+`tests/` took 30 to 38 minutes on the machine it was written on. It is not to be run in parallel with other heavy jobs on
 a small machine.
 
 On macOS with Python 3.14.7, in a checkout of the repository with this folder added, the runs ended as below. They
@@ -123,8 +123,8 @@ were made on this folder before this README was given their figures; apart from 
 which lists its hash, every file is the same.
 
 - `tools/nonet/test_nonet.py`: the guard reports itself active;
-- `tests/`: `Ran 1408 tests in 2263.388s`, `OK (skipped=9)`;
-- `exposure-scanner/`: `Ran 426 tests in 54.770s`, `OK`;
+- `tests/`: `Ran 1447 tests in 2555.808s`, `OK (skipped=9)`;
+- `exposure-scanner/`: `Ran 428 tests in 47.633s`, `OK`;
 - `shasum -c` of `tools/accepted.sha256`, `docs/release/release-two-method.frozen.sha256` and `MANIFEST.sha256`:
   every line `OK`.
 
@@ -164,9 +164,20 @@ it and the tests that use it are what this release states about that rule.
 
 ## Questions
 
-**Is elliptic-curve cryptography broken?** The project knows of no public evidence that it is, and of no lab or
-government that has said so. The scanner counts keys whose public key is on chain; it makes no claim about when or
-whether they could be broken.
+**Is elliptic-curve cryptography broken?** As of 10 December 2026 the project knows of no public evidence that it is: no
+recovered key and no forged signature has been shown in public. On 2 December 2026 US agencies said that American
+companies working on advanced AI had disclosed discoveries that affect the security of some cryptography currently in
+use, and that these are no immediate and widespread threat; on 5 December two AI labs said they had found such
+weaknesses. None of these statements named an algorithm. An NSA advisory from the same week, as other pages quote it,
+tells operators of national security systems to check for algorithms outside its approved suite and lists among them
+elliptic curves other than P-384 and P-521; as quoted, it does not say that any algorithm is broken. The project has not
+read the advisory itself. On 6 December the Ethereum Foundation said that one curve, BN254, which is used for proofs and
+not for account signatures, should be treated as insecure. Sources:
+https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities ,
+https://www.anthropic.com/news/joint-statement-cryptography ,
+https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html (quotes the
+advisory), https://blog.ethereum.org/2026/12/06/bn254-security-warning . The scanner counts keys whose public key is on
+chain; it makes no claim about when or whether they could be broken.
 
 **Can I run it on my contract?** Yes, with `--live`, against public nodes, at your own risk and within their terms.
 `RUNNING-ONE-CONTRACT.md` gives the commands, from a clean checkout, and how to read the result. Read

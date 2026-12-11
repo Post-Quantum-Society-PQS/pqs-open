@@ -159,11 +159,18 @@ owner of a multisig wallet that has executed transactions, whose signature is li
 - Line D: routes found that need a token vote, or hash-based signatures, besides keys. Such a route counts only when
   its figure, and the listed entry itself, rest on no outside auditor's word and name no burn or zero address. These
   may overlap Table A.
-- Line E: "For Q contracts a route may exist but none could be stated. For F contracts no route was found by these
-  rules. Of these, W name a burn or zero address as a holder." "No route found" never means "no admin".
+- Line E: "For Q contracts a route may exist but none could be stated; C of them are minimal proxies (EIP-1167) of
+  other contracts' code. For F contracts no route was found by these rules. Of these, W name a burn or zero address
+  as a holder." "No route found" never means "no admin". C counts the contracts in "none could be stated" whose
+  own code is a minimal proxy, and only where both readings found it so; a contract whose readings differ on it
+  could not be checked. When Q is 0 the clause on C is left out.
 - Line R: how many contracts in Table A and line E had a failed read: in Table A a route with fewer keys may be hidden,
   in line E a route may exist that was not found.
 - Could not be checked: a count, with "two readings differed" shown beside it.
+- Pauses: when the run paused (section 6), one sentence says how often ("once" or "N times") and before which
+  groups: "The run paused N times while no host of either operator set answered, before groups G: it waited and
+  asked again. A pause changes when a group is read, not what counts." It counts no contract, and is left out when
+  the run did not pause.
 
 Every row is in exactly one of: Table A, routes that need more than keys, line E, could not be checked.
 
@@ -203,14 +210,28 @@ every row as could not be checked, and the other groups are unaffected. A group 
 read once more, automatically, at a new block, unless no newest block was found for it; the earlier attempt is
 recorded. A group where rows were written is never read
 again. After a reading in which a host asked us to slow down, the run waits {RATE_WAIT} s before the next group;
-after three such readings from one host the run ends. The run also ends before a group that could pass the run's
-request ceiling ({CEIL_RUN}) or its time window ({WINDOW}); when a replay does not reproduce its reading; when a
-reading's request log does not match its request count; and when a scanner file has changed. Groups not reached
-count as could not be checked. When the operator stops the run, each group already read gets its end-of-run block
-check like any other and still counts if its block hash is unchanged; when the run ends because a host asked us to
-slow down three times or no driver host is left, no further request is sent; when it ends before a group because of
-its request ceiling or window, the end-of-run block check is still made within the reserve kept for it. A group whose
-end check was not made counts as could not be checked.
+after three such readings from one host the run ends. When no host of either operator set gives any HTTP answer to the
+driver's ask for a group's newest block, the connection of the machine running the run is down, not the hosts: the run
+pauses, recorded in its journal, asks again every {RATE_WAIT} s, and goes on with that group when a host answers. While
+it pauses, no host is dropped for not answering, any answer ends the pause (a host that asks us to slow down counts as
+before), its requests count toward the run's request ceiling, and the run ends during it only by its request ceiling,
+its window, a changed scanner file or the operator's stop. A group being read when the connection drops fails or is
+voided by these rules, and the next group's ask then pauses. A pause changes when a group is read, not how it counts.
+The run also ends before a group that could pass the run's request ceiling ({CEIL_RUN}) or its time window ({WINDOW});
+when a replay does not reproduce its reading; when a reading's request log does not match its request count; and when a
+scanner file has changed. Groups not reached count as could not be checked. When the operator stops the run (an
+interrupt, or SIGTERM or SIGHUP, which a closed terminal sends), each group already read gets its end-of-run block check
+like any other and still counts if its block hash is unchanged; when the run ends because a host asked us to slow down
+three times or no driver host is left, the driver sends no further request; when it ends before a group because of its
+request ceiling or window, the end-of-run block check is still made within the reserve kept for it. When the driver ends
+without the end-of-run block check (it was killed, the machine lost power, the run ended by a rate limit or with no
+driver host left, or no host of either set answered the check), the operator makes it with `r2run.py end`, through the
+same code, within the run's request ceiling and its window counted from the run's start, and asks no host that asked us
+to slow down. It reads no row. It is refused while the driver or any of its readings still runs, once the check is made,
+and when the row file, plan, accepted list, scanner files or hosts are not the run's own. It is all or nothing: unless
+both operator sets answer for every group read, nothing is recorded and it is made again. A group read before the driver
+ended then counts as if the check had been made at the end of the run; a group begun and not finished counts as could
+not be checked and is never read again. A group whose end check was not made counts as could not be checked.
 
 Ceilings per reading in the pilot (one group of 10): 4,000 requests, at most 3,000 per host, and 1,176 s, the state
 window; the pilot run's window is 10,800 s.
@@ -274,6 +295,12 @@ the go rule in the plan decides);
 - **A wallet that answers like one common multisig design is read as one**, with no tie to a known code hash. Every
   such wallet is marked as having a member list we cannot call complete, so its key count is shown as "at most" in the share
   tables wherever unlisted members could lower it; in Table A it is a floor like every figure. Where the same key is needed anyway, the plain count stands.
+- **Some contracts can only end in "a route may exist, but none could be stated".** When none of the scanner's
+  patterns reads a contract's controller, the contract is put in "no route found" only if the absence of every
+  controller is proven, which needs a reviewed entry for its code. Otherwise it is in "none could be stated". This
+  covers, for example, a multisig wallet that offers no list of its signers, a minimal proxy (EIP-1167) whose fixed
+  code is such a wallet, and a contract whose owner is held in a variable that no function returns. A minimal proxy
+  is never put in "no route found". Line E counts the minimal proxies apart; the other kinds are not told apart.
 - **Hand-written overrides skip the burn-address rule.** Release two uses no overrides.
 - **Routes that may be shown though they may not exist:**
   - a catalogued wallet module whose reads failed is given unbounded power, though its real power may be bounded;
@@ -377,6 +404,13 @@ change below was made after the pilots' output had been seen. Changes of substan
   `LIVE-READS.md`. Before: `r2.py` as accepted on 8 December, the design note and two reviews.
 - 2: the group size is 10, 5 or 2, set from the pilot's time by the rule in section 6, and the groups are fixed before
   the group reads start. Before: no rule for the size, and groups fixed before the first read.
+- 2: event-log reads are sent together too, once a host has accepted a block range for them: a log query of 199,999
+  blocks costs one request (two for a reading's first), where it cost 20. No sentence changed. Before: one log range
+  a request. Made after the first pilot through a keyed node, which served these reads and ran out of time.
+- 2: an eth_call that a node answers with exactly (-32000, "invalid opcode: INVALID"), a second node client's text
+  for an invalid opcode, is a failed call with no data, as the first client's (-32003, "EVM error: InvalidFEOpcode")
+  already was. Before: that text was no answer, so the call was asked of every host and failed. Made after the
+  second pilot through keyed nodes, where one reading's hosts gave this text and the reading ran out of time.
 - 2 and 3: the lag is 2 blocks, with its reason. Before: left blank.
 - 3 and 4: a route counts in line B's M only when both readings saw every key of it; line U counts the routes that only
   one reading saw fully exposed; when agreeing readings saw different keys, each line and share-table bucket goes the way
@@ -389,17 +423,35 @@ change below was made after the pilots' output had been seen. Changes of substan
   such an address.
 - 4: the share tables hold every row, and few rows are expected outside "not known" and "could not be checked".
   Before: few or no rows expected in them.
+- 4: line E also counts the contracts in "none could be stated" that are minimal proxies (EIP-1167) of another
+  contract's code, a fact both readings must agree on. Before: line E did not tell them apart. Made after an AI
+  model compared the rows of a pilot through keyed nodes with public explorers.
+- 4: the totals say, in one sentence, how often the run paused and before which groups. Before: no pause, so no
+  such sentence.
 - 6: a group where neither reading wrote rows is read once more, automatically, unless no newest block was found for
   it. Before: it may be read once more.
 - 6: the pilot's ceilings are 4,000 requests, 3,000 per host and 1,176 s per reading, in a run window of 10,800 s, and
   the full run's group size and ceilings come from the pilot by the rule written there. Before: the pilot's time a
   blank, and each full ceiling the pilot's figure × {GROUP_SIZE} / 10 × 3.
 - 6: a time bound stops new requests, and the driver stops a reading 120 s after it. Before: not stated.
+- 6: when no host of either operator set gives any HTTP answer to the driver's newest-block ask, the run pauses and asks
+  again every {RATE_WAIT} s; no host is dropped for it, and its requests count toward the run's ceiling. Before: such
+  misses dropped the driver's hosts, and the run ended with no driver host left.
+- 6: when the driver ends without the end-of-run block check (killed, ended by a rate limit or with no driver host left,
+  or no host answered the check), the check is made later with `r2run.py end`, within the run's ceiling and window, and
+  the groups read count as if it had been made at the end of the run. Before: every group of such a run counted as could
+  not be checked.
+- 6: the journal's end line records a check not made as null, and `r2.py sum` takes the check from the one `end_check`
+  line that `r2run.py end` writes after it. Before: an empty list, as for a check of no group.
+- 6: the operator's stop also comes by SIGHUP, which a closed terminal sends. Before: SIGHUP ended the driver with no
+  end line and no end check.
 - 6: the operator stops when more than 2 of the 10 pilot rows end "failed" or "read-failed", and for the pilot the
   plan's go rule decides. Before: more than 5% of pilot rows.
 - 7: limits added or widened: BNB Chain has no host check; a multisig count shown as "at most" in the share tables is a
   floor in Table A; the cases that put another chain in doubt for a whole reading are listed; the blank for the
   balance at N is gone.
+- 7: limits added: the kinds of contract that can only end in "a route may exist, but none could be stated" are
+  named. Made after an AI model compared the rows of a pilot through keyed nodes with public explorers.
 - 8: if `r2.py sum` refuses, there is no table, and nothing from that run is published. Before: not stated.
 - 8: the bar's base is the rows in Table A, in "only routes that need more than keys", or in line E "no route found by
   these rules", which are exclusive; line D is not part of it. Before: Table A, line D, or line E "no route found".

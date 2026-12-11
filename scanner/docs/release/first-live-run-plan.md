@@ -3,7 +3,8 @@
 Status: the owner has approved items 1 to 3 of part 8: the list source, read-only live reads and the pilot's
 ceilings. Item 4, the full reading's numbers, waits for a pilot that sizes it.
 
-The pilot rows have been read through public nodes, on 9 December 2026. No reading of the 500 has been made, no
+The pilot rows have been read through public nodes, on 9 December 2026, and since then through keyed nodes of two
+operators. No reading of the 500 has been made, no
 pilot row is counted and no pilot figure is published. Every command in this plan is either run offline against local fake
 nodes by `tests/test_live_run_plan.py`, in the order written here, or marked "not run" with the reason. That test
 fails if a command that is not marked is not run.
@@ -212,16 +213,27 @@ block was found for it; the earlier attempt is recorded. A group where rows were
 
 The driver, on its own:
 5. waits {RATE_WAIT} s before the next group after a reading in which a host asked us to slow down, and ends the run
-   after three such readings from one host;
-6. ends the run before a group that could pass the run's request ceiling ({CEIL_RUN}) or its time window ({WINDOW});
+   after three such readings from one host; and pauses when no host of either operator set gives any HTTP answer to its
+   ask for a group's newest block (the machine's own connection is down): it asks again every {RATE_WAIT} s, drops no
+   host for not answering, and goes on with that group when any host answers;
+6. ends the run before a group, or during a pause, when it could pass the run's request ceiling ({CEIL_RUN}) or its time
+   window ({WINDOW});
 7. ends the run when a replay does not reproduce its reading, when a reading's request log does not match its
    request count, or when a scanner file has changed.
 
-Groups not reached count as could not be checked. When the operator stops the run, each group already read gets its
-end-of-run block check like any other and still counts if its block hash is unchanged; when the run ends because a
-host asked us to slow down three times or no driver host is left, no further request is sent; when it ends before a
-group because of its request ceiling or window, the end-of-run block check is still made within the reserve kept for
-it. A group whose end check was not made counts as could not be checked.
+Groups not reached count as could not be checked. When the operator stops the run (an interrupt, or SIGTERM or SIGHUP,
+which a closed terminal sends), each group already read gets its end-of-run block check like any other and still counts
+if its block hash is unchanged; when the run ends because a host asked us to slow down three times or no driver host is
+left, the driver sends no further request; when it ends before a group because of its request ceiling or window, the
+end-of-run block check is still made within the reserve kept for it. When the driver ends without the end-of-run block
+check (it was killed, the machine lost power, the run ended by a rate limit or with no driver host left, or no host of
+either set answered the check), the operator makes it with `r2run.py end`, through the same code, within the run's
+request ceiling and its window counted from the run's start, and asks no host that asked us to slow down. It reads no
+row. It is refused while the driver or any of its readings still runs, once the check is made, and when the row file,
+plan, accepted list, scanner files or hosts are not the run's own. It is all or nothing: unless both operator sets
+answer for every group read, nothing is recorded and it is made again. A group read before the driver ended then counts
+as if the check had been made at the end of the run; a group begun and not finished counts as could not be checked and
+is never read again. A group whose end check was not made counts as could not be checked.
 
 The operator stops and does not go on when:
 8. a "live reads are off" or "request log not writable" refusal appears;
@@ -236,7 +248,7 @@ The operator stops and does not go on when:
 |---|---|
 | `scanner-version.txt` | {SCANNER_VERSION} |
 | `list.txt`, `list-pilot.txt`, `rows.json`, `rows-pilot.json` | the owner's list and the row files |
-| `pilot/`, `full/` | each driver run: `journal.jsonl`, `driver.log` (the driver's own requests), `rows-gNNN.json` (the group row files), `accepted.sha256` (a copy of the list) |
+| `pilot/`, `full/` | each driver run: `journal.jsonl`, `driver.log` (the driver's own requests), `rows-gNNN.json` (the group row files), `accepted.sha256` (a copy of the list), `r2run.lock` (held while the driver or any of its readings runs), and `journal.torn` (only when `r2run.py end` cut off a torn last journal line) |
 | `gNNN-K-x/` in a run folder | the reading of group NNN, attempt K, set x (a or b): `summary.json`, `results.md`, results, graphs, evidence |
 | `gNNN-K-x-fx/`, `gNNN-K-x.log`, `gNNN-K-x.out` | that reading's recording (`calls.jsonl` with its format file), request log and console |
 | `records-gNNN-K-x/` | its row records, so the run never writes the scanner's default records folder |

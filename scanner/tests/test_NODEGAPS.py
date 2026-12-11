@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Four node answers the scanner handled badly, found after pilot tries 3 to 7 (9 Dec). Made-up hosts under .example,
+"""Four node answers the scanner handled badly, found in pilot tries (9 Dec). Made-up hosts under .example,
 fake handlers and transports that open no socket (run under tools/nonet)."""
 import collections
 import os

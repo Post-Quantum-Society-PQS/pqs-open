@@ -8,15 +8,17 @@ project's own AI agents; no person and no outside auditor has checked it.
 - **No full reading has been run** with this scanner, and no figure from it is published. The method note and the
   run plan in `docs/release/` describe a count of 500 contracts that has not happened. Every figure in them is a
   placeholder, `{LIKE_THIS}`.
-- The only live reads made with it were short trials on public nodes, to learn whether the run could work. Their
-  results are not in this folder and are not published. What they showed about public nodes is in section 3.
+- Live reads made with it so far: short trials on public nodes, to learn whether the run could work, and pilot runs
+  of the run driver on 10 contracts, through public nodes and through keyed nodes of two operators. No count over a
+  list has been made. Their results are not in this folder and are not published. What they showed about the nodes
+  is in section 3.
 - **The method note's publication rules were amended after pilot output for 10 contracts had been seen.** The note
   lists every change of substance in its last section, "Amendments since the first freeze". Its frozen hash is in
   `docs/release/release-two-method.frozen.sha256`, which ships here; `shasum -a 256 -c` on it prints OK.
 
 ## 2. The check at the end of a run
 
-Two limits, both low. Neither changes what a reading reads or writes.
+Three limits. None changes what a reading reads or writes.
 
 - **A failed part at the end voids that part's groups.** At the end of a run, each group's block hash is asked
   again, of both readings' hosts, in parts of 40 blocks. If one part gets no answer, the groups in it count as
@@ -24,10 +26,17 @@ Two limits, both low. Neither changes what a reading reads or writes.
   better figure.
 - **A smaller batch size voids a whole part.** When a host has named a smaller batch size, a part of 40 is split
   further, and one unanswered piece voids the whole part.
+- **A driver killed outright loses groups.** When the driver's process is killed (SIGKILL, a crash, power lost), the
+  groups not reached count as could not be checked, and so does the group it was reading, which is never read again;
+  `r2run.py end` still makes the end-of-run check of the groups read before it. Continuing such a run where it
+  stopped was scoped and not built. The operator's stop, a closed terminal, the rate-limit rules and a lost
+  connection lose no group read before them: the driver stops or pauses, and the end check is made then or later. A
+  connection lost while a group is read fails or voids that group.
 
-## 3. What public nodes could not carry
+## 3. What the nodes tried could not carry
 
-The two-reading count rests on public JSON-RPC nodes. The trials on them showed:
+The first six items are what the trials on public JSON-RPC nodes showed. The last two follow from changes made after
+the pilots through keyed nodes.
 
 - **Two readings need four operators on Ethereum that answer everything.** Before its first row, each reading asks
   hosts of two different operators for the group's block header and for three check reads, and refuses to start
@@ -46,9 +55,20 @@ The two-reading count rests on public JSON-RPC nodes. The trials on them showed:
 - **Hosts that never answer.** A host that gives no HTTP answer three requests in a row is dropped for the rest of
   the reading. The log keeps the class of the error (for example a TLS error), not the full text. Something between
   the reader and a node, such as a network filter, can answer in the node's place; the scanner then sees a failing
-  host, not the node.
+  host, not the node. Under `--rules control-0`, the older rules, a scan that no host answers still ends in a
+  Python error (`rpc.RpcError: all endpoints failed`) instead of control-1's closing line and exit code 3.
 - **Pace.** At the pace public nodes allowed, only small groups fit the time a group may take, and a full count of
-  500 contracts is not practical. The run plan expects a node with an access key; none has been tried.
+  500 contracts is not practical. The run plan expects nodes with an access key; such nodes have since carried the
+  pilots of section 1.
+- **Log reads sent together.** Once a host has accepted a block range for event-log reads, the rest of a log query
+  is sent at once, at most 40 ranges a request; when the accepted range is small there are many ranges, and if one
+  of those requests fails, all of them are lost and the ranges are read again one per request.
+- **Halt texts differ by node client.** When a call meets an invalid opcode, each node client words the error its
+  own way. The scanner reads it as a failed call with no data only when the code and text are exactly one of the two
+  seen so far, from two node clients (`rpc.HALTS`; counted in summary.json `halts_as_reverts`). A third client's
+  text is read as no answer. The call is then asked again of every host of that reading, which costs requests and
+  time. If no host gives a listed text, it is a failed read where the other reading may have a halt, so the contract
+  can end "could not be checked".
 
 ## 4. A relay cannot be detected
 
@@ -71,12 +91,13 @@ A contract of the list is shown as "could not be checked", and not counted, when
   difference);
 - either reading failed on that contract, or the contract had no code at the group's block;
 - its group failed: a reading was refused at start, stopped (old-state check failed, every main-chain host dropped
-  or limited, a ceiling or the time bound reached), or could not be compared;
+  or limited, a ceiling or the time bound reached) or could not be compared, or the driver was killed while
+  reading it;
 - its group was voided: the group's block hash changed, or no answer came, when it was asked again after the group
-  or at the end of the run;
+  or at the end of the run, or the end-of-run check was never made (`r2run.py end` makes a missing one later);
 - its group was not reached: the run ended first (three rate-limit stops from one host, no driver host left, a
   ceiling or time window, a replay that did not reproduce its reading, a request log that did not match its count, a
-  scanner file that changed, or the operator stopping the run).
+  scanner file that changed, the driver killed, or the operator stopping the run).
 
 Contracts that could not be checked are mostly those with deep control, so the counted ones lean to simple
 contracts. The method note, sections 2, 6 and 7, has the full rules.
@@ -93,6 +114,12 @@ From the method note, section 7, in short. Every figure is a floor:
   threshold getters is taken (both add doubt, not exposure);
 - exposure is read after the group's block, so a key that signed after it counts as exposed;
 - balances are not read, so no ETH or dollar total is given;
+- some contracts can only end in "a route may exist, but none could be stated": a contract whose controller none of
+  the scanner's patterns reads is put in "no route found" only when the absence of every controller is proven, and
+  that is never proven for a minimal proxy (EIP-1167), whatever code it points to. Among them are a multisig wallet
+  that offers no list of its signers, any minimal proxy whose controller no pattern reads, and a contract whose
+  owner is held in a variable no function returns. A minimal proxy whose controller a pattern reads gets its route
+  as any other contract does. The totals count the minimal proxies in that line; the other kinds are not told apart;
 - a key whose public key shows only in a multisig wallet's signatures is not looked for. A key counts as exposed when
   its address has sent a transaction or made an EIP-7702 delegation. An owner of a multisig wallet who only signs
   inside the wallet's own transactions never does either. Code that recovered a multisig wallet's signer keys from
@@ -103,12 +130,24 @@ The rulebook's own limits apply too (`../control-spec/README.md`, "What it does 
 analysed guards, vote delays, pending gate changes and delegated code are out of scope, and with its empty code lists
 every node whose kind needs code identity is "not resolved".
 
+- **Powers that rest on a proof.** Not in the method note. A power held by a contract of no recognised kind (not a
+  wallet, timelock, gate, vote or module), such as a rollup's or a bridge's contract that acts once a proof checks
+  out, is followed only to that contract's own controllers: when none is found and the absence of every controller
+  is not proven, it is "not resolved" (`unknown-interface`), and the power's result is "not resolved", or "at most"
+  beside a route with keys. Only accounts' keys are counted; the scanner never checks what such a contract verifies
+  and reads nothing about which curve a proof system uses.
 - **Two hand-made tables in `sweep.py`.** `SAFE_PUBLISHED` lists the code hashes of one multisig wallet family's
   published deployments; its comment says an AI model copied the values from the public records and no person has
   checked them.
   `OWNERLESS` holds one code hash that the scanner treats as having no privileged path. That entry rests on two
   analyses by AI agents, stored in the project's `index/` folder (not released), and on the reading of the AI agent
   leading the work. No person has checked either table.
+- **A minimal proxy's selector list is the proxy's own.** For a minimal proxy (EIP-1167) the controller reads go to
+  the proxy and run its target's code, which is right. But the sweep, which lists a contract's functions, reads the
+  proxy's own 45 bytes, not the target's code: `discover.py` takes the sweep's code from the standard proxy slots
+  only, and those are empty for a minimal proxy. So the `selectors` annotation of such a contract is not a list of
+  its functions. No figure moves the wrong way: a sweep of a minimal proxy is always incomplete, which already puts
+  the contract in doubt.
 
 ## 7. Parts that need folders not in this release
 
@@ -151,8 +190,17 @@ the test process instead.
   symbolic links, such as Windows without git's `core.symlinks`, cannot find the rulebook, and the scanner and the
   tests fail. The fix is to enable symbolic links and check out again, or to copy `control-spec/` to
   `scanner/spec/control/`. No checkout on Windows was tried.
-- No live read was made to build this folder. That the scanner reads a real chain correctly was seen only in the
-  short trials of section 1, which are not published, and was not cross-checked.
+- No live read was made to build this folder. That the scanner reads a real chain correctly has been seen only in
+  the trials and pilots of section 1; they are not published, and this folder rests no claim on them.
+- In the run driver's report, an evidence chain whose `full_tx_block` is null prints "not reported", where
+  `exposure-scanner/LIVE-READS.md` says null means never asked.
+- **Wallets that keep their signers in a lookup table are not read.** A pattern that proves each signer with the
+  wallet's own `isSigner` check, takes candidates from the wallet's transaction logs, and takes the threshold from
+  reviewed source per code hash was scoped and not built.
+- **The sweep does not follow a minimal proxy to its target's code.** The one-line change in `discover.py` that
+  would make it do so was scoped and not made. Traced only for the "no route found" path, where it would change no
+  figure: absence is never proven for a minimal proxy. What it would change where the sweep of the target's code
+  finds a gated power was not traced.
 - Tests that need folders not in this release were left out (README, "Running the tests").
 - The packaging was checked by AI models only: the file list, the leak scans and the wording.
 
@@ -170,3 +218,12 @@ Worth an outside reviewer's time, most important first:
    reaches a log.
 5. The accepted-list checks in `r2run.py` and `r2.py`.
 6. The pattern packs against the contract sources they cite.
+
+## 11. A keyed node address in the driver's journal
+
+Up to commit dc6ba60, `r2run.py` run with `--endpoints` wrote each endpoint's full address, key included, into the
+`hosts` field of `journal.jsonl`'s first line, the plan line. Every other file a run writes names the host only.
+Later versions write the host only there too. If you ran the driver with `--endpoints`, replace the key in that line
+with `[key]`; leave the entry itself, because `r2run.py size` counts the entries. Totals made from the journal before
+that change name its old hash (`journal_sha256`); make them again with `r2.py sum`. If the journal was shared or
+copied anywhere, treat the key as exposed and get a new one from your node provider.

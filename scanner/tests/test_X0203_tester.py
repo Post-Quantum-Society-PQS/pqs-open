@@ -72,7 +72,7 @@ class RevertRule(unittest.TestCase):
 
     def test_ruling_a_only_the_exact_pairs(self):
         """Ruling A: one seen pair per client; invalid opcode and invalid jump destination may enter, nothing else."""
-        self.assertEqual(rpc.HALTS, {(-32003, "EVM error: InvalidFEOpcode")})
+        self.assertEqual(rpc.HALTS, {(-32003, "EVM error: InvalidFEOpcode"), (-32000, "invalid opcode: INVALID")})
         self.assertRevert({"code": -32003, "message": "EVM error: InvalidFEOpcode"})
         for m in WORDS + ("EVM error: InvalidFEOpcode.", "EVM error: invalidfeopcode", "EVM error: OutOfGas"):
             self.assertNoAnswer({"code": -32003, "message": m})

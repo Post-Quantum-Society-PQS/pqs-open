@@ -560,8 +560,8 @@ def _a_col(res):
 
 def floor_row(res_doc, rows_entry, block, run_id, graph, annotations):
     """Design 4, one row: {"line": an A_ROWS bucket or a FLOOR_LINES entry, ...}. A row in Table A also carries
-    `col`, `exposed` and `no_delay`; every row read also `tv`, `hb`, `read_failed` and `keyless`. `graph` is the
-    row's graph from _row_graph, or None."""
+    `col`, `exposed` and `no_delay`; every row read also `tv`, `hb`, `read_failed`, `keyless` and `clone` (the row's
+    own node is a minimal proxy: annotation `clone_of`). `graph` is the row's graph from _row_graph, or None."""
     rs = _full_powers(res_doc, rows_entry, block, run_id)
     if rs is None:
         return {"line": UNCHECKED}
@@ -591,7 +591,9 @@ def floor_row(res_doc, rows_entry, block, run_id, graph, annotations):
            "read_failed": any("read-failed" in r["reasons"] + r["also_unresolved"] for r in rs),
            "keyless": isinstance(annotations, dict) and any(
                isinstance(a, dict) and isinstance(a.get("keyless"), list) and bool(a["keyless"])
-               for a in annotations.values())}
+               for a in annotations.values()),
+           "clone": isinstance(annotations, dict) and isinstance(annotations.get(rows_entry["target"]), dict)
+           and "clone_of" in annotations[rows_entry["target"]]}
     # a figure of any status with a keyless key id is no route (design 2, F3): line E and the keyless count
     out["keyless"] = out["keyless"] or any(
         r["status"] in ("count", "at-most", "token-vote", "hash-based") and burnt_ids(r) for r in rs)
@@ -625,8 +627,10 @@ AGGREGATE_SCHEMA = "pqs-r2-aggregate/3"
 # merge, sum); exposed_one_reading counts the routes of Y where every key was seen exposed by one reading or the other,
 # not by both (0 in aggregate). Consumers of
 # exposed_one_reading: floor_markdown (the sentence after line B), sum_groups, tests (test_F2C, test_GROUPS test 6)
+# clone: rows in "none could be stated" whose own node is a minimal proxy; consumers: floor_markdown (line E),
+# sum_groups, tests (test_r2_floor)
 COUNTERS = ("exposed_all_read", "table_a_all_read", "no_delay", "token_vote", "hash_based", "keyless", "failed_read",
-            "exposed_one_reading")
+            "exposed_one_reading", "clone")
 
 
 def floor_tally(rows_out, n, not_read, differed=0):
@@ -653,6 +657,8 @@ def floor_tally(rows_out, n, not_read, differed=0):
             c["failed_read"] += r["read_failed"]
         if r["line"] in FLOOR_LINES[1:3]:
             c["keyless"] += r["keyless"]
+        if r["line"] == FLOOR_LINES[1]:
+            c["clone"] += r.get("clone", False)
     if sum(sum(v.values()) for v in a.values()) + sum(lines.values()) != n - not_read:
         raise Refused("the routes-found lines do not sum to the %d rows read" % (n - not_read))
     return dict(c, table_a=a, lines=lines, two_readings_differed=differed,
@@ -926,7 +932,15 @@ def floor_markdown(doc):
            "Table A. Fewest keys for a full power, by delay read", "",
            "| | " + " | ".join(A_COLS) + " |", "|---" * (len(A_COLS) + 1) + "|"]
     out += ["| %s | %s |" % (r, " | ".join(str(a[r][c]) for c in A_COLS)) for r in A_ROWS]
-    q, none = lines[FLOOR_LINES[1]], lines[FLOOR_LINES[2]]
+    q, none, k = lines[FLOOR_LINES[1]], lines[FLOOR_LINES[2]], f["clone"]
+    if not q:
+        clones = ""
+    elif not k:
+        clones = "; none of them is a minimal proxy (EIP-1167) of another contract's code"
+    elif k == 1:
+        clones = "; 1 of them is a minimal proxy (EIP-1167) of another contract's code"
+    else:
+        clones = "; %d of them are minimal proxies (EIP-1167) of other contracts' code" % k
     out += ["",
             "For at least %d of the %d contracts we found a route by which the row's number of keys can use a full "
             "power after a delay read in the column's range; in the last column the delay read is a lower bound, not "
@@ -942,9 +956,9 @@ def floor_markdown(doc):
             "A route needing a token vote was found for %d contracts; one needing hash-based signatures for %d. These "
             "may also be in Table A." % (f["token_vote"], f["hash_based"]),
             "For %d contracts only routes that need more than keys were found." % lines[FLOOR_LINES[0]],
-            "For %d contracts a route may exist but none could be stated. For %d contracts no route was found by "
+            "For %d contracts a route may exist but none could be stated%s. For %d contracts no route was found by "
             "these rules. Of these %d contracts, %d name a burn or zero address as a holder."
-            % (q, none, q + none, f["keyless"]),
+            % (q, clones, none, q + none, f["keyless"]),
             "%d of the contracts in Table A and in the line above had a failed read: for those in Table A a cheaper "
             "route may be hidden, and for the others a route may exist that was not found." % f["failed_read"]]
     u, why = lines[UNCHECKED], (", %d because the two readings differed" % f["two_readings_differed"]) if two else ""
@@ -1259,14 +1273,22 @@ def _plan(lines, rws, rows_raw, run_dir):
 
 
 def _index(lines, plan):
-    """{(group, attempt): before line}, {(group, attempt): after line}, the end line or None."""
+    """{(group, attempt): before line}, {(group, attempt): after line}, the end line or None. An end line without its
+    end check (finality null) takes the finality of the one `end_check` line r2run.py end may write after it."""
     nums, bef, aft, end = {g["group"] for g in plan["groups"]}, {}, {}, None
     for x in lines[1:]:
         kind = x["kind"]
+        if kind == "end_check" and end is not None and end.get("finality") is None:
+            if not isinstance(x.get("finality"), list):
+                raise Refused("an end_check line without its finality")
+            end = dict(end, finality=x["finality"])
+            continue
         if end is not None:
             raise Refused("a journal line after the end line")
         if kind == "end":
             end = x
+            continue
+        if kind in ("pause", "pause_end"):        # when the run waited (r2run.py D): _pauses reads them
             continue
         if kind not in ("before", "after"):
             raise Refused("a journal line of unknown kind %r" % kind[:20])
@@ -1369,6 +1391,8 @@ def sum_groups(rows_path, journal_path):
         raise Refused("the scanner files are not the accepted list's: %s%s" % (
             problems[0], " (and %d more)" % (len(problems) - 1) if len(problems) > 1 else ""))
     bef, aft, end = _index(lines, plan)
+    pauses = _pauses(lines)
+    dropped = dropped or any("journal_cut" in x for x in lines)    # r2run.py end cut a torn last line off
     named = {"g%03d-%d-%s" % (g, k, x) for (g, k), b in bef.items() if b.get("block") is not None for x in "ab"}
     for name in sorted(os.listdir(run_dir)):     # 13 F19: no reading folder the journal does not name
         m = _READING.fullmatch(name)
@@ -1454,8 +1478,34 @@ def sum_groups(rows_path, journal_path):
             "dimensions": {k: [{"bucket": b, "rows": c, "share_of_all_rows": c / n} for b, c in t.items()]
                            for k, t in tally.items()},
             "floor": floor, "readings": {"stop_reasons": [], "differed": sorted(differed)},
-            "groups": out_groups, "blocks": {"first": first, "last": last}, "unchecked_reasons": why,
+            "groups": out_groups, "blocks": {"first": first, "last": last}, "unchecked_reasons": why, "pauses": pauses,
             "journal_sha256": journal_sha, "journal_last_line_dropped": dropped}
+
+
+def _pauses(lines):
+    """r2run.py D: [{group, attempt, start, end, asks, ended}] of the run's pauses. A pause line comes before its
+    attempt's before line and is followed by its pause_end line, or by the end line or nothing when the driver ended
+    during it (then end, asks and ended are null)."""
+    out = []
+    for i, x in enumerate(lines):
+        nxt = lines[i + 1] if i + 1 < len(lines) else None
+        key = (x.get("group"), x.get("attempt"))
+        if x["kind"] == "pause_end" and lines[i - 1]["kind"] != "pause":
+            raise Refused("a pause_end line without its pause line")
+        if x["kind"] != "pause":
+            continue
+        if any(y["kind"] == "before" and (y.get("group"), y.get("attempt")) == key for y in lines[:i]):
+            raise Refused("a pause line after its attempt's before line")
+        if nxt is None or nxt["kind"] == "end":
+            out.append({"group": key[0], "attempt": key[1], "start": x.get("time"), "end": None, "asks": None,
+                        "ended": None})
+            continue
+        if nxt["kind"] != "pause_end" or (nxt.get("group"), nxt.get("attempt")) != key \
+                or type(nxt.get("asks")) is not int or nxt["asks"] < 0 or not isinstance(nxt.get("ended"), str):
+            raise Refused("a pause line not followed by its pause_end line")
+        out.append({"group": key[0], "attempt": key[1], "start": x.get("time"), "end": nxt.get("time"),
+                    "asks": nxt["asks"], "ended": nxt["ended"]})
+    return out
 
 
 def sum_markdown(doc):
@@ -1470,7 +1520,12 @@ def sum_markdown(doc):
         if text.count(old) != 1:
             raise Refused("the totals text has changed shape: %r" % old)
         text = text.replace(old, new)
-    w = doc["unchecked_reasons"]
+    w, p = doc["unchecked_reasons"], doc["pauses"]
+    if p:                                         # r2run.py D: when the run waited, never what counts
+        text += "\n\nThe run paused %s while no host of either operator set answered, before group%s %s: it waited " \
+                "and asked again. A pause changes when a group is read, not what counts." % (
+                    "once" if len(p) == 1 else "%d times" % len(p), "" if len(p) == 1 else "s",
+                    ", ".join("%d" % x["group"] for x in p))
     return text + "\n\nOf the %d contracts that could not be checked: %s." % (
         sum(w.values()), ", ".join("%d %s" % (w[k], {"two readings differed": "because the two readings differed",
                                                      "other, in a read group": "for another reason in a group read",

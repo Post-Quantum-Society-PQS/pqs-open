@@ -72,6 +72,8 @@ request names the exception's class and its reason's class, never the reason's t
 A whole reply -32044 "Too many requests in a batch. Max allowed: N" to a request of more than N calls is the host's
 batch cap, not a limit: the call is asked again in requests of at most N, and later requests that start at that host
 are split to fit (`rpc.BATCH_MAX`, for that process).
+The driver r2run.py holds its own asks (`net.hold`): when none of them gets an HTTP answer from any host, the
+misses count for no host and drop none.
 
 **Old state (X-CANARY, round 2).** A host that no longer holds block N's state can answer well-formed defaults ("0x"
 code, "0x0" nonce, a zero slot, an empty call). Before the first row, scan.py asks the first hosts of two different
@@ -169,8 +171,10 @@ from them and sends nothing. summary.json `evidence_canary` gives per chain `blo
 depth below N, 2 or more), `checks` (canary answers judged), `dropped` (hosts dropped), `doubt` (why the chain is in
 doubt), `full_tx_block` (a block with its transactions was served; null: never asked), `end_readable` (one read, after
 the last row, of the header of the OLDEST block any row read at on that chain, the one most likely gone, gave the hash
-that row read; recorded and replayed; null: not asked, as when no row read there) and `rows_in_doubt` (rows
-in doubt because of that chain). It is a report: r2.py does not read it, the driver r2run.py prints and journals
+that row read; recorded and replayed; null: not asked: no row read there, the chain is in doubt, the reading
+stopped, too few requests or too little time were left for the read with every retry it may make, or a replay's
+recording lacks the read) and `rows_in_doubt` (rows in doubt because of that chain). It is a report: r2.py does not
+read it, the driver r2run.py prints and journals
 it, and `checks` is 0 in a replay. When a chain in doubt makes every account read-failed, the run prints, and
 results.md holds, "all N rows in doubt: evidence chain X had no usable host". Cost per reading: per evidence chain 1 head read and 1 to
 11 block reads with transactions (large replies) and 1 header read at the end, plus (F2b) for each row that reads that
@@ -190,7 +194,11 @@ host), `http_total`, `ceilings`, `stopped` (null or the reason) and `limited_hos
 equals an expectation; that host is not asked again. probe.py exits 1 after a stop or when any endpoint was limited.
 
 **There is no resume.** A stopped run is a partial result: the rows listed as scanned stand, the rest were not read.
-A later attempt is a new run. A run recorded with `--record DIR` that stops ends its `calls.jsonl` with one line
+A later attempt is a new run. So it is for the driver r2run.py: its groups not reached count as could not
+be checked, and when it ends without its end-of-run block check, `r2run.py end` makes that check later and
+reads no row. The driver does wait, without reading, while no host of either operator set gives any HTTP
+answer to its newest-block ask, and goes on when a host answers.
+A run recorded with `--record DIR` that stops ends its `calls.jsonl` with one line
 `{"stop": "<reason>"}`, also when the stop came in `--values` or `--bundles`. The reads the stop refused were never
 sent and are not in the recording (only reads that failed at the hosts are `error` lines). Its `--replay` stops at the
 same point: the first read the recording lacks. It exits 1, and summary.json says `"stopped": "replayed: <reason>"`.

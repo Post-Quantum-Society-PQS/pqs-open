@@ -51,7 +51,8 @@ admin rights.
   deployment script refuse every chain but Sepolia and a local test chain.
 - **Not a protection of a whole system.** A gate puts the LMS check in front of the one right it holds. Any other
   key or path that can use the same right is untouched.
-- **Not a claim that elliptic-curve signatures are broken.** The project knows of no public evidence that they are.
+- **Not a claim that elliptic-curve signatures are broken.** As of 10 December 2026 the project knows of no public
+  evidence that they are.
 - **Not hardware-backed.** The tools keep software keys on an ordinary computer; the browser key of the live proof
   is a demo key in the browser's storage.
 
@@ -181,9 +182,20 @@ it and the tests that use the label are what this release states about that rule
 
 ## Questions
 
-**Is elliptic-curve cryptography broken?** The project knows of no public evidence that it is, and of no lab or
-government that has said so. A hash-based signature rests on the hash function and on the signer never reusing a
-leaf, so it is a different kind of check from an elliptic-curve one.
+**Is elliptic-curve cryptography broken?** As of 10 December 2026 the project knows of no public evidence that it is:
+no recovered key and no forged signature has been shown in public. On 2 December 2026 US agencies said that American
+companies working on advanced AI had disclosed discoveries that affect the security of some cryptography currently in
+use, and that these are no immediate and widespread threat; on 5 December two AI labs said they had found such
+weaknesses. None of these statements named an algorithm. An NSA advisory from the same week, as other pages quote it,
+tells operators of national security systems to check for algorithms outside its approved suite and lists among them
+elliptic curves other than P-384 and P-521; as quoted, it does not say that any algorithm is broken. The project has
+not read the advisory itself. On 6 December the Ethereum Foundation said that one curve, BN254, which is used for
+proofs and not for account signatures, should be treated as insecure. Sources:
+https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities ,
+https://www.anthropic.com/news/joint-statement-cryptography ,
+https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html (quotes the
+advisory), https://blog.ethereum.org/2026/12/06/bn254-security-warning . A hash-based signature rests on the hash
+function and on the signer never reusing a leaf, so it is a different kind of check from an elliptic-curve one.
 
 **Can I put this in front of my contract?** Not with funds or admin rights at stake: it is unaudited research code.
 Questions are welcome on the repository's issues page, https://github.com/Post-Quantum-Society-PQS/pqs-open/issues.

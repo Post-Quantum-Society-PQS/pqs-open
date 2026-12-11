@@ -53,7 +53,8 @@ OPS_A, OPS_B = lp.FILL["{OPS_A}"], lp.FILL["{OPS_B}"]
 SIDE = {h: "a" if rpc.operator("https://" + h) in OPS_A.split(",") else "b" for h in lp.MAIN_HOSTS}
 FRESH = lambda: {"EXTRA_HANDLERS": [x3.Fake], "LOG": None, "_live": False, "_sent": collections.Counter(),  # noqa
                  "_stopped": None, "_limited": set(), "_dropped": {}, "MAX_TOTAL": 200, "MAX_PER_HOST": 100,
-                 "_deadline": None, "_bound": None, "_clock": lambda: 0.0}
+                 "_deadline": None, "_bound": None, "_clock": lambda: 0.0,
+                 "_down": collections.Counter(), "_held": None}
 LAG = 2
 # the driver's own requests: one batch from each set, every host of the set's operators tried twice at most
 ASK = sum(r2run.TRIES * len(rpc.chosen(rpc.ENDPOINTS, o.split(","))) for o in (OPS_A, OPS_B))
@@ -299,10 +300,10 @@ class Base(unittest.TestCase):
         self.addCleanup(p.stop)
 
     def drive(self, **kw):
-        o = dict(group=self.G, lag=LAG, group_requests=20000, group_per_host=20000, group_seconds=1000,
-                 run_requests=10 ** 6, run_seconds=10 ** 7, rate_wait=30)
+        o = dict(ops_a=OPS_A, ops_b=OPS_B, group=self.G, lag=LAG, group_requests=20000, group_per_host=20000,
+                 group_seconds=1000, run_requests=10 ** 6, run_seconds=10 ** 7, rate_wait=30)
         o.update(kw)
-        argv = [self.rows, "--run", self.run, "--ops-a", OPS_A, "--ops-b", OPS_B,
+        argv = [self.rows, "--run", self.run,
                 "--accepted", os.path.join(self.proj, "tools", "accepted.sha256"),
                 "--scanner-dir", os.path.join(self.proj, "exposure-scanner")]
         argv += [x for k, v in o.items() for x in ("--" + k.replace("_", "-"), str(v))]
@@ -394,6 +395,42 @@ class Driver(Base):
         self.assertIn("blocks %d to %d" % (blocks[0], blocks[-1]), self.md)
         self.assertEqual(doc["notes"][0], r2.BLOCKS_NOTE % (blocks[0], blocks[-1]))
         self.assertIn(r2.GROUP_NOTE % 1, doc["floor"]["notes"])
+
+    def test_2b_a_keyed_endpoint_leaves_its_host_only(self):
+        """--endpoints, as test_S12b's test_private_key_redacted_in_any_shape for scan.py: a made-up keyed URL's path
+        segments and query values are in no file of the run folder and on neither stdout nor stderr; its host is (the
+        plan line's hosts, the request logs). Each child sees the endpoint lists a new process would. The made-up
+        host is its own operator (pq.example), put first in set a."""
+        host = "keyed.pq.example"
+        url, parts = "https://%s/Zq7PATHseg1/Zq7s/?key=Zq7KEYvalue9&n=Zq7Qv" % host, \
+            ["Zq7PATHseg1", "Zq7s", "Zq7KEYvalue9", "Zq7Qv"]
+        lists = [us for _, _, us in rpc.CHAINS.values()] + [us for _, us in rpc.EVIDENCE.values()]
+        saved = [list(us) for us in lists]
+
+        def fresh(*_):
+            for us, was in zip(lists, saved):
+                us[:] = was
+        self.addCleanup(fresh)
+        self.seam.before.append(fresh)
+        x3.SERVE[host] = x3.SERVE[next(h for h in sorted(lp.MAIN_HOSTS) if SIDE[h] == "a")]
+        with open(os.path.join(self.tmp, "endpoints"), "w") as f:
+            f.write("ethereum %s\n" % url)
+        err = io.StringIO()
+        with mock.patch.object(rpc, "SECRETS", set()), contextlib.redirect_stderr(err):
+            code = self.drive(endpoints=os.path.join(self.tmp, "endpoints"), ops_a="pq.example," + OPS_A)
+        self.assertEqual(code, 0, self.printed)
+        logs = b""
+        for r, _, fs in os.walk(self.run):
+            for f in fs:
+                with open(os.path.join(r, f), "rb") as fh:
+                    data = fh.read()
+                for p in parts:
+                    self.assertFalse(p.encode() in data, "%s holds %s" % (os.path.join(r, f), p))
+                logs += data if f.endswith(".log") else b""
+        self.assertIn(host.encode(), logs, "the keyed host was asked, and logged by its name")
+        self.assertEqual(self.lines("plan")[0]["hosts"]["a"][0], host)
+        for p in parts:
+            self.assertNotIn(p, self.printed + err.getvalue())
 
     def test_3a_failed_group_retried_once_at_a_new_block(self):
         self.plant({"g002-1-a", "g002-1-b"})
@@ -495,7 +532,8 @@ class Driver(Base):
         self.assertEqual(self.drive(), 1)
         self.assertEqual(r2run._sends(os.path.join(self.run, "driver.log")), 2)       # the newest blocks only
         a = self.lines("after")[0]
-        self.assertEqual((a["verdict"], a["finality"]), ("void: block changed", {"a": None, "b": None}))
+        self.assertEqual((a["verdict"], a["finality"]),
+                         ("void: no answer to the finality check", {"a": None, "b": None}))
         self.assertEqual(self.journal()[-1]["why"], "run time window")
 
     def test_4e_three_rate_limited_readings_from_one_host_end_the_run(self):
@@ -515,10 +553,11 @@ class Driver(Base):
         self.assertEqual(self.journal()[-1]["why"], "rate limit: one host limited in 3 readings")
         self.assertEqual(sorted({b["group"] for b in self.lines("before")}), [1, 2, 3])
         self.assertEqual(self.clock.slept, [1] * 60, "a wait of --rate-wait after groups 1 and 2, through _sleep")
-        self.assertEqual((late, self.journal()[-1]["finality"]), ([], []))
+        self.assertEqual((late, self.journal()[-1]["finality"]), ([], None))
         read = [a["group"] for a in self.lines("after") if a["verdict"] == "read"]
         self.assertTrue(read)
-        self.assertIn("stopped by rate limit: groups %s not re-checked, void" % ", ".join(map(str, read)), self.printed)
+        self.assertIn("rate limit: one host limited in 3 readings: no end check made; groups %s not re-checked until "
+                      "r2run.py end" % ", ".join(map(str, read)), self.printed)
         code, err, doc = self.summed()
         self.assertEqual([v for g, v in self.verdicts(doc) if g in read], ["void"] * len(read))
         self.assertNotIn("read", [v for _, v in self.verdicts(doc)])
@@ -588,7 +627,8 @@ class Driver(Base):
         self.seam.after.append(h)
         self.seam.before.append(lift)
         self.assertEqual(self.drive(), 0)
-        self.assertEqual([a["verdict"] for a in self.lines("after")], ["read", "void: block changed", "read"])
+        self.assertEqual([a["verdict"] for a in self.lines("after")],
+                         ["read", "void: no answer to the finality check", "read"])
         self.assertEqual(self.lines("after")[1]["finality"]["a"], None)
         code, err, doc = self.summed()
         self.assertEqual(self.verdicts(doc), [(1, "read"), (2, "void"), (3, "read")])
@@ -1020,6 +1060,27 @@ class Canary(Base):
                       "N; canary checks: 2; hosts dropped: none; oldest read block readable at the end: yes; rows in doubt: 0",
                       self.printed)
         self.assertIn("reading b: all 1 rows in doubt: evidence chain eip155:10 had no usable host", self.printed)
+        # once a group, after both readings' lines: BNB Chain has no canary of its own (method note, amendment 7)
+        self.assertEqual(self.printed.count("\n  BNB Chain is read at its own pinned block and has no host check: no "
+                                            "evidence-chain line for it\n"), len(self.lines("after")))
+
+    def test_an_end_read_not_asked_says_so_and_why(self):
+        """Report text only: a missing end_readable is "not reported", a null one "not asked" with the reason the
+        summary shows (a row read there, so a canary check, and no doubt or stop: end_check's margin); never clean."""
+        def end(first, **summary):
+            got, ok, lines = r2run.canary(dict(summary, evidence_canary=every(first)), 3)
+            return ok, lines[0].split("readable at the end: ")[1].split("; rows in doubt")[0]
+        null = dict(CLEAN, end_readable=None)
+        for first, summary, said in (
+                ({k: v for k, v in CLEAN.items() if k != "end_readable"}, {}, "not reported"),
+                (null, {}, "not asked (time or requests left under the margin kept for a finished reading)"),
+                (dict(null, doubt="no usable host"), {}, "not asked (chain in doubt)"),
+                (dict(null, checks=0), {}, "not asked (no row read on this chain)"),
+                (dict(null, checks=None), {}, "not asked"),
+                (null, {"stopped": "time bound reached (1176 s)"}, "not asked")):
+            with self.subTest(said=said):
+                self.assertEqual(end(first, **summary), (False, said))
+        self.assertEqual(end(CLEAN), (True, "yes"))
 
     def test_a_stopped_reading_blames_the_stop_not_the_hosts(self):
         """SR part 2 review F2: reading a of group 2 reaches its time bound (its net clock moves 100 s a request)

@@ -5,8 +5,9 @@ How to scan one contract on Ethereum with this folder, and how to read what it w
 **How these commands were checked.** Every command below was run, in the order given, by a script that an AI agent
 wrote for this guide and that is not part of this folder. It ran them in a copy of this folder against made-up
 contracts served by local fake nodes, the same kind the tests use, and never against a real host. The one command
-marked "not run" says why. Nothing here has been run against a public node. The figures quoted below come from that
-offline run.
+marked "not run" says why. None of these commands has been run against a real node as written. The run driver, which
+runs this same scanner, has been run through real nodes for pilots (`KNOWN-ISSUES.md` section 1). The figures quoted
+below come from the offline run.
 
 A scan with `--live` sends read requests to public nodes. Run it at your own risk and within their terms.
 
@@ -30,8 +31,10 @@ The run asks a host for its newest block, then reads the contract and everything
 then confirmed at the block. Without it, routes through roles stay "not resolved"; with it, a role list is still
 never shown complete (`KNOWN-ISSUES.md` section 6). `--out`
 must name a new or empty folder: each run is written into its own. The exit code is 0 when the contract was scanned
-and 1 when it failed or the run stopped; `results.md` gives the reason. If no host answers at all, the run ends in a
-Python error whose last line starts `rpc.RpcError: all endpoints failed` and writes no run folder.
+and 1 when it failed or the run stopped; `results.md` gives the reason. If no host of `ethereum` or `bnb` answers when
+the run asks for that chain's newest block, it writes no run folder and no record and exits with code 3; its last line
+says so, and the hosts it tried are in the request log. Without `--live LOG`, live reads are off: no host is asked,
+and it prints one line, which says how to turn them on.
 
 ## With your own node
 

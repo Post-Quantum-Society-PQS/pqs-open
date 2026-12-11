@@ -2,6 +2,7 @@
 """Output documents and `scan.py --rules control-1` (package S12b; index design 5.3, 5.6, 5.7, 5.10). Made-up rows,
 made-up addresses, tiny made-up pack files in a temp folder and a fake chain only; no network, no real scan. The driver
 (discover.py) is used only through `discover_rows`."""
+import collections
 import contextlib
 import hashlib
 import importlib.util
@@ -14,11 +15,14 @@ import shutil
 import sys
 import tempfile
 import unittest
+import urllib.error
+import urllib.request
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "exposure-scanner"))
 import graph  # noqa: E402
+import net  # noqa: E402
 import rpc  # noqa: E402
 import routes  # noqa: E402
 import scan  # noqa: E402
@@ -157,6 +161,14 @@ ROWS = [{"row_id": "r1", "name": "Made-up Token One", "category": "stablecoin", 
 
 def chain():
     return FakeChain(code={A: CONTRACT, B: CONTRACT, C: CONTRACT}, nonces={K: "0x5"})
+
+
+class Refused(urllib.request.HTTPSHandler):
+    """A no-socket https handler (net.EXTRA_HANDLERS) under which every host refuses the connection."""
+    no_socket = True
+
+    def https_open(self, req):
+        raise urllib.error.URLError(ConnectionRefusedError("made-up refusal"))
 
 
 class Env:
@@ -319,6 +331,64 @@ class S12bTest(unittest.TestCase):
             open(env.path("empty", "calls.jsonl"), "w").close()
             self.assertEqual(env.run("run-g", "--replay", env.path("empty")), 3)
 
+    def no_head(self, env, live, *extra, stopped=None):
+        """scan.py on the chain set a live run reads, no fake chain, while no host answers (live reads off, or on with
+        every host refusing through a no-socket handler, or a run already stopped) -> (exit, stdout, stderr). Fresh
+        sticky net state."""
+        state = {"EXTRA_HANDLERS": [Refused] if live else [], "LOG": env.path("requests.log") if live else None,
+                 "_live": live, "_sent": collections.Counter(), "_stopped": stopped, "_limited": set(), "_dropped": {},
+                 "_down": collections.Counter()}
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.ExitStack() as st:
+            for k, v in state.items():
+                st.enter_context(mock.patch.object(net, k, v))
+            st.enter_context(mock.patch.object(rpc.time, "sleep", lambda s: None))
+            st.enter_context(contextlib.redirect_stdout(out))
+            st.enter_context(contextlib.redirect_stderr(err))
+            code = scan.main([env.rows, "--rules", "control-1", "--out", env.path("run"), *extra, "--records",
+                              env.path("records"), "--overrides", env.path("overrides"), "--version", "v-test.1"],
+                             packs_dir=env.packs)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_exit_3_when_live_reads_are_off(self):
+        """Without --live LOG no host is asked: the newest block (of the main chain, or with --block of the other chains
+        read at one block) is never given. The only line on stderr says so and how to turn them on (no line per host:
+        none was asked); exit 3; nothing written."""
+        for extra in ([], ["--block", str(BLOCK)]):
+            with self.subTest(extra=extra), Env() as env:
+                code, out, err = self.no_head(env, False, *extra)
+                self.assertEqual(code, 3)
+                self.assertNotIn("Traceback", out + err)
+                [last] = err.strip().splitlines()
+                self.assertIn("live reads are off", last)
+                self.assertIn("--live LOG", last)
+                self.assertFalse(os.path.exists(env.path("run")))
+                self.assertEqual(os.listdir(env.path("records")), [])
+
+    def test_exit_3_when_every_host_fails(self):
+        """Live reads on, every host refuses: no newest block. One line on stderr says no host answered; exit 3; no run
+        folder and no record."""
+        for extra in ([], ["--block", str(BLOCK)]):
+            with self.subTest(extra=extra), Env() as env:
+                code, out, err = self.no_head(env, True, *extra)
+                self.assertEqual(code, 3)
+                self.assertNotIn("Traceback", out + err)
+                self.assertIn("no host answered", err.strip().splitlines()[-1])
+                self.assertFalse(os.path.exists(env.path("run")))
+                self.assertEqual(os.listdir(env.path("records")), [])
+
+    def test_exit_1_when_the_run_is_stopped(self):
+        """Live reads on, the run already stopped (a ceiling): no host is asked. The only line on stderr gives the
+        stop; exit 1; no run folder and no record."""
+        for extra in ([], ["--block", str(BLOCK)]):
+            with self.subTest(extra=extra), Env() as env:
+                code, out, err = self.no_head(env, True, *extra, stopped="request ceiling reached")
+                self.assertEqual(code, 1)
+                self.assertNotIn("Traceback", out + err)
+                self.assertEqual(err.strip().splitlines(), ["run stopped: request ceiling reached"])
+                self.assertFalse(os.path.exists(env.path("run")))
+                self.assertEqual(os.listdir(env.path("records")), [])
+
     # ------------------------------------------------------------- control-0
     def test_control0_unchanged(self):
         want = {"load_list": "0a37b8078642a5771ccb39303661901c7352487d200203a061b7b3c6f3925b15",
@@ -476,7 +546,7 @@ class S12bReviewTest(unittest.TestCase):
         self.assertEqual([(x["outcome"], x["result"]) for x in t.recorded.values()], [("revert", None)])
 
     def test_error_line_keeps_node_text(self):
-        """Pilot 9 Dec: a failed read keeps the node's text in an optional `error` field, every URL in it cut to
+        """A failed read keeps the node's text in an optional `error` field, every URL in it cut to
         its host; a replay raises with it; a line without it still loads; the field is refused elsewhere."""
         class Says(Inner):
             def send(self, items):

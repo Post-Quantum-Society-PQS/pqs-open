@@ -80,9 +80,11 @@ class LogSource:
             net.mark_limited(net.host(BLOCKSCOUT), why)
         raise LogError("blockscout: %s" % str(reply.get("message"))[:120])
 
-    def _ask(self, address, topics, lo, hi):
-        """One request for exactly [lo, hi] -> the raw list. Errors propagate (ruling 8)."""
+    def _ask(self, address, topics, spans):
+        """One request for exactly the ranges [[lo, hi], ...] (blockscout: one) -> a raw list per range. Errors
+        propagate (ruling 8)."""
         if self.backend == "blockscout":
+            (lo, hi), = spans
             params = {"module": "logs", "action": "getLogs", "fromBlock": lo, "toBlock": hi, "address": address}
             present = []
             for i, t in enumerate(topics):
@@ -94,13 +96,13 @@ class LogSource:
                 present.append(i)
             for a, b in zip(present, present[1:]):
                 params["topic%d_%d_opr" % (a, b)] = "and"
-            raw = self._bs(**params)
+            raws = [self._bs(**params)]
         else:
-            flt = {"address": address, "topics": list(topics), "fromBlock": hex(lo), "toBlock": hex(hi)}
-            raw = self.chain.send([("eth_getLogs", [flt])])[0]
-        if not isinstance(raw, list):
+            raws = self.chain.send([("eth_getLogs", [{"address": address, "topics": list(topics), "fromBlock": hex(lo),
+                                                      "toBlock": hex(hi)}]) for lo, hi in spans])
+        if not all(isinstance(raw, list) for raw in raws):
             raise LogError("log reply is not a list")
-        return raw
+        return raws
 
     def _trusted(self, got, address, lo, hi):
         """Ruling 7: a reply that may have been cut, is out of order, or holds a foreign entry is not trusted."""
@@ -122,17 +124,23 @@ class LogSource:
             spans = _merge(self._spans.get(address, []) + [[from_block, to_block]])
             if sum(hi - lo + 1 for lo, hi in spans) >= RPC_MAX_RANGE:
                 raise ValueError("the rpc backend serves an address only under %d blocks (R-LOG-5)" % RPC_MAX_RANGE)
-        entries, coverage, cursor, limit = [], [], from_block, None
+        entries, coverage, cursor, limit, alone = [], [], from_block, None, False
         while cursor <= to_block:
-            w = to_block - cursor + 1
-            if self.backend == "rpc":
-                w = min(w, self.width)
+            left = to_block - cursor + 1
+            w = min(left, self.width) if self.backend == "rpc" else left
             if limit:
                 w = min(w, limit)
-            end = cursor + w - 1
+            # once a width is accepted, the rest of the query in one send (the method note's batched requests); from
+            # a batch that fails, or a range in it that is not trusted, on: one range a request, as before
+            many = self.backend == "rpc" and not limit and not alone and w == self._good and w < left
+            asked = [[lo, min(lo + w, to_block + 1) - 1] for lo in range(cursor, to_block + 1, w)] if many else \
+                [[cursor, cursor + w - 1]]
             try:
-                raw = self._ask(address, topics, cursor, end)
+                raws = self._ask(address, topics, asked)
             except rpc.RpcError:
+                if many:
+                    alone = True
+                    continue
                 if self.backend != "rpc" or w <= RPC_MIN:
                     raise                    # a network error stays an RpcError (ruling 8)
                 if w <= self._good:          # refused below a width once accepted: start again from here
@@ -140,23 +148,30 @@ class LogSource:
                 self._bad = w
                 self.width = max(RPC_MIN, (self._good + w) // 2 if self._good else w // 2)
                 continue
-            if self.backend == "rpc":
-                self._good = max(self._good, w)
-                if self._bad is not None:    # the largest accepted width lies between good and bad
-                    self.width = (self._good + self._bad) // 2 if self._bad - self._good > 1 else self._good
-            got = [_entry(x) for x in raw]
-            if not self._trusted(got, address, cursor, end):
-                if w == 1:
-                    break                    # one block that cannot be read whole: coverage ends before it
-                limit = w // 2
+            cut = None                       # the width of the first range whose reply is not trusted
+            for (lo, end), raw in zip(asked, raws):
+                n = end - lo + 1
+                if self.backend == "rpc":
+                    self._good = max(self._good, n)
+                    if self._bad is not None:    # the largest accepted width lies between good and bad
+                        self.width = (self._good + self._bad) // 2 if self._bad - self._good > 1 else self._good
+                got = [_entry(x) for x in raw]
+                if not self._trusted(got, address, lo, end):
+                    cut = n
+                    break
+                entries += got
+                if coverage and coverage[-1][1] + 1 == lo:
+                    coverage[-1][1] = end
+                else:
+                    coverage.append([lo, end])
+                cursor = end + 1
+            if cut is None:                  # every range trusted
+                limit = None
                 continue
-            limit = None
-            entries += got
-            if coverage and coverage[-1][1] + 1 == cursor:
-                coverage[-1][1] = end
-            else:
-                coverage.append([cursor, end])
-            cursor = end + 1
+            alone = alone or many            # a batch with a range not trusted: one range a request from here
+            if cut == 1:
+                break                        # one block that cannot be read whole: coverage ends before it
+            limit = cut // 2
         if spans is not None:
             self._spans[address] = spans     # charged only when the request returns (ruling 15)
         entries.sort(key=lambda e: (e["block"], e["log_index"]))

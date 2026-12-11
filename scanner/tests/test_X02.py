@@ -121,7 +121,7 @@ class ResourceLimitIsNoAnswer(unittest.TestCase):
                 "INSUFFICIENT_GAS", "execution aborted (timeout = 5s)", "Maximum call stack size exceeded",
                 "EVM error: MemoryLimitOOG", "EVM error: CallTooDeep max depth", "max call depth exceeded",
                 "context deadline exceeded", "request exceeds defined limit", "stack limit reached 1024 (1023)",
-                "execution reverted: GasPriceTooHigh", "invalid opcode: INVALID", "something odd")
+                "execution reverted: GasPriceTooHigh", "invalid opcode: INVALID (0xfe)", "something odd")
 
     def test_any_message_without_revert_data_is_no_answer(self):
         for m in self.MESSAGES:
@@ -132,7 +132,7 @@ class ResourceLimitIsNoAnswer(unittest.TestCase):
     def test_ruling_a_halt_table_only(self):
         """Ruling A (9 Dec): the message is read for the HALTS table only. The exact seen pair is a revert with data
         0x (counted); its near misses, other codes, out of gas and stack errors stay no answer."""
-        self.assertEqual(rpc.HALTS, {(-32003, "EVM error: InvalidFEOpcode")})
+        self.assertEqual(rpc.HALTS, {(-32003, "EVM error: InvalidFEOpcode"), (-32000, "invalid opcode: INVALID")})
         before = rpc.halts_read
         self.assertEqual(self.send({"code": -32003, "message": "EVM error: InvalidFEOpcode"}), [None])
         self.assertEqual(rpc.halts_read, before + 1)
@@ -147,6 +147,35 @@ class ResourceLimitIsNoAnswer(unittest.TestCase):
             with self.assertRaises(rpc.RpcError, msg=e):
                 self.send(e)
         self.assertEqual(rpc.halts_read, before + 2)
+
+    def test_ruling_a_second_client(self):
+        """Ruling A, second pair: another node client's exact text for the same halt. Alone and as a batch item it is
+        a revert with data 0x (counted), at the first host asked; no limit or unserved rule reads it; its near misses
+        stay no answer."""
+        halt, before = {"code": -32000, "message": "invalid opcode: INVALID"}, rpc.halts_read
+        self.assertIsNone(rpc._rate_limited(halt) or rpc._unserved(halt))
+        self.assertEqual(self.send(halt), [None])
+        asked = []
+
+        def t(url, payload, timeout):
+            asked.append(url)
+            return [dict({"error": halt} if p["method"] == "eth_call" else {"result": "0x1"}, id=p["id"], jsonrpc="2.0")
+                    for p in payload]
+        r = rpc.Rpc(endpoints=["a", "b"], pause=0, transport=t)
+        self.assertEqual(r.send([("eth_getBalance", ["0x" + "5a" * 20, "0x10"])] + CALL + CALL), ["0x1", None, None])
+        self.assertEqual(asked, ["a"])
+        self.assertEqual(r.revert_data(CALL[0][1][0], "0x10"), "0x")
+        self.assertEqual(rpc.halts_read, before + 4)
+        for e in ({"code": -32000, "message": "invalid opcode: INVALID "}, {"code": -32000, "message": "Invalid opcode: INVALID"},
+                  {"code": -32000, "message": "invalid opcode: invalid"}, {"code": -32003, "message": "invalid opcode: INVALID"},
+                  {"code": 3, "message": "invalid opcode: INVALID"}, {"code": "-32000", "message": "invalid opcode: INVALID"},
+                  {"code": -32000, "message": "invalid opcode: INVALID (0xfe)"},
+                  {"code": -32000, "message": "invalid opcode: opcode 0xfe not defined"},
+                  {"code": -32000, "message": "invalid jump destination"}, {"code": -32000, "message": "out of gas"},
+                  {"code": -32000, "message": "stack underflow (0 <=> 1)"}, {"code": -32000, "message": "stack limit reached 1024 (1023)"}):
+            with self.assertRaises(rpc.RpcError, msg=e):
+                self.send(e)
+        self.assertEqual(rpc.halts_read, before + 4)
 
     def test_stack_limit_with_code_3_is_no_answer(self):          # tester: "stack" must never read as a revert
         with self.assertRaises(rpc.RpcError):
@@ -204,6 +233,23 @@ class RecordedRevertsNotTrusted(unittest.TestCase):
             with open(os.path.join(d, scan.FORMAT_FILE), "w") as f:
                 json.dump(rpc.FIXTURE_FORMAT, f)
         return d
+
+    def test_sets_under_an_older_halts_table_keep_their_lines(self):
+        """Ruling A, second pair: sets are stamped halts-2. A set stamped halts-1 or code-3 is read as it was: each of
+        its reverts is one now too, and an error line (a halt of the new pair, as reading B recorded it) stays an
+        error."""
+        import json
+        import scan
+        self.assertEqual(rpc.FIXTURE_FORMAT, {"reverts": "rpc.code-3-hex-data+halts-2", "version": 3})
+        for older in ("rpc.code-3-hex-data+halts-1", "rpc.code-3-hex-data"):
+            d = self.write_set(stamp=False)
+            with open(os.path.join(d, "calls.jsonl"), "a") as f:
+                f.write(json.dumps(self.line("error") | {"block": 18}) + "\n")
+            with open(os.path.join(d, scan.FORMAT_FILE), "w") as f:
+                json.dump({"reverts": older, "version": 3}, f)
+            got, _ = scan.load_fixtures([d])
+            self.assertEqual(sorted((x["block"], x["outcome"]) for x in got.values()),
+                             [(16, "revert"), (17, "value"), (18, "error")], older)
 
     def test_unstamped_set_reads_reverts_as_no_answer(self):          # 1b
         import scan

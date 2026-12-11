@@ -61,17 +61,20 @@ ALLOWED = {"eth_blockNumber", "eth_getBlockByNumber", "eth_getCode", "eth_getBal
 # eth_call whose (code, message) is exactly a pair in HALTS is a failed call with no data, as a revert with data
 # "0x". One entry per node client, each from an error text actually seen. Only two halt kinds may ever enter:
 # invalid opcode and invalid jump destination. Out of gas, stack errors, timeouts and anything not here stay no answer.
-HALTS = {(-32003, "EVM error: InvalidFEOpcode")}   # the text one main-chain host gives for an invalid opcode
+# -32000 is any server error, so the exact message alone says invalid opcode: a near miss of it is no answer.
+HALTS = {(-32003, "EVM error: InvalidFEOpcode"),   # the text one main-chain host gives for an invalid opcode
+         (-32000, "invalid opcode: INVALID")}      # another node client's text for the same halt
 halts_read = 0   # eth_call errors classed by HALTS in this process (summary.json `halts_as_reverts`)
 # Caches and fixture sets written under the older rules (word lists) may hold a limit error as a revert. Such a cache
 # is loaded without its revert entries; its values stay (no rule ever changed what a value is).
 CACHE_VERSION = 3
 # The stamp a fixture set (`<dir>/format.json`) carries when its `revert` lines were classified under this rule.
 # A set without it, or with an older stamp, has every `revert` line read as no answer (scan.load_fixtures).
-FIXTURE_FORMAT = {"reverts": "rpc.code-3-hex-data+halts-1", "version": CACHE_VERSION}
-# Ruling A: a set stamped under the code-3-only rule is still read with its reverts (each is one now too; its halts
-# were recorded as errors, which stay errors).
-FIXTURE_FORMATS_READ = (FIXTURE_FORMAT, {"reverts": "rpc.code-3-hex-data", "version": CACHE_VERSION})
+FIXTURE_FORMAT = {"reverts": "rpc.code-3-hex-data+halts-2", "version": CACHE_VERSION}
+# Ruling A: a set stamped under an older rule (code 3 only, or one HALTS pair) is still read with its reverts (each is
+# one now too; its halts were recorded as errors, which stay errors).
+FIXTURE_FORMATS_READ = (FIXTURE_FORMAT, {"reverts": "rpc.code-3-hex-data+halts-1", "version": CACHE_VERSION},
+                        {"reverts": "rpc.code-3-hex-data", "version": CACHE_VERSION})
 
 
 HEX = frozenset("0123456789abcdef")
@@ -351,7 +354,8 @@ class Rpc:
                     net.mark_limited(_host(url), why)
                 elif getattr(exc, "unserved", None):
                     net.drop(_host(url), exc.unserved)
-                self.log("endpoint failed, rotating: %s (%s)" % (_host(url), exc))
+                if not isinstance(exc, net.Off):   # this process may send nothing: no host failed, the caller says why
+                    self.log("endpoint failed, rotating: %s (%s)" % (_host(url), exc))
                 self.endpoints.append(self.endpoints.pop(0))
                 continue
             # The host named its batch cap: not a limit; all asked again, split to fit (url stays first). ponytail:

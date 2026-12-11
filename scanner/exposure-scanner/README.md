@@ -34,7 +34,8 @@ than this machine are off unless a command is given `--live LOG` (see `LIVE-READ
 - `r2.py`: release two, offline over files: makes the row file, compares runs, checks that two readings agree, and
   sums a driver run into totals.
 - `r2run.py`: the release-two driver: reads rows in groups, two readings per group, replays and checks each, and
-  journals every step; `r2run.py size` derives the full run's figures from a pilot.
+  journals every step; `r2run.py size` derives the full run's figures from a pilot; `r2run.py end` makes the
+  end-of-run block check of a run whose driver ended without it.
 - `probe.py`: checks which public endpoints answer in a form the scanner can use; `endpoints.py` writes its endpoint
   file from `rpc.py`'s Ethereum list; `probe_calls.json` holds its calls.
 - `value.py`: token supply and balances behind each entry, with a dated price snapshot (`--values` only).

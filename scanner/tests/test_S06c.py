@@ -243,7 +243,7 @@ class Pattern7(unittest.TestCase):
         self.assertIsNone(pack_c.PATTERNS[7](ctx_for(PROXY, FakeChain({}), p7_graph(), [GOV])))
 
     def test_p7_logs_only_after_the_trigger(self):
-        """Pilot 9 Dec: a log read that fails at every host failed pattern 7 on every contract. A contract that
+        """A log read that fails at every host used to fail pattern 7 on every contract. A contract that
         answers no check reads no log; one that answers still fails on the log read (read-failed, as before)."""
         class FailingLogs(FakeLogs):
             def get(self, *a):

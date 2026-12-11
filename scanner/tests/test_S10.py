@@ -1,16 +1,23 @@
 # SPDX-License-Identifier: Apache-2.0
 """The log source with coverage records (exposure-scanner/logsource.py; package S10). No network: fake chain, fake
 http_get."""
+import collections
 import os
 import sys
+import tempfile
 import unittest
 import urllib.parse
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "exposure-scanner"))
 import classify  # noqa: E402
 import logsource  # noqa: E402
+import net  # noqa: E402
 import rpc  # noqa: E402
+import scan  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import test_XNET3 as x3  # noqa: E402
 
 AT = "0x00000000000000000000000000000000000a11ce"
 ALICE = "0x000000000000000000000000000000000000a001"
@@ -35,13 +42,19 @@ def matches(log, topics):
 
 
 class FakeRpc:
-    """Only send(): no batch(), so a backend that used batch() would fail. Refuses ranges wider than max_width."""
+    """Only send(): no batch(), so a backend that used batch() would fail. Refuses ranges wider than max_width or
+    holding more than `most` logs, and the first `single` sends of more than one item. A refused item fails the
+    whole send, as rpc.py's does once every host has refused it. `sizes`: the items of each send."""
 
-    def __init__(self, logs, holders=(), max_width=None, dead=()):
+    def __init__(self, logs, holders=(), max_width=None, dead=(), most=None, single=0):
         self.logs, self.holders, self.max_width, self.dead = logs, set(holders), max_width, dead
-        self.widths, self.call_blocks = [], []
+        self.most, self.single, self.widths, self.call_blocks, self.sizes = most, single, [], [], []
 
     def send(self, items):
+        self.sizes.append(len(items))
+        if len(items) > 1 and self.single:
+            self.single -= 1
+            raise rpc.RpcError("made-up: no batch")
         out = []
         for method, params in items:
             if method == "eth_getLogs":
@@ -54,6 +67,8 @@ class FakeRpc:
                     raise rpc.RpcError("missing data")
                 out.append([dict(x) for x in self.logs if lo <= int(x["blockNumber"], 16) <= hi
                             and x["address"] == f["address"] and matches(x, f["topics"])])
+                if self.most is not None and len(out[-1]) > self.most:
+                    raise rpc.RpcError("made-up: more than %d results" % self.most)
             elif method == "eth_call":
                 call, block = params
                 self.call_blocks.append(block)
@@ -318,6 +333,102 @@ class TestS10(unittest.TestCase):
         self.assertEqual(logsource.LogSource("none").get(AT, [], 0, 10), ([], []))
         with self.assertRaises(ValueError):
             logsource.LogSource("other")
+
+
+class Batched(unittest.TestCase):
+    """Once a width is accepted, the rest of a query goes in one send (method note, "Batched requests"); every result
+    is the one-range-a-request result, which `alone` gives (a node that refuses every send of more than one item)."""
+    TOP = 199998                                 # a query of 199,999 blocks, the widest R-LOG-5 allows
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        for k, v in (("EXTRA_HANDLERS", [x3.Fake]), ("LOG", os.path.join(d.name, "log")), ("_live", False),
+                     ("_sent", collections.Counter()), ("_stopped", None), ("_limited", set()), ("_dropped", {})):
+            p = mock.patch.object(net, k, v)
+            p.start()
+            self.addCleanup(p.stop)
+        self.addCleanup(x3.SERVE.clear)
+
+    def get(self, chain, src=None):
+        return (src or logsource.LogSource("rpc", chain=chain)).get(AT, [logsource.ROLE_GRANTED], 0, self.TOP)
+
+    def alone(self, logs, **kw):
+        return self.get(FakeRpc(logs, single=10 ** 6, **kw))
+
+    def node(self, logs, cap=None):
+        """A no-socket host for rpc.Rpc and net, answering eth_getLogs as FakeRpc; with `cap`, a request of more
+        items gets -32044 "Max allowed: cap". -> (rpc.Rpc, the items of each request)."""
+        fake, sizes = FakeRpc(logs), []
+
+        def serve(p):
+            sizes.append(len(p))
+            if cap and len(p) > cap:
+                return x3.whole_error(-32044, "Too many requests in a batch. Max allowed: %d" % cap)(p)
+            return "json", [{"jsonrpc": "2.0", "id": x["id"], "result": fake.send([(x["method"], x["params"])])[0]}
+                            for x in p]
+        x3.SERVE["logs.example"] = serve
+        return rpc.Rpc(endpoints=["https://logs.example"], pause=0, log=lambda m: None), sizes
+
+    def test_a_served_query_costs_two_requests(self):
+        logs = [raw_log(b, ALICE) for b in (5, 10000, 77777, self.TOP)]
+        chain = FakeRpc(logs)
+        src = logsource.LogSource("rpc", chain=chain)
+        got = self.get(chain, src)
+        self.assertEqual(chain.sizes, [1, 19])           # the width, then the other 19 ranges
+        self.assertEqual(got, self.alone(logs))
+        self.assertEqual(got, ([logsource._entry(x) for x in logs], [[0, self.TOP]]))
+        self.get(chain, src)                             # the width is known: the next query is one request
+        self.assertEqual(chain.sizes, [1, 19, 20])
+
+    def test_a_refused_cut_or_failed_batch_ends_as_one_range_a_request(self):
+        dense = [raw_log(b, ALICE) for b in range(130000, 136000)]       # 6,000 logs: a 10,000 range may be cut
+        for name, logs, kw in (("one range refused", [raw_log(b, ALICE) for b in (50000, 50020, 50040, 50060)],
+                                {"most": 3}),
+                               ("one range cut (ruling 7)", dense, {}),
+                               ("the whole batch failing", [raw_log(b, BOB if b % 2 else ALICE) for b in (7, 90001)],
+                                {"single": 1})):
+            with self.subTest(name):
+                chain = FakeRpc(logs, **kw)
+                self.assertEqual(self.get(chain), self.alone(logs, most=kw.get("most")))
+                self.assertEqual(chain.sizes[:2], [1, 19])
+
+    def test_a_reply_over_the_size_limit_ends_as_one_range_a_request(self):
+        """net refuses a reply over MAX_BYTES; rpc fails the request at every host, and the ranges are read one by
+        one, each reply under the limit."""
+        logs = [dict(raw_log(b, ALICE), data="0x" + "ab" * 400) for b in range(10000, self.TOP, 5000)]
+        chain, sizes = self.node(logs)
+        with mock.patch.object(net, "MAX_BYTES", 4000):
+            self.assertEqual(self.get(chain), self.alone(logs))
+        self.assertEqual(sizes[:3], [1, 19, 19])         # the batch, asked twice of the one host, then alone
+
+    def test_a_host_with_a_batch_cap_of_10(self):
+        logs = [raw_log(b, ALICE) for b in (5, 123456)]
+        chain, sizes = self.node(logs, cap=10)
+        with mock.patch.dict(rpc.BATCH_MAX, clear=True):
+            self.assertEqual(self.get(chain), self.alone(logs))
+        self.assertEqual(sizes, [1, 19, 10, 9])          # _send splits to the host's cap
+
+    def test_a_node_that_refuses_every_width_is_never_sent_a_batch(self):
+        chain = FakeRpc([], max_width=9)
+        src = logsource.LogSource("rpc", chain=chain)
+        for at in (AT, BOB):
+            with self.assertRaises(rpc.RpcError):
+                src.get(at, [logsource.ROLE_GRANTED], 0, self.TOP)
+        self.assertEqual(chain.widths, [10000, 5000, 2500, 1250, 625, 312, 156, 78, 39, 19, 10, 10])
+        self.assertEqual(chain.sizes, [1] * 12)
+
+    def test_a_batched_recording_and_an_old_one_replay(self):
+        logs = [raw_log(b, ALICE) for b in (5, 10000, 77777, self.TOP)]
+        rec = scan.Tape("eip155:1", self.TOP + 1, inner=FakeRpc(logs))
+        got = self.get(rec)
+        self.assertEqual(rec.inner.sizes, [1, 19])
+        old = scan.Tape("eip155:1", self.TOP + 1, inner=FakeRpc(logs))
+        for lo in range(0, self.TOP + 1, 10000):         # recorded one range a request, as before batching
+            old.send([("eth_getLogs", [{"address": AT, "topics": [logsource.ROLE_GRANTED], "fromBlock": hex(lo),
+                                        "toBlock": hex(min(lo + 9999, self.TOP))}])])
+        for fx in (rec.recorded, old.recorded):
+            self.assertEqual(self.get(scan.Tape("eip155:1", self.TOP + 1, fixtures=fx)), got)
 
 
 if __name__ == "__main__":

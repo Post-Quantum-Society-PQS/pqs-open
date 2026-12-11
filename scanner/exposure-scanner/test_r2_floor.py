@@ -236,6 +236,35 @@ class TableA(Floor):
         f = self.line_of(power(), annotations={"r001": {"0x1": {"keyless": []}}})
         self.assertEqual(f["keyless"], 0)
 
+    def test_t10b_clone_counted_on_line_E_may_exist_only(self):
+        """A row whose own node carries `clone_of` is counted, in "none could be stated" only; the sentence reads
+        for 0, 1 and 2, and is left out when that line is 0."""
+        e = power("not-resolved", reasons=["unknown-interface"])
+        t = [r["target"] for r in self.rows]
+        clone = {"clone_of": "eip155:1:0x" + "ab" * 20}
+
+        def run(heads, ann):
+            doc, md = self.floor(dict({r["row_id"]: power() for r in self.rows}, **heads), annotations=ann)
+            return doc["floor"]["clone"], md
+        for heads, ann, n, said in (
+                ({"r001": e}, {"r001": {t[0]: clone}}, 1,
+                 "For 1 contracts a route may exist but none could be stated; 1 of them is a minimal proxy (EIP-1167) "
+                 "of another contract's code. For 6 contracts"),
+                ({"r001": e, "r002": e}, {"r001": {t[0]: clone}, "r002": {t[1]: clone}}, 2,
+                 "For 2 contracts a route may exist but none could be stated; 2 of them are minimal proxies "
+                 "(EIP-1167) of other contracts' code. For 5 contracts"),
+                ({"r001": e}, {}, 0, "For 1 contracts a route may exist but none could be stated; none of them is a "
+                                     "minimal proxy (EIP-1167) of another contract's code. For 6 contracts"),
+                ({"r001": e}, {"r001": {"0x1": clone}}, 0, "none of them is a minimal proxy"),   # another node's
+                ({"r001": fig(1, 0)}, {"r001": {t[0]: clone}}, 0,                                # a stated route
+                 "For 0 contracts a route may exist but none could be stated. For 6 contracts"),
+                ({}, {"r001": {t[0]: clone}}, 0,                                                 # no route found
+                 "For 0 contracts a route may exist but none could be stated. For 7 contracts")):
+            with self.subTest(said=said):
+                got, md = run(heads, ann)
+                self.assertEqual(got, n)
+                self.assertIn(said, md)
+
     def test_t11_vetoes_not_counted(self):
         p = fig(1, 0)
         p["vetoable_by"] = ["k9"]
@@ -448,6 +477,17 @@ class Agree(Floor):
         self.assertIn("each read twice", md)
         self.assertIn("Every contract was read twice at block %d" % BLOCK, md)
         self.assertIn("Could not be checked: 0 contracts (0.0% of all rows), 0 because the two readings differed.", md)
+
+    def test_1b_clone_counted_only_when_both_readings_say_so(self):
+        """`clone_of` is a counted fact like `keyless`: one reading alone makes the row could not be checked."""
+        e = dict(self.good, r003=result(self.rows[2], power("not-resolved", reasons=["unknown-interface"])))
+        ann = {"annotations": {"r003": {self.rows[2]["target"]: {"clone_of": "eip155:1:0x" + "ab" * 20}}}}
+        for ka, kb, clone, differed in ((ann, copy.deepcopy(ann), 1, []), (ann, None, 0, ["r003"]),
+                                        (None, ann, 0, ["r003"])):
+            with self.subTest(a=bool(ka), b=bool(kb)):
+                code, err, doc, _ = self.agree(e, e, copy.deepcopy(ka), copy.deepcopy(kb))
+                self.assertEqual(code, 0, err)
+                self.assertEqual((doc["floor"]["clone"], doc["readings"]["differed"]), (clone, differed))
 
     def test_2_keys_differ(self):
         code, _, doc, md = self.agree(b=self.changed("r001", lambda p: p.update(keys=2, key_ids=["k0", "k1"],

@@ -13,12 +13,19 @@ read. After the pilot, the full run's group size and ceilings (F2-c, rulings A a
 run is not asked for, 2: refused; nothing is sent):
 
     python3 -E -s -X pycache_prefix=DIR/pycache exposure-scanner/r2run.py size PILOT_DIR/journal.jsonl ROWS
+
+The end-of-run block check of a run whose driver did not make it (`end`; exit 0: journaled, 1: an operator set gave
+no answer for a group read and nothing is journaled, 2: refused, nothing sent):
+
+    python3 -E -s -X pycache_prefix=DIR/pycache exposure-scanner/r2run.py end ROWS --run DIR --accepted
+        tools/accepted.sha256 --scanner-dir exposure-scanner [--endpoints FILE]
  Totals: python3 -E -s -X pycache_prefix=DIR/pycache exposure-scanner/r2.py sum ROWS DIR/journal.jsonl --out F.
 scan.py is used only through its command line and its output folders; the driver's own reads (newest block, block
 hashes) go through rpc.py and net.py, logged to DIR/driver.log, within the run's request ceiling and time window.
 """
 import argparse
 import datetime
+import fcntl
 import hashlib
 import json
 import math
@@ -34,8 +41,9 @@ import net
 import r2
 import rpc
 
-_clock = time.monotonic         # tests replace both
+_clock = time.monotonic         # tests replace these three
 _sleep = time.sleep
+_wall = time.time               # `end`: the run's window, counted from its plan line's time
 STATE_WINDOW = 100              # blocks: the shortest state window rpc.py:19-21 records (design 4)
 TRIES = 2                       # rpc.Rpc makes at most two tries per host of a batch's list
 DRIVER_SECONDS = net.TOTAL_SECONDS + net.TIMEOUT    # one driver request at most. ponytail: a name lookup or connect
@@ -44,6 +52,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))  # review F5: must be --scanne
 GRACE = DRIVER_SECONDS + 30     # 13 F15: a reading's in-flight tail past its --max-seconds, then SIGINT
 KILL_WAIT = 10                  # then SIGKILL
 _stopping = []                  # the signal, once the operator has stopped the run
+_lock_fd = None                 # the run folder's lock while the driver runs; every child holds it too
 
 
 def run_child(argv, console):
@@ -51,7 +60,19 @@ def run_child(argv, console):
     and r2.py in-process here, with fresh net state."""
     with open(console, "ab") as f:
         return subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT,
-                                start_new_session=True)
+                                start_new_session=True, pass_fds=() if _lock_fd is None else (_lock_fd,))
+
+
+def _lock(run):
+    """DIR/r2run.lock, locked: the fd, or None when it is held. The driver passes it to every child, which runs in its
+    own session and outlives a killed driver, so the lock is free only once the driver and all its readings ended."""
+    fd = os.open(os.path.join(run, "r2run.lock"), os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        os.close(fd)
+        return None
+    return fd
 
 
 def python(run):
@@ -62,6 +83,14 @@ def python(run):
 def _on_signal(signum, frame):
     if not _stopping:
         _stopping.append(signum)
+
+
+def _rest(seconds):
+    """Wait, in 1 s steps so that the operator's stop ends it."""
+    while seconds > 0 and not _stopping:
+        step = min(1, seconds)
+        _sleep(step)
+        seconds -= step
 
 
 def _utc():
@@ -82,12 +111,32 @@ def _groups(gs):
 
 # F2's per-reading `evidence_canary` = {chain: {block, checks, dropped, doubt, source, full_tx_block,
 # end_readable, rows_in_doubt}} (keys confirmed), reported per group, never trusted; a missing key is "not reported"
+# (a null end_readable "not asked": _end)
 EVIDENCE_REFS = {"eip155:%d" % cid for cid, _ in rpc.EVIDENCE.values()}     # scan.py's evidence tapes' refs
 CANARY_KEYS = ("full_tx_block", "source", "checks", "dropped", "end_readable", "rows_in_doubt")
 
 
 def _yn(x):
     return "yes" if x is True else "no" if x is False else "not reported"
+
+
+def _end(c, stop):
+    """end_readable as printed. Null is "not asked", with the reason the summary shows (scan.py Tape.end_check):
+    none for a stopped reading (its stop is printed), a chain in doubt, no row read there (every row's read on it
+    carries a canary check), else the margin end_check keeps so that a finished reading is never stopped."""
+    x = c.get("end_readable")
+    if x is not None or "end_readable" not in c:
+        return _yn(x)
+    if stop is not None:
+        return "not asked"
+    if c.get("doubt"):
+        return "not asked (chain in doubt)"
+    n = c.get("checks")
+    if type(n) is not int:
+        return "not asked"
+    if n == 0:
+        return "not asked (no row read on this chain)"
+    return "not asked (time or requests left under the margin kept for a finished reading)"
 
 
 def canary(summary, rows):
@@ -118,7 +167,7 @@ def canary(summary, rows):
                      "hosts dropped: %s; oldest read block readable at the end: %s; rows in doubt: %s" % (     # F2b review F4
                          chain, _yn(v["full_tx_block"]), src, "not reported" if v["checks"] is None else v["checks"],
                          ", ".join(map(str, drop)) or "none" if isinstance(drop, list) else "not reported",
-                         _yn(v["end_readable"]), doubt if type(doubt) is int else "not reported"))
+                         _end(c, stop), doubt if type(doubt) is int else "not reported"))
         if stop is None and type(doubt) is int and doubt and (v["doubt"] or doubt >= rows):   # F2's rule
             lines.append("all %d rows in doubt: evidence chain %s had no usable host" % (doubt, chain))
     if stop is not None:                          # review F2: whatever the figures say, once per reading
@@ -135,7 +184,9 @@ class Driver:
         self.groups = [rows[i:i + a.group] for i in range(0, len(rows), a.group)]
         self.hosts = {x: rpc.chosen(rpc.ENDPOINTS, ops) for x, ops in (("a", a.ops_a), ("b", a.ops_b))}
         self.logs = []                            # every reading's request log so far
+        self.prior = 0                            # `end`: the driver's sends in earlier processes
         self.lost = None                          # review F1: the end reason once a set has no host left
+        self.holding = False                      # D: inside held()
         ask = sum(TRIES * len(h) for h in self.hosts.values())     # one batch from each set, every host twice
         self.group_requests = 2 * ask             # the driver's own per group: newest block and finality
         self.end_requests = ask * math.ceil(len(self.groups) / rpc.MAX_ITEMS)
@@ -167,7 +218,7 @@ class Driver:
         """One batch from set x, through its hosts in turn; a limited or dropped host is never asked again (review
         F1). Within the run's request ceiling and window (13 F7). None: no answer; when no host of the set is left,
         self.lost says so and the run ends."""
-        left = self.a.run_requests - self.spent(readings_only=True)
+        left = self.a.run_requests - self.spent(readings_only=True) - self.prior
         if net.stopped() or left < 1 or _clock() >= self.deadline or self.lost:
             return None
         hosts = [u for u in self.hosts[x] if not net.is_out(net.host(u))]
@@ -178,9 +229,56 @@ class Driver:
                 got = rpc.Rpc(endpoints=hosts, pause=0, transport=self.post)._send(items)
             except rpc.RpcError:
                 pass
-        if all(net.is_out(net.host(u)) for u in self.hosts[x]):
-            self.lost = "rate limit: no driver host of set %s left" % x
+        if not self.holding:
+            self.settle()
         return got
+
+    def settle(self):
+        """Review F1: the end reason once every driver host of a set is out; "rate limit:" only when one of them asked
+        us to slow down (F4 (a): then nothing more is sent), not when all were dropped."""
+        for x in "ab":
+            if not self.lost and all(net.is_out(net.host(u)) for u in self.hosts[x]):
+                slow = any(net.is_limited(net.host(u)) for u in self.hosts[x])
+                self.lost = "%sno driver host of set %s left" % ("rate limit: " if slow else "", x)
+
+    def held(self, asks):
+        """D: asks() under net.hold(). -> (its result, True when no host of either set gave any HTTP answer: this
+        machine's own connection is down, and the misses count toward no host's drop)."""
+        net.hold()
+        self.holding = True
+        try:
+            got = asks()
+        finally:
+            self.holding = False
+            outage = net.release()
+        self.settle()
+        return got, outage
+
+    def newest(self):
+        """Step 3's ask, each set's newest block, held (D)."""
+        return self.held(lambda: {x: self.ask(x, [("eth_blockNumber", [])]) for x in "ab"})
+
+    def pause(self, gi, k):
+        """D: the newest-block ask got no HTTP answer from any host of either set. Journaled; every --rate-wait
+        seconds (at least 1) it is asked again while ready() lets the run go on (no operator's stop or changed scanner
+        file, within its window and ceiling). -> (the answers, None), or (None, the run's end reason)."""
+        self.note({"kind": "pause", "group": gi, "attempt": k, "time": _utc()})
+        print("group %d attempt %d: no host of either set answers; paused, asking again every %d s"
+              % (gi, k, max(1, self.a.rate_wait)))
+        asks, got, end = 0, None, None
+        while True:
+            _rest(max(1, self.a.rate_wait))
+            end = self.ready()
+            if end:
+                break
+            got, outage = self.newest()
+            asks += 1
+            if not outage:
+                break
+        self.note({"kind": "pause_end", "group": gi, "attempt": k, "asks": asks, "ended": end or "answered",
+                   "time": _utc()})
+        print("group %d attempt %d: pause ended after %d asks: %s" % (gi, k, asks, end or "answered"))
+        return got, end
 
     def hashes(self, blocks):
         """{set: [block hash or None, per block]}, asked of each set in parts of rpc.MAX_ITEMS blocks, the size _send
@@ -194,6 +292,15 @@ class Driver:
             out[x] = [h["hash"] if isinstance(h, dict) and h.get("number") == hex(n) and isinstance(h.get("hash"), str)
                       and h["hash"] else None for h, n in zip(got, blocks)]
         return out
+
+    def check(self, read):
+        """3.5, the end-of-run block check: {group: (attempt, block)} of the groups read -> the end line's finality,
+        every read group's block hash once more; ask() sends nothing past the run's ceiling or window, or to a
+        limited host (F4 (a), (b))."""
+        gs = sorted(read)
+        h = self.hashes([read[g][1] for g in gs]) if gs else {"a": [], "b": []}
+        return [{"group": g, "attempt": read[g][0], "block": read[g][1], "a": h["a"][i], "b": h["b"][i]}
+                for i, g in enumerate(gs)]
 
     def ready(self):
         """Steps 1 and 2 (13 F3: before every attempt, a retry too): the run's end reason, or None to go on."""
@@ -268,7 +375,11 @@ class Driver:
         """Steps 3 to 7 of one attempt. -> (verdict, block or None, any rows written, end reason or None)."""
         rows_file = os.path.join(self.run, "rows-g%03d.json" % gi)
         lim0 = _limited(self.dlog)
-        got = {x: self.ask(x, [("eth_blockNumber", [])]) for x in "ab"}
+        got, outage = self.newest()
+        if outage:
+            got, end = self.pause(gi, k)
+            if end:                               # no line: the group was not reached
+                return "not reached", None, False, end
         newest = {x: int(v[0], 16) if v and isinstance(v[0], str) and re.fullmatch("0x[0-9a-fA-F]+", v[0]) else None
                   for x, v in got.items()}
         block = None if None in newest.values() else min(newest.values()) - self.a.lag
@@ -320,11 +431,12 @@ class Driver:
         elif summ["a"].get("block_hash") != summ["b"].get("block_hash"):
             verdict = "void: block changed (the two readings' block hashes differ)"
         else:
-            h = self.hashes([block])
+            h, _ = self.held(lambda: self.hashes([block]))  # D: an outage voids the group and drops no host
             fin = {x: h[x][0] for x in "ab"}
             ok = all(v is not None and v == summ["a"]["block_hash"] for v in fin.values())
+            moved = any(v is not None and v != summ["a"]["block_hash"] for v in fin.values())
             verdict = "read" if ok else "void: no driver host left for the finality check" if self.lost \
-                else "void: block changed"
+                else "void: block changed" if moved else "void: no answer to the finality check"
         if net.stopped() and not end:
             end = "run request ceiling"
         end = end or self.lost
@@ -341,6 +453,7 @@ class Driver:
         print("group %d attempt %d at block %s: %s" % (gi, k, block, verdict))
         for x in "ab":
             print("\n".join("  reading %s: %s" % (x, ln) for ln in can[x][2]))
+        print("  BNB Chain is read at its own pinned block and has no host check: no evidence-chain line for it")
         # 13 F14: strikes first, then the wait, then (the caller) the retry
         strikes = {}          # ponytail: driver.log is one strike source for the whole run; F1's rotation covers it
         for path in self.logs + [self.dlog]:
@@ -349,11 +462,7 @@ class Driver:
         if not end and max(strikes.values(), default=0) >= 3:
             end = "rate limit: one host limited in 3 readings"
         if not end and (any(_limited(p(x, "out") + ".log") for x in "ab") or _limited(self.dlog) - lim0):
-            left = self.a.rate_wait
-            while left > 0 and not _stopping:     # interruptible by the operator's stop
-                step = min(1, left)
-                _sleep(step)
-                left -= step
+            _rest(self.a.rate_wait)
         return verdict, block, any(wrote.values()), end
 
     def go(self):
@@ -365,8 +474,10 @@ class Driver:
                 "limits": {k: getattr(self.a, k) for k in ("group_requests", "group_per_host", "group_seconds",
                                                            "run_requests", "run_seconds", "rate_wait")},
                 "grace": GRACE, "driver_seconds": DRIVER_SECONDS, "scanner_version": self.version,
-                "accepted_copy": "accepted.sha256", "scanner_dir": self.scanner, "hosts": self.hosts, "time": _utc(),
-                "argv": self.argv}
+                "accepted_copy": "accepted.sha256", "scanner_dir": self.scanner, "time": _utc(), "argv": self.argv,
+                # each endpoint by its host only, as rpc.py names it in every log: a keyed URL's path and query hold
+                # its key (rpc.add_private). size reads only how many there are
+                "hosts": {x: [net.host(u) for u in us] for x, us in self.hosts.items()}}
         for gi, part in enumerate(self.groups, 1):
             name = "rows-g%03d.json" % gi
             text = json.dumps(part, indent=1) + "\n"
@@ -391,23 +502,25 @@ class Driver:
                     break
             if end:
                 break
-        end, gs, fin = end or "all groups", sorted(read), []
-        if end.startswith("rate limit:"):         # F4 (a): "send no more", so nothing more is sent
-            print("stopped by rate limit: groups %s not re-checked, void" % _groups(gs))
-        else:   # 3.5, and after the operator's stop too (F4): every read group's block hash once more, at the end;
-            #     ask() sends nothing past the run's ceiling or window, or to a limited host (F4 (a), (b))
-            h = self.hashes([read[g][1] for g in gs]) if gs else {"a": [], "b": []}
-            fin = [{"group": g, "attempt": read[g][0], "block": read[g][1], "a": h["a"][i], "b": h["b"][i]}
-                   for i, g in enumerate(gs)]
-            ok = [e["group"] for e in fin if e["a"] and e["b"]]
-            gone = [g for g in gs if g not in ok]
-            if end == "all groups" and self.lost:    # tester T2: a set lost every driver host at the end check
-                end = self.lost
-            if end == "stopped by operator":
-                print("stopped by operator: finality re-checked for groups %s%s" % (
-                    _groups(ok), "; groups %s not re-checked, void" % _groups(gone) if gone else ""))
-            elif gone:
-                print("%s: groups %s not re-checked, void" % (end, _groups(gone)))
+        end, gs, fin = end or "all groups", sorted(read), None     # null: the end check was not made
+        if end.startswith("rate limit:") or self.lost:  # F4 (a): "send no more"; or a set has no driver host left
+            print("%s: no end check made; groups %s not re-checked until r2run.py end" % (end, _groups(gs)))
+        else:                                     # and after the operator's stop too (F4)
+            fin, outage = self.held(lambda: self.check(read))
+            if outage:                            # D: no host of either set answered, so it was not made
+                fin = None
+                print("%s: no host answered the end check; groups %s not re-checked until r2run.py end"
+                      % (end, _groups(gs)))
+            else:
+                ok = [e["group"] for e in fin if e["a"] and e["b"]]
+                gone = [g for g in gs if g not in ok]
+                if end == "all groups" and self.lost:    # tester T2: a set lost every driver host at the end check
+                    end = self.lost
+                if end == "stopped by operator":
+                    print("stopped by operator: finality re-checked for groups %s%s" % (
+                        _groups(ok), "; groups %s not re-checked, void" % _groups(gone) if gone else ""))
+                elif gone:
+                    print("%s: groups %s not re-checked, void" % (end, _groups(gone)))
         self.note({"kind": "end", "why": end, "finality": fin, "time": _utc()})
         print("run ended: %s; %d of %d groups read" % (end, len(read), len(self.groups)))
         return 0 if end == "all groups" else 1
@@ -490,18 +603,115 @@ def size(journal, rows_path):
     return 0
 
 
+def finish(argv):
+    """`end`: the end-of-run block check of a run whose driver did not make it (killed, or ended by a rate limit or
+    with no driver host left), through the driver's own check, with the run's operator sets, ceilings and accepted
+    list, journaled as one `end_check` line that `r2.py sum` reads as the run's end check. A killed driver's journal
+    first gets the end line it lacks, and a torn last line is cut off into DIR/journal.torn, its size and hash
+    journaled. All or nothing: unless both sets answer every read group's hash, nothing is written and `end` may be
+    run again. It reads no row and asks no host that asked the run to slow down."""
+    ap = argparse.ArgumentParser(prog="r2run.py end", description=finish.__doc__.splitlines()[0])
+    ap.add_argument("rows")
+    ap.add_argument("--run", required=True, metavar="DIR")
+    ap.add_argument("--accepted", required=True)
+    ap.add_argument("--scanner-dir", required=True)
+    ap.add_argument("--endpoints", metavar="FILE", type=os.path.abspath, help="the run's own, when it had one")
+    a = ap.parse_args(argv)
+    if a.endpoints:
+        rpc.add_private(a.endpoints)
+    run, scanner = os.path.abspath(a.run), os.path.abspath(a.scanner_dir)
+    if not os.path.isdir(scanner) or not os.path.samefile(HERE, scanner):
+        raise r2.Refused("the driver is not in --scanner-dir, so its own code would not be checked")
+    if not os.path.isfile(os.path.join(run, "journal.jsonl")):
+        raise r2.Refused("%s holds no journal" % a.run)
+    lock = _lock(run)
+    if lock is None:
+        raise r2.Refused("the driver or one of its readings is still running in %s" % a.run)
+    try:
+        return _finish(a, run, scanner, argv)
+    finally:
+        os.close(lock)
+
+
+def _finish(a, run, scanner, argv):
+    path = os.path.join(run, "journal.jsonl")
+    with open(path, "rb") as f:
+        raw = f.read()
+    with open(a.rows, "rb") as f:
+        rows_raw = f.read()
+    lines, torn = r2._journal(path)
+    rows = r2._load_rows(a.rows)
+    plan = r2._plan(lines, rows, rows_raw, run)               # each refuses as the sum does
+    bef, aft, last = r2._index(lines, plan)
+    if last is not None and last.get("finality") is not None:
+        raise r2.Refused("the journal already has its end check")
+    with open(a.accepted, "rb") as f, open(os.path.join(run, "accepted.sha256"), "rb") as g:
+        listed, copy = f.read(), g.read()
+    if hashlib.sha256(listed).hexdigest() != plan["scanner_version"] or copy != listed:
+        raise r2.Refused("--accepted is not the run's accepted list")
+    problems = r2.file_check(listed, os.path.dirname(scanner), os.path.basename(scanner))
+    if problems:
+        raise r2.Refused("the scanner files are not the accepted list's: " + problems[0])
+    lim = plan.get("limits") or {}
+    if not all(type(lim.get(k)) is int and lim[k] > 0 for k in ("run_requests", "run_seconds")):
+        raise r2.Refused("the plan line has no run request ceiling or window")
+    drv = Driver(argparse.Namespace(run=run, scanner_dir=scanner, group=plan["group_size"], ops_a=plan["ops_a"],
+                                    ops_b=plan["ops_b"], **lim), rows, listed, ["end"] + argv)
+    if {x: [net.host(u) for u in us] for x, us in drv.hosts.items()} != plan.get("hosts"):
+        raise r2.Refused("the endpoints do not give the run's hosts (with --endpoints, give the run's own file)")
+    drv.logs = [os.path.join(run, r["log"]) for b in bef.values() for r in (b.get("readings") or {}).values()]
+    out = set().union(*map(_limited, drv.logs + [drv.dlog]))
+    drv.hosts = {x: [u for u in us if net.host(u).lower() not in out] for x, us in drv.hosts.items()}
+    for x, us in sorted(drv.hosts.items()):
+        if not us:
+            raise r2.Refused("no host of set %s is left that did not ask the run to slow down" % x)
+    t0 = datetime.datetime.strptime(plan["time"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+    left = t0.timestamp() + lim["run_seconds"] - _wall()
+    if left <= 0:
+        raise r2.Refused("the run's time window has passed")
+    drv.deadline, drv.prior = _clock() + left, _sends(drv.dlog)
+    if lim["run_requests"] - drv.spent() < 1:
+        raise r2.Refused("no request is left under the run's request ceiling")
+    net.allow_live(drv.dlog)
+    read = {g: (k, bef[(g, k)]["block"]) for (g, k), x in aft.items() if x.get("verdict") == "read"}
+    fin = drv.check(read)
+    silent = {x: [e["group"] for e in fin if e[x] is None] for x in "ab"}
+    if any(silent.values()):          # all or nothing: a hash not answered would leave its group void for good
+        print("%s: nothing journaled; r2run.py end may be run again" % "; ".join(
+            "set %s gave no answer for groups %s" % (x, _groups(gs)) for x, gs in sorted(silent.items()) if gs))
+        return 1
+    mark = {}
+    if torn:                                      # a crash in mid-write: the sum dropped it; keep it beside
+        i = raw.rstrip().rfind(b"\n") + 1
+        with open(os.path.join(run, "journal.torn"), "xb") as f:
+            f.write(raw[i:])
+        fd = os.open(path, os.O_WRONLY)
+        try:
+            os.ftruncate(fd, i)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        mark = {"journal_cut": {"file": "journal.torn", "bytes": len(raw) - i,
+                                "sha256": hashlib.sha256(raw[i:]).hexdigest()}}
+    if last is None:
+        drv.note({"kind": "end", "why": "the driver ended without an end line", "finality": None, "time": _utc()})
+    drv.note(dict({"kind": "end_check", "finality": fin, "time": _utc(), "argv": ["end"] + argv}, **mark))
+    print("end check made after the driver ended: finality re-checked for groups %s" % _groups(sorted(read)))
+    return 0
+
+
 def _ops(text):
     return [o for o in text.split(",") if o]
 
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
-    if argv[:1] == ["size"]:
-        if len(argv) != 3:
+    if argv[:1] in (["size"], ["end"]):
+        if argv[0] == "size" and len(argv) != 3:
             print("usage: r2run.py size PILOT_DIR/journal.jsonl ROWS")
             return 2
         try:
-            return size(argv[1], argv[2])
+            return size(argv[1], argv[2]) if argv[0] == "size" else finish(argv[1:])
         except Exception as exc:                 # as r2.py main (F11): anything malformed refuses, no figure printed
             why = exc if isinstance(exc, r2.Refused) else "unreadable input (%s)" % type(exc).__name__
             print("refused: %s" % why)
@@ -558,20 +768,26 @@ def main(argv=None):
         print("refused: the scanner files are not the accepted list's:\n  " + "\n  ".join(problems))
         return 2
     os.makedirs(run, exist_ok=True)
-    try:
-        net.allow_live(os.path.join(run, "driver.log"))
-    except net.NetError as exc:
-        print("refused: %s" % exc)
+    global _lock_fd
+    _lock_fd, old = _lock(run), {}
+    if _lock_fd is None:
+        print("refused: another command holds %s" % a.run)
         return 2
-    del _stopping[:]
-    old = {}
-    if threading.current_thread() is threading.main_thread():
-        old = {s: signal.signal(s, _on_signal) for s in (signal.SIGINT, signal.SIGTERM)}
     try:
+        try:
+            net.allow_live(os.path.join(run, "driver.log"))
+        except net.NetError as exc:
+            print("refused: %s" % exc)
+            return 2
+        del _stopping[:]
+        if threading.current_thread() is threading.main_thread():
+            old = {s: signal.signal(s, _on_signal) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
         return Driver(a, rows, listed, argv).go()
     finally:
         for s, h in old.items():
             signal.signal(s, h)
+        os.close(_lock_fd)
+        _lock_fd = None
 
 
 if __name__ == "__main__":
